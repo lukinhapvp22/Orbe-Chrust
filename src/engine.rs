@@ -299,11 +299,12 @@ impl View {
     }
     fn form_owner(&self, id: blitz_traits::NodeId) -> Option<blitz_traits::NodeId> {
         let node = self.doc.get_node(id)?;
-        if let Some(form_id) = node.attr("form".into()).and_then(|name| self.doc.get_element_by_id(name)) {
-            if self.doc.get_node(form_id).and_then(|form| form.element_data())
-                .is_some_and(|element| &*element.name.local == "form") {
-                return Some(form_id);
-            }
+        if let Some(name) = node.attr("form".into()) {
+            if name.is_empty() { return None; }
+            return self.doc.get_element_by_id(name).filter(|form_id| {
+                self.doc.get_node(*form_id).and_then(|form| form.element_data())
+                    .is_some_and(|element| &*element.name.local == "form")
+            });
         }
         let mut ancestor = node.parent_node();
         while let Some(parent) = ancestor {
@@ -605,6 +606,16 @@ impl View {
 mod tests {
     use super::*;
     #[test]
+    fn explicit_invalid_form_owner_does_not_fall_back_to_ancestor() {
+        let v = View::new(&Context::default(), &Network::new(), "https://example.org/",
+            "<form id=outer><input id=ordinary><button id=invalid form=missing></button><button id=empty form=''></button><button id=moved form=other></button></form><form id=other></form>");
+        let id = |selector| v.doc.query_selector(selector).unwrap().unwrap();
+        assert_eq!(v.form_owner(id("#ordinary")), Some(id("#outer")));
+        assert_eq!(v.form_owner(id("#invalid")), None);
+        assert_eq!(v.form_owner(id("#empty")), None);
+        assert_eq!(v.form_owner(id("#moved")), Some(id("#other")));
+    }
+    #[test]
     fn layout_and_link() {
         let net = Network::new();
         let mut v=View::new(&Context::default(),&net,"https://example.org/a","<title>Teste</title><style>body{margin:0}a{display:block;width:160px;height:60px;background:#ff0000}</style><a href='/b'>Link</a>");
@@ -671,6 +682,36 @@ mod ipc_tests {
             std::thread::sleep(Duration::from_millis(15));
         }
         panic!("Resposta não recebida: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn form_collections_reflect_controls_and_update_renderer() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=main><input id=first name=query><input id=invalid form=missing></form>
+            <input id=external form=main><script>
+            const form = document.forms.main, fields = form.elements, invalid = document.getElementById('invalid');
+            if (fields.length !== 2 || fields.namedItem('query').id !== 'first' || invalid.form !== null) throw Error('initial');
+            invalid.removeAttribute('form');
+            if (fields.length !== 3 || invalid.form !== form || fields[1] !== invalid) throw Error('live');
+            fields.namedItem('query').value = 'updated'; document.title = 'done';
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("done") {
+                let first = v.doc.query_selector("#first").unwrap().unwrap();
+                let invalid = v.doc.query_selector("#invalid").unwrap().unwrap();
+                assert_eq!(v.doc.get_node(first).unwrap().element_data().unwrap().text_input_data().unwrap().editor.raw_text(), "updated");
+                assert_eq!(v.doc.get_node(invalid).unwrap().attr("form".into()), None);
+                assert_eq!(v.form_owner(invalid), v.doc.query_selector("#main").unwrap());
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Coleção de formulário não sincronizada: {}", v.status);
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]

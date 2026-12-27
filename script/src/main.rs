@@ -5,6 +5,7 @@ mod token_list;
 mod wasm;
 mod search_params;
 mod web_url;
+mod forms;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -1032,6 +1033,8 @@ impl Dom {
         }
         selectors(&doc, &els, &parents, &previous, &adjacent, c)?;
         element_selector_methods(&els, &parents, &previous, &adjacent, c)?;
+        let tags: Vec<_> = page.elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
+        forms::install(&doc, &els, &parents, &tags, c)?;
         let mut errors = 0;
         for script in page.scripts {
             if c.eval(Source::from_bytes(&script)).is_err() {
@@ -1786,6 +1789,42 @@ mod tests {
         for name in ["required", "readonly", "multiple"] {
             assert!(patch.attributes.contains(&(name.into(), Some("".into()))));
         }
+    }
+    #[test]
+    fn forms_and_controls_follow_form_ownership() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "outer".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), parent: Some(0), attributes: vec![("name".into(), "alpha".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "invalid".into(), parent: Some(0), attributes: vec![("form".into(), "missing".into())], ..Default::default() },
+                Element { tag: "fieldset".into(), id: "group".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "button".into(), id: "button".into(), parent: Some(3), ..Default::default() },
+                Element { tag: "input".into(), id: "image".into(), parent: Some(0), attributes: vec![("type".into(), "image".into())], ..Default::default() },
+                Element { tag: "form".into(), id: "other".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), attributes: vec![("form".into(), "outer".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "reassigned".into(), parent: Some(0), attributes: vec![("form".into(), "other".into())], ..Default::default() },
+                Element { tag: "div".into(), id: "duplicate".into(), ..Default::default() },
+                Element { tag: "form".into(), id: "duplicate".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "collision".into(), attributes: vec![("form".into(), "duplicate".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const forms = document.forms, f = document.getElementById('outer'), other = document.getElementById('other');
+                const first = document.getElementById('first'), invalid = document.getElementById('invalid');
+                const external = document.getElementById('external'), reassigned = document.getElementById('reassigned');
+                const elements = f.elements;
+                if (forms.length !== 3 || forms.outer !== f || elements !== f.elements || f.length !== 4 ||
+                    [...elements].map(e => e.id).join(',') !== 'first,group,button,external' || elements.namedItem('alpha') !== first) throw Error('initial');
+                if (first.form !== f || invalid.form !== null || external.form !== f || reassigned.form !== other ||
+                    document.getElementById('image').form !== f || document.getElementById('collision').form !== null) throw Error('owners');
+                invalid.removeAttribute('form'); external.setAttribute('form', 'other'); reassigned.setAttribute('form', 'missing');
+                if (invalid.form !== f || external.form !== other || reassigned.form !== null || f.length !== 4 ||
+                    [...elements].map(e => e.id).join(',') !== 'first,invalid,group,button' || other.elements[0] !== external) throw Error('live ownership');
+                f.id = 'renamed';
+                if (forms.renamed !== f || forms.outer !== undefined || invalid.form !== f) throw Error('form id');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn checked_state_reaches_click_handler_and_script_changes_are_reported() {

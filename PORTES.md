@@ -45,6 +45,8 @@ O carregador reconhece os tipos MIME JavaScript legados e ignora scripts clássi
 
 `classList` oferece operações básicas, valor, tamanho, acesso por índice e iteração sobre os tokens disponíveis. A implementação do DOM continua parcial.
 
+`document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. A coleção de controles ainda não implementa `RadioNodeList` para nomes duplicados e não inclui elementos omitidos da representação do documento.
+
 ## Identificação dos arquivos de referência
 
 Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.
