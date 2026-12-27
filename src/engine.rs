@@ -674,6 +674,31 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn empty_id_and_class_properties_create_rendered_attributes() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<div id=target><span></span></div><script>
+            const span = document.querySelector('span'); span.id = ''; span.className = '';
+            document.title = 'updated';
+        </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("updated") {
+                let id = v.doc.query_selector("#target span[id][class]").unwrap().unwrap();
+                let span = v.doc.get_node(id).unwrap();
+                assert_eq!(span.attr("id".into()), Some(""));
+                assert_eq!(span.attr("class".into()), Some(""));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Atributos vazios não sincronizados: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn reflected_string_properties_reach_renderer() {
         let ctx = Context::default();
         let net = Network::new();

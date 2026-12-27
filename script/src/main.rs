@@ -54,15 +54,7 @@ fn read_attribute(element: &Obj, name: &str, c: &mut Ctx) -> JsResult<Option<Str
         .ok_or_else(|| error("Invalid element receiver"))?;
     let name = name.to_ascii_lowercase();
     let original = val(&stored, &name, c)?;
-    match name.as_str() {
-        "id" | "class" => {
-            let property = if name == "id" { "id" } else { "className" };
-            let current = prop(element, property, c)?;
-            Ok((!original.is_undefined() || !current.is_empty()).then_some(current))
-        }
-        _ if original.is_undefined() => Ok(None),
-        _ => Ok(Some(text(&original, c)?)),
-    }
+    if original.is_undefined() { Ok(None) } else { Ok(Some(text(&original, c)?)) }
 }
 fn validate_attribute_name(name: &str) -> JsResult<()> {
     let mut chars = name.chars();
@@ -86,9 +78,6 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
     } else {
         stored.delete_property_or_throw(JsString::from(name), c)?;
     }
-    if name == "id" || name == "class" {
-        put(element, if name == "id" { "id" } else { "className" }, js(value.unwrap_or("")), c)?;
-    }
     if name == "checked" && !val(element, "__orbe_checked", c)?.is_undefined()
         && !val(element, "__orbe_checked_dirty", c)?.to_boolean() {
         put(element, "__orbe_checked", value.is_some(), c)?;
@@ -99,6 +88,13 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
 fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ctx) -> JsResult<()> {
     let stored = Obj::with_null_proto();
     for (name, value) in attributes { put(&stored, name, js(value), c)?; }
+    // Some snapshots contain the reflected fields even when the attribute list was truncated.
+    for (attribute, property) in [("id", "id"), ("class", "className")] {
+        if val(&stored, attribute, c)?.is_undefined() {
+            let value = prop(element, property, c)?;
+            if !value.is_empty() { put(&stored, attribute, js(&value), c)?; }
+        }
+    }
     put(element, "__orbe_attributes", stored, c)?;
     put(element, "__orbe_attribute_changes", JsArray::new(c)?, c)?;
     for (method, has) in [("getAttribute", false), ("hasAttribute", true)] {
@@ -188,6 +184,8 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
 }
 fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
     for (property, attribute, applies) in [
+        ("id", "id", true),
+        ("className", "class", true),
         ("title", "title", true),
         ("lang", "lang", true),
         ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
@@ -1451,6 +1449,28 @@ mod tests {
         "#);
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.patches[0].id.as_deref(), Some("updated"));
+    }
+    #[test]
+    fn id_and_class_properties_preserve_empty_attribute_presence() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "div".into(), ..Default::default() }],
+            scripts: vec![r#"
+                const e = document.querySelector('div');
+                if (e.id !== '' || e.className !== '' || e.hasAttribute('id') || e.hasAttribute('class')) throw Error('initial');
+                e.id = ''; e.className = '';
+                if (!e.hasAttribute('id') || !e.hasAttribute('class') || e.getAttribute('id') !== '' || !e.matches('[id][class]')) throw Error('empty');
+                e.removeAttribute('id'); e.removeAttribute('class');
+                if (e.id !== '' || e.className !== '' || e.hasAttribute('id') || e.hasAttribute('class')) throw Error('remove');
+                e.id = null; e.className = 12;
+                if (e.getAttribute('id') !== 'null' || e.getAttribute('class') !== '12' || document.getElementById('null') !== e) throw Error('conversion');
+                e.id = ''; e.className = '';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let attributes = &reply.patches[0].attributes;
+        assert!(attributes.contains(&("id".into(), Some("".into()))));
+        assert!(attributes.contains(&("class".into(), Some("".into()))));
     }
     #[test]
     fn attribute_reads_preserve_values_and_reflect_id_and_class() {
