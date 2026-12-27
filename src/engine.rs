@@ -704,9 +704,15 @@ mod ipc_tests {
             <input id=box type=checkbox><input id=other type=checkbox>
             <script>
                 const box = document.getElementById('box'), other = document.getElementById('other');
+                const order = [];
                 box.addEventListener('click', () => {
                     if (!box.checked || box.value !== 'on' || other.checked) throw Error('checked');
-                    other.checked = true; document.title = 'updated';
+                    other.checked = true; order.push('click');
+                });
+                box.oninput = event => { if (!event.bubbles || event.cancelable || !box.checked) throw Error('input'); order.push('input'); };
+                document.addEventListener('change', event => {
+                    if (event.target !== box || !event.bubbles || event.cancelable || order.join(',') !== 'click,input') throw Error('change');
+                    document.title = 'updated';
                 });
             </script>
         "#;

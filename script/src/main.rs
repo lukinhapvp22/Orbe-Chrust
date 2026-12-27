@@ -248,7 +248,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
-        if !matches!(name.as_str(), "click" | "input" | "submit" | "load" | "DOMContentLoaded" | "readystatechange") {
+        if !matches!(name.as_str(), "click" | "input" | "change" | "submit" | "load" | "DOMContentLoaded" | "readystatechange") {
             return Ok(V::undefined());
         }
         let key = format!("__orbe_{name}");
@@ -327,8 +327,8 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         native(c, "removeEventListener", remove, false),
         c,
     )?;
-    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5)] {
-        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", _ => "submit" };
+    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6)] {
+        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", _ => "change" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
             let key = format!("__orbe_{}", event_name(*code));
@@ -392,7 +392,7 @@ fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     put(&e, "target", target.clone(), c)?;
     put(&e, "currentTarget", V::null(), c)?;
     put(&e, "eventPhase", 0, c)?;
-    put(&e, "bubbles", matches!(kind, "click" | "input" | "submit" | "DOMContentLoaded"), c)?;
+    put(&e, "bubbles", matches!(kind, "click" | "input" | "change" | "submit" | "DOMContentLoaded"), c)?;
     put(&e, "cancelable", matches!(kind, "click" | "submit"), c)?;
     put(&e, "__orbe_default_prevented", false, c)?;
     let default_getter = NativeFunction::from_copy_closure(|this, _, c| {
@@ -1105,6 +1105,19 @@ impl Dom {
     fn click(&mut self, path: Vec<usize>) -> JsResult<Reply> {
         self.event("click", path)
     }
+    fn click_with_values(&mut self, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<Reply> {
+        let changed_target = path.first().is_some_and(|target| checks.iter().any(|(index, _)| index == target));
+        let mut reply = self.event_with_values("click", path.clone(), values, checks, None)?;
+        if changed_target && !reply.default_prevented {
+            for kind in ["input", "change"] {
+                let next = self.event(kind, path.clone())?;
+                if next.title.is_some() { reply.title = next.title; }
+                reply.errors += next.errors;
+                reply.patches.extend(next.patches);
+            }
+        }
+        Ok(reply)
+    }
     fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>, submitter: Option<usize>) -> JsResult<Reply> {
         for (index, value) in values {
             if let Some(element) = self.els.get(index) {
@@ -1325,7 +1338,7 @@ fn main() {
             }
             Input::ClickWithValues { path, values, checks, sequence } => {
                 if let Some(dom) = state.as_mut() {
-                    dom.event_with_values("click", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
+                    dom.click_with_values(path, values, checks).map(|mut reply| { reply.sequence = sequence; reply })
                 } else {
                     break;
                 }
@@ -1632,6 +1645,27 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("handled"));
         assert_eq!(reply.patches[0].checked, Some(false));
+    }
+    #[test]
+    fn checkbox_activation_dispatches_events_in_order_unless_canceled() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "input".into(), id: "box".into(), checked: Some(false), ..Default::default() }],
+            scripts: vec![r#"
+                const box = document.getElementById('box');
+                let events = [];
+                box.onclick = event => { events.push('click'); if (!box.checked) event.preventDefault(); };
+                box.oninput = event => { if (!event.bubbles || event.cancelable) throw Error('input'); events.push('input'); };
+                box.onchange = event => { if (!event.bubbles || event.cancelable) throw Error('change'); events.push('change'); document.title = events.join(','); };
+            "#.into()],
+        }).unwrap();
+        let reply = dom.click_with_values(vec![0], vec![], vec![(0, true)]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("click,input,change"));
+        let reply = dom.click_with_values(vec![0], vec![], vec![(0, false)]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.default_prevented);
+        assert!(reply.title.is_none());
     }
     #[test]
     fn default_checked_does_not_overwrite_dirty_checked_state() {
