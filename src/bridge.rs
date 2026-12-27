@@ -327,15 +327,8 @@ impl Bridge {
                 .trim()
                 .to_ascii_lowercase();
             let module = kind == "module";
-            if !module
-                && !matches!(
-                    kind.as_str(),
-                    "" | "text/javascript"
-                        | "application/javascript"
-                        | "application/ecmascript"
-                        | "text/ecmascript"
-                )
-            {
+            if !module && (n.attr("nomodule".into()).is_some()
+                || (!kind.is_empty() && !crate::mime::is_javascript_mime(&kind))) {
                 continue;
             }
             if let Some(src) = n.attr("src".into()) {
@@ -731,6 +724,32 @@ mod tests {
     use super::*;
     #[test]
     #[ignore = "requires ORBE_TEST_WORKER"]
+    fn script_types_and_nomodule_follow_supported_execution() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let doc = HtmlDocument::from_html(r#"
+            <script>document.title = 'classic';</script>
+            <script nomodule>document.title = 'unexpected';</script>
+            <script type="text/javascript1.5">document.title += ':legacy';</script>
+            <script type="application/json">document.title = 'unexpected';</script>
+            <script type="text/javascript; charset=utf-8">document.title = 'unexpected';</script>
+            <script type="module" nomodule>document.title += ':module';</script>
+        "#, Default::default());
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &net, &ctx, "".into()).unwrap();
+        let mut doc = doc;
+        for _ in 0..250 {
+            if let Some(result) = bridge.poll(&mut doc) {
+                let (title, errors) = result.unwrap();
+                assert_eq!(errors, 0);
+                assert_eq!(title.as_deref(), Some("classic:legacy:module"));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Scripts não responderam");
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
     fn ready_state_changes_reach_page_script() {
         let ctx = Context::default();
         let network = Network::new();
@@ -967,7 +986,7 @@ mod tests {
                     let mut header = String::new();
                     if reader.read_line(&mut header).unwrap() == 0 || header == "\r\n" { break }
                 }
-                write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: text/javascript\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{js}", js.len()).unwrap();
+                write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-javascript; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{js}", js.len()).unwrap();
             }
         });
         let network = Network::new();

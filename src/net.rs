@@ -80,15 +80,7 @@ impl Network {
     pub fn script(&self, url: &str, origin: &Url) -> Result<(String, String), String> {
         let (address, mut res) = get(&self.agent, url, Some(origin), None)?;
         if !res.status().is_success()
-            || !matches!(
-                res.body().mime_type(),
-                Some(
-                    "application/javascript"
-                        | "text/javascript"
-                        | "application/ecmascript"
-                        | "text/ecmascript"
-                )
-            )
+            || !res.body().mime_type().is_some_and(crate::mime::is_javascript_mime)
         {
             return Err("Script indisponível".into());
         }

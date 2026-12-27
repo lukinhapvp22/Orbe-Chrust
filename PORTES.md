@@ -41,6 +41,8 @@ A ponte transmite uma parte da árvore, seus atributos, valores de campos e esta
 
 Essas funcionalidades não representam um DOM completo: a árvore transmitida tem limites, suas relações não acompanham todas as alterações estruturais, as coleções não são vivas e a sintaxe de seletores é parcial. A execução e o carregamento de scripts, a validação de formulários e o cancelamento de outras ações padrão também diferem do Chromium. Em particular, links para fragmentos da mesma página não estão cobertos pelo cancelamento de navegação implementado. A restauração de uma caixa de seleção após clique direto cancelado depende da resposta assíncrona do processo de scripts; cliques sobrepostos e as regras de grupos de rádio ainda não estão completamente implementados. As bibliotecas e as APIs ainda não demonstram compatibilidade com todos os sites.
 
+O carregador reconhece os tipos MIME JavaScript legados e ignora scripts clássicos marcados com `nomodule`. As restrições de origem, quantidade e políticas de conteúdo continuam em vigor.
+
 ## Identificação dos arquivos de referência
 
 Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.

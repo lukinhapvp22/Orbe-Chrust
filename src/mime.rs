@@ -49,6 +49,14 @@ const SIGNATURES: &[(&[u8], &str)] = &[
     (b"\xD7\xCD\xC6\x9A", "application/x-msmetafile"),
     (b"MZ", "application/octet-stream"),
 ];
+pub(crate) fn is_javascript_mime(value: &str) -> bool {
+    [
+        "application/ecmascript", "application/javascript", "application/x-ecmascript", "application/x-javascript",
+        "text/ecmascript", "text/javascript", "text/javascript1.0", "text/javascript1.1", "text/javascript1.2",
+        "text/javascript1.3", "text/javascript1.4", "text/javascript1.5", "text/jscript", "text/livescript",
+        "text/x-ecmascript", "text/x-javascript",
+    ].iter().any(|mime| value.eq_ignore_ascii_case(mime))
+}
 fn binary(bytes: &[u8]) -> bool {
     const MASK: u32 = !((1 << 9) | (1 << 10) | (1 << 12) | (1 << 13) | (1 << 27));
     bytes.iter().any(|&b| b < 32 && (1u32 << b) & MASK != 0)
@@ -85,6 +93,15 @@ pub fn detect(bytes: &[u8]) -> &'static str {
 mod tests {
     // Copyright 2011 The Chromium Authors. Cases based on mime_sniffer_unittest.cc.
     use super::*;
+    #[test]
+    fn javascript_mime_types_include_legacy_essences() {
+        for mime in ["text/javascript", "TEXT/JAVASCRIPT1.5", "application/x-javascript", "text/jscript", "text/livescript"] {
+            assert!(is_javascript_mime(mime), "{mime}");
+        }
+        for mime in ["text/plain", "application/json", "text/javascript; charset=utf-8", ""] {
+            assert!(!is_javascript_mime(mime), "{mime}");
+        }
+    }
     #[test]
     fn all_byte_values() {
         for b in 0..=255u8 {
