@@ -681,7 +681,8 @@ mod ipc_tests {
             const params = new URLSearchParams(location.search);
             if (params.get('q') !== 'hello world' || params.getAll('tag').join(',') !== 'a,b') throw Error('query');
             params.set('q', 'olá mundo'); params.append('page', '2');
-            const link = new URL('../next', location.href); link.searchParams.set('k', 'a b');
+            if (!URL.canParse('../next', location.href) || URL.canParse('/relative')) throw Error('canParse');
+            const link = URL.parse('../next', location.href); link.searchParams.set('k', 'a b');
             const counter = document.getElementById('counter');
             counter.dataset.url = link.href; counter.textContent = params.toString();
         </script>"#;

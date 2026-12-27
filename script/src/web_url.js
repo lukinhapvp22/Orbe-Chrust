@@ -1,4 +1,4 @@
-((parse, components, setComponent, paramsApi) => {
+((parse, components, setComponent, tryParse, paramsApi) => {
     const state = new WeakMap();
     const Params = paramsApi.constructor;
     const getState = instance => {
@@ -13,6 +13,15 @@
         if (key === 'href' || key === 'search') paramsApi.replace(item.params, components(item.href).search);
     };
     return class URL {
+        static canParse(url, base = undefined) {
+            if (arguments.length === 0) throw new TypeError('Missing URL');
+            return tryParse(url, base) !== null;
+        }
+        static parse(url, base = undefined) {
+            if (arguments.length === 0) throw new TypeError('Missing URL');
+            const href = tryParse(url, base);
+            return href === null ? null : new URL(href);
+        }
         constructor(url, base = undefined) {
             if (arguments.length === 0) throw new TypeError('Missing URL');
             const href = parse(url, base);

@@ -2385,6 +2385,29 @@ mod tests {
         assert_eq!(reply.errors, 0);
     }
     #[test]
+    fn url_static_validation_and_host_setters() {
+        let (_, reply) = run(r#"
+            if (!URL.canParse('/x', 'https://example.org/base') || URL.canParse('/x') || URL.canParse('https://example.org', 'bad')) throw Error('canParse');
+            const resolved = URL.parse('../path?q=1', 'https://example.org/dir/');
+            if (!(resolved instanceof URL) || resolved.href !== 'https://example.org/path?q=1' || URL.parse('/x') !== null) throw Error('parse');
+            let threw = false; try { URL.canParse(Symbol()); } catch { threw = true; }
+            if (!threw) throw Error('symbol');
+            threw = false; try { URL.parse(); } catch { threw = true; }
+            if (!threw) throw Error('missing');
+            const u = new URL('https://old.test:1234/path');
+            u.host = 'new.test:44abc';
+            if (u.href !== 'https://new.test:44/path') throw Error('host port prefix');
+            u.host = 'next.test:70000';
+            if (u.href !== 'https://next.test:44/path') throw Error('invalid port');
+            u.host = '[::1]:443';
+            if (u.href !== 'https://[::1]/path') throw Error('ipv6 default');
+            u.port = '456abc'; if (u.port !== '456') throw Error('port prefix');
+            u.hostname = 'host.test/path'; if (u.hostname !== 'host.test' || u.port !== '456') throw Error('hostname');
+            u.protocol = 'http:ignored'; if (u.protocol !== 'http:') throw Error('protocol');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
     fn location_empty_query_and_fragment_are_empty_strings() {
         let (_, reply) = Dom::start(PageData {
             url: "https://example.org/?#".into(), title: "T".into(), elements: vec![], modules: vec![],
