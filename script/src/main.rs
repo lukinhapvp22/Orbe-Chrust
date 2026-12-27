@@ -4,6 +4,7 @@ mod protocol;
 mod token_list;
 mod wasm;
 mod search_params;
+mod web_url;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -965,7 +966,8 @@ impl Dom {
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
-        search_params::install(c, &global)?;
+        let search_params_api = search_params::install(c, &global)?;
+        web_url::install(c, &global, search_params_api)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let mut els = Vec::new();
         for data in &page.elements {
@@ -2352,6 +2354,33 @@ mod tests {
             if (!threw) throw Error('pair');
             threw = false; try { record.append('missing'); } catch { threw = true; }
             if (!threw) throw Error('args');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn url_components_and_live_search_params() {
+        let (_, reply) = run(r#"
+            const u = new URL('../path?q=a%20b&x=1#frag', 'https://user:pass@example.org:8443/dir/page');
+            if (u.href !== 'https://user:pass@example.org:8443/path?q=a%20b&x=1#frag' ||
+                u.origin !== 'https://example.org:8443' || u.protocol !== 'https:' || u.username !== 'user' ||
+                u.password !== 'pass' || u.host !== 'example.org:8443' || u.pathname !== '/path' || u.hash !== '#frag') throw Error('components');
+            const params = u.searchParams;
+            if (params !== u.searchParams || params.get('q') !== 'a b') throw Error('identity');
+            params.append('q', 'c d');
+            if (u.search !== '?q=a+b&x=1&q=c+d' || !u.href.includes('?q=a+b&x=1&q=c+d#frag')) throw Error('params update');
+            u.search = '?next=✓&x=2';
+            if (u.searchParams !== params || params.get('next') !== '✓' || params.has('q')) throw Error('search update');
+            u.href = 'https://other.test/new?last=3';
+            if (params !== u.searchParams || params.get('last') !== '3' || params.has('next')) throw Error('href update');
+            u.hash = 'end'; u.pathname = '/space here';
+            if (u.href !== 'https://other.test/space%20here?last=3#end' || String(u) !== u.toJSON()) throw Error('setters');
+            params.delete('last'); if (u.search !== '' || u.href.includes('?')) throw Error('empty query');
+            u.port = '1234'; u.host = '[::1]:443';
+            if (u.host !== '[::1]' || u.hostname !== '[::1]' || u.port !== '' || u.origin !== 'https://[::1]') throw Error('host');
+            const opaque = new URL('data:text/plain,hello'); opaque.pathname = 'ignored';
+            if (opaque.pathname !== 'text/plain,hello' || opaque.origin !== 'null') throw Error('opaque');
+            let threw = false; try { new URL('/relative'); } catch { threw = true; }
+            if (!threw) throw Error('invalid');
         "#);
         assert_eq!(reply.errors, 0);
     }

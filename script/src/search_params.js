@@ -1,5 +1,6 @@
 ((parse, serialize, scalar) => {
     const state = new WeakMap();
+    const updates = new WeakMap();
     const requireArgs = (args, count) => {
         if (args.length < count) throw new TypeError('Not enough arguments');
     };
@@ -8,7 +9,11 @@
         if (!pairs) throw new TypeError('Invalid URLSearchParams receiver');
         return pairs;
     };
-    return class URLSearchParams {
+    const notify = instance => {
+        const update = updates.get(instance);
+        if (update) update(serialize(pairsOf(instance)));
+    };
+    class URLSearchParams {
         constructor(init = '') {
             let pairs = [];
             if (init !== null && typeof init === 'object') {
@@ -33,6 +38,7 @@
         append(name, value) {
             requireArgs(arguments, 2);
             pairsOf(this).push([scalar(name), scalar(value)]);
+            notify(this);
         }
         delete(name, value) {
             requireArgs(arguments, 1);
@@ -40,6 +46,7 @@
             const filterValue = value !== undefined, target = filterValue ? scalar(value) : '';
             for (let i = pairs.length - 1; i >= 0; i--)
                 if (pairs[i][0] === key && (!filterValue || pairs[i][1] === target)) pairs.splice(i, 1);
+            notify(this);
         }
         get(name) {
             requireArgs(arguments, 1);
@@ -69,9 +76,11 @@
                 else pairs.splice(i, 1);
             }
             if (first < 0) pairs.push([key, target]);
+            notify(this);
         }
         sort() {
             pairsOf(this).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+            notify(this);
         }
         forEach(callback, thisArg = undefined) {
             requireArgs(arguments, 1);
@@ -94,5 +103,14 @@
         [Symbol.iterator]() { return this.entries(); }
         toString() { return serialize(pairsOf(this)); }
         get [Symbol.toStringTag]() { return 'URLSearchParams'; }
+    }
+    return {
+        constructor: URLSearchParams,
+        link(instance, update) { pairsOf(instance); updates.set(instance, update); },
+        replace(instance, query) {
+            const pairs = pairsOf(instance), next = parse(query);
+            pairs.length = 0;
+            for (const pair of next) pairs.push(pair);
+        },
     };
 })

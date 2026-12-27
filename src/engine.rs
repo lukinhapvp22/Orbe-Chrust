@@ -681,13 +681,17 @@ mod ipc_tests {
             const params = new URLSearchParams(location.search);
             if (params.get('q') !== 'hello world' || params.getAll('tag').join(',') !== 'a,b') throw Error('query');
             params.set('q', 'olá mundo'); params.append('page', '2');
-            document.getElementById('counter').textContent = params.toString();
+            const link = new URL('../next', location.href); link.searchParams.set('k', 'a b');
+            const counter = document.getElementById('counter');
+            counter.dataset.url = link.href; counter.textContent = params.toString();
         </script>"#;
         let mut v = View::new(&ctx, &net, "https://example.org/?q=hello+world&tag=a&tag=b", html);
         frame(&ctx, &mut v, vec![]);
         v.scripts_allowed = true;
         v.toggle_script(&ctx, &net).unwrap();
         wait(&mut v, "q=ol%C3%A1+mundo&tag=a&tag=b&page=2");
+        let counter = v.doc.query_selector("#counter").unwrap().unwrap();
+        assert_eq!(v.doc.get_node(counter).unwrap().attr("data-url".into()), Some("https://example.org/next?k=a+b"));
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]

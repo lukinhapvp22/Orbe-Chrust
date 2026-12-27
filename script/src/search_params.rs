@@ -33,12 +33,12 @@ fn serialize(_: &V, args: &[V], c: &mut Ctx) -> JsResult<V> {
     Ok(js(&output.finish()))
 }
 
-pub(super) fn install(c: &mut Ctx, global: &Obj) -> JsResult<()> {
+pub(super) fn install(c: &mut Ctx, global: &Obj) -> JsResult<Obj> {
     let scalar_function = NativeFunction::from_copy_closure(|_, args, c| {
         Ok(js(&scalar(args.first().unwrap_or(&V::undefined()), c)?))
     });
     let factory = c.eval(Source::from_bytes(include_str!("search_params.js")))?;
-    let constructor = factory.as_callable().ok_or_else(|| error("URLSearchParams unavailable"))?.call(
+    let api = factory.as_callable().ok_or_else(|| error("URLSearchParams unavailable"))?.call(
         &V::undefined(),
         &[
             native(c, "parse", NativeFunction::from_fn_ptr(parse), false),
@@ -47,5 +47,7 @@ pub(super) fn install(c: &mut Ctx, global: &Obj) -> JsResult<()> {
         ],
         c,
     )?;
-    put(global, "URLSearchParams", constructor, c)
+    let api = api.as_object().ok_or_else(|| error("URLSearchParams unavailable"))?;
+    put(global, "URLSearchParams", val(&api, "constructor", c)?, c)?;
+    Ok(api)
 }
