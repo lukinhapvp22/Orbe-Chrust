@@ -70,9 +70,23 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
     let changes = val(element, "__orbe_attribute_changes", c)?.as_object()
         .and_then(|o| JsArray::from_object(o).ok())
         .ok_or_else(|| error("Invalid element receiver"))?;
+    let order = val(element, "__orbe_attribute_order", c)?.as_object()
+        .and_then(|o| JsArray::from_object(o).ok())
+        .ok_or_else(|| error("Invalid element receiver"))?;
     validate_attribute_name(name)?;
     if changes.length(c)? >= 128 { return Err(error("Too many attribute changes")); }
     if value.is_some_and(|value| value.len() > 4096) { return Err(error("Attribute value too large")); }
+    let present = !val(&stored, name, c)?.is_undefined();
+    if value.is_some() && !present {
+        order.push(js(name), c)?;
+    } else if value.is_none() && present {
+        let mut remaining = Vec::new();
+        for i in 0..order.length(c)? {
+            let key = order.get(i as u32, c)?;
+            if text(&key, c)? != name { remaining.push(key); }
+        }
+        put(element, "__orbe_attribute_order", JsArray::from_iter(remaining, c), c)?;
+    }
     if let Some(value) = value {
         put(&stored, name, js(value), c)?;
     } else {
@@ -87,15 +101,20 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
 }
 fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ctx) -> JsResult<()> {
     let stored = Obj::with_null_proto();
-    for (name, value) in attributes { put(&stored, name, js(value), c)?; }
+    let mut order = Vec::new();
+    for (name, value) in attributes {
+        if val(&stored, name, c)?.is_undefined() { order.push(js(name)); }
+        put(&stored, name, js(value), c)?;
+    }
     // Some snapshots contain the reflected fields even when the attribute list was truncated.
     for (attribute, property) in [("id", "id"), ("class", "className")] {
         if val(&stored, attribute, c)?.is_undefined() {
             let value = prop(element, property, c)?;
-            if !value.is_empty() { put(&stored, attribute, js(&value), c)?; }
+            if !value.is_empty() { put(&stored, attribute, js(&value), c)?; order.push(js(attribute)); }
         }
     }
     put(element, "__orbe_attributes", stored, c)?;
+    put(element, "__orbe_attribute_order", JsArray::from_iter(order, c), c)?;
     put(element, "__orbe_attribute_changes", JsArray::new(c)?, c)?;
     for (method, has) in [("getAttribute", false), ("hasAttribute", true)] {
         let f = NativeFunction::from_copy_closure_with_captures(|this, args, has, c| {
@@ -104,6 +123,21 @@ fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ct
             let value = read_attribute(&element, &name, c)?;
             Ok(if *has { value.is_some().into() } else { value.map_or_else(V::null, |v| js(&v)) })
         }, has);
+        put(element, method, native(c, method, f, false), c)?;
+    }
+    for (method, names) in [("getAttributeNames", true), ("hasAttributes", false)] {
+        let f = NativeFunction::from_copy_closure_with_captures(|this, _, names, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            let order = val(&element, "__orbe_attribute_order", c)?.as_object()
+                .and_then(|o| JsArray::from_object(o).ok())
+                .ok_or_else(|| error("Invalid element receiver"))?;
+            let count = order.length(c)?;
+            if *names {
+                let mut keys = Vec::new();
+                for index in 0..count { keys.push(order.get(index as u32, c)?); }
+                Ok(JsArray::from_iter(keys, c).into())
+            } else { Ok((count != 0).into()) }
+        }, names);
         put(element, method, native(c, method, f, false), c)?;
     }
     for (method, remove) in [("setAttribute", false), ("removeAttribute", true)] {
@@ -1497,6 +1531,27 @@ mod tests {
                 if (document.querySelector('[data-note="a,b > c"], .missing') !== e || !e.matches('[disabled=""]')) throw Error('quoted selector');
                 e.id = 'new'; e.className = 'active';
                 if (e.getAttribute('id') !== 'new' || e.getAttribute('class') !== 'active' || !e.matches('[id=new][class=active]')) throw Error('reflection');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn attribute_names_preserve_order_and_reflect_mutations() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "div".into(), attributes: vec![("data-one".into(), "a".into()), ("123".into(), "x".into()), ("data-two".into(), "b".into())], ..Default::default() },
+                Element { tag: "span".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const e = document.querySelector('div'), empty = document.querySelector('span');
+                if (!e.hasAttributes() || empty.hasAttributes()) throw Error('presence');
+                const snapshot = e.getAttributeNames();
+                if (snapshot.join('|') !== 'data-one|123|data-two') throw Error('initial order');
+                e.removeAttribute('data-one'); e.setAttribute('data-one', 'new'); e.id = '';
+                if (e.getAttributeNames().join('|') !== '123|data-two|data-one|id' || snapshot.join('|') !== 'data-one|123|data-two') throw Error('mutation order');
+                empty.className = ''; if (!empty.hasAttributes()) throw Error('empty attribute');
+                empty.removeAttribute('class'); if (empty.hasAttributes()) throw Error('removed');
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);

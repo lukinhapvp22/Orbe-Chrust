@@ -679,8 +679,9 @@ mod ipc_tests {
         let net = Network::new();
         let html = r#"<div id=item data-old=before></div><script>
             const item = document.getElementById('item');
-            if (item.dataset.old !== 'before') throw Error('initial dataset');
+            if (item.dataset.old !== 'before' || item.getAttributeNames().join(',') !== 'id,data-old') throw Error('initial dataset');
             delete item.dataset.old; item.dataset.userId = '42';
+            if (!item.hasAttributes() || item.getAttributeNames().join(',') !== 'id,data-user-id') throw Error('attributes');
             document.title = 'updated';
         </script>"#;
         let mut v = View::new(&ctx, &net, "https://example.org/", html);
