@@ -1,0 +1,4002 @@
+[
+ {
+  "input": "/+/\\fim",
+  "expected": "/+//fim"
+ },
+ {
+  "input": "/%2E//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/a%2E/%/%2e/a b/^/fim",
+  "expected": "/a%2E/%/a%20b/%5E/fim"
+ },
+ {
+  "input": "/%/\\%40/%2E/fim",
+  "expected": "/%//%40/fim"
+ },
+ {
+  "input": "/.x//%\\</%2eb\\fim",
+  "expected": "/.x//%/%3C/%2eb/fim"
+ },
+ {
+  "input": "/a..//%2F\\}//%00//fim",
+  "expected": "/a..//%2F/%7D//%00//fim"
+ },
+ {
+  "input": "/%/%2E\\fim",
+  "expected": "/%/fim"
+ },
+ {
+  "input": "/%/%2F//%a0/fim",
+  "expected": "/%/%2F//%a0/fim"
+ },
+ {
+  "input": "/😄//%2e/a%2E/%40/fim",
+  "expected": "/%F0%9F%98%84//a%2E/%40/fim"
+ },
+ {
+  "input": "/[\\{\\p/fim",
+  "expected": "/[/%7B/p/fim"
+ },
+ {
+  "input": "/<\\%2E%2e//%40//{/]\\[\\fim",
+  "expected": "//%40//%7B/]/[/fim"
+ },
+ {
+  "input": "/|\\/!\\fim",
+  "expected": "/%7C//!/fim"
+ },
+ {
+  "input": "/\\!\\%2E/%AF\\a b\\..a/fim",
+  "expected": "//!/%AF/a%20b/..a/fim"
+ },
+ {
+  "input": "/}\\fim",
+  "expected": "/%7D/fim"
+ },
+ {
+  "input": "/%a/%a0/a..//</@//a../fim",
+  "expected": "/%a/%a0/a..//%3C/@//a../fim"
+ },
+ {
+  "input": "/.\\@//]\\%2F\\%//fim",
+  "expected": "/@//]/%2F/%//fim"
+ },
+ {
+  "input": "///%40//%a0//.x//fim",
+  "expected": "///%40//%a0//.x//fim"
+ },
+ {
+  "input": "/\\%2e.\\>/你好\\%AF/%a/.x\\fim",
+  "expected": "/%3E/%E4%BD%A0%E5%A5%BD/%AF/%a/.x/fim"
+ },
+ {
+  "input": "/}//fim",
+  "expected": "/%7D//fim"
+ },
+ {
+  "input": "/%2eb\\%2e.//.\\a..\\{/fim",
+  "expected": "//a../%7B/fim"
+ },
+ {
+  "input": "/%2e.\\%2F/+//ação//xy\\%00/fim",
+  "expected": "/%2F/+//a%C3%A7%C3%A3o//xy/%00/fim"
+ },
+ {
+  "input": "/😄/%2E%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/..//%2F/p//%2F/]//xy/fim",
+  "expected": "//%2F/p//%2F/]//xy/fim"
+ },
+ {
+  "input": "/%a0/你好/%\\😄/fim",
+  "expected": "/%a0/%E4%BD%A0%E5%A5%BD/%/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/!//@/%2e\\%2e././fim",
+  "expected": "/!//fim"
+ },
+ {
+  "input": "/@/@//%2e/%/a%2E/ação/%2\\fim",
+  "expected": "/@/@//%/a%2E/a%C3%A7%C3%A3o/%2/fim"
+ },
+ {
+  "input": "/\u0001//%00//%40//..\\fim",
+  "expected": "/%01//%00//%40/fim"
+ },
+ {
+  "input": "/{//你好/fim",
+  "expected": "/%7B//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/%2e/%00//p/fim",
+  "expected": "/%00//p/fim"
+ },
+ {
+  "input": "/..//>/>/%\\%2e./!\\%a/fim",
+  "expected": "//%3E/%3E/!/%a/fim"
+ },
+ {
+  "input": "/\u0001/%a//{\\%2E%2e\\%2e.//|/fim",
+  "expected": "/%01/%a//%7C/fim"
+ },
+ {
+  "input": "/%2e\\@//%a0/%a0/{/😄/fim",
+  "expected": "/@//%a0/%a0/%7B/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%2//!/fim",
+  "expected": "/%2//!/fim"
+ },
+ {
+  "input": "/%//p//>/+//%AF/%2F/!\\fim",
+  "expected": "/%//p//%3E/+//%AF/%2F/!/fim"
+ },
+ {
+  "input": "/%2/%2E%2e//%2eb\\[/%2eb/fim",
+  "expected": "//%2eb/[/%2eb/fim"
+ },
+ {
+  "input": "/}//>/%2E//a..\\fim",
+  "expected": "/%7D//%3E//a../fim"
+ },
+ {
+  "input": "/\u0001/]\\<//fim",
+  "expected": "/%01/]/%3C//fim"
+ },
+ {
+  "input": "/!\\%2e\\[\\%2e./>\\%2e./@/fim",
+  "expected": "/!/@/fim"
+ },
+ {
+  "input": "/[//%a\\fim",
+  "expected": "/[//%a/fim"
+ },
+ {
+  "input": "/}/%2e./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/..a//.x/}/!/xy\\|//%AF//fim",
+  "expected": "/..a//.x/%7D/!/xy/%7C//%AF//fim"
+ },
+ {
+  "input": "/|/+\\%AF////fim",
+  "expected": "/%7C/+/%AF////fim"
+ },
+ {
+  "input": "/%00/[/^//%2eb//a../fim",
+  "expected": "/%00/[/%5E//%2eb//a../fim"
+ },
+ {
+  "input": "/}\\fim",
+  "expected": "/%7D/fim"
+ },
+ {
+  "input": "/%AF//@/fim",
+  "expected": "/%AF//@/fim"
+ },
+ {
+  "input": "/\u0001/%//<\\.x/..a//fim",
+  "expected": "/%01/%//%3C/.x/..a//fim"
+ },
+ {
+  "input": "/>/%a/fim",
+  "expected": "/%3E/%a/fim"
+ },
+ {
+  "input": "/@/!//ação//..\\^/😄/fim",
+  "expected": "/@/!//a%C3%A7%C3%A3o/%5E/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/|//%00//a..//fim",
+  "expected": "/%7C//%00//a..//fim"
+ },
+ {
+  "input": "/..a//+\\<//a%2E/+/%2eb/[/fim",
+  "expected": "/..a//+/%3C//a%2E/+/%2eb/[/fim"
+ },
+ {
+  "input": "/%2e//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2E%2e\\a%2E//.x/fim",
+  "expected": "/a%2E//.x/fim"
+ },
+ {
+  "input": "/../xy/%2eb/{\\fim",
+  "expected": "/xy/%2eb/%7B/fim"
+ },
+ {
+  "input": "/%a0/..a/fim",
+  "expected": "/%a0/..a/fim"
+ },
+ {
+  "input": "/%2E%2e/😄//ação//fim",
+  "expected": "/%F0%9F%98%84//a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/%2E/{/%2E\\%AF/|/fim",
+  "expected": "/%7B/%AF/%7C/fim"
+ },
+ {
+  "input": "/./%2eb/你好//fim",
+  "expected": "/%2eb/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/%2/😄//}//%2\\fim",
+  "expected": "/%2/%F0%9F%98%84//%7D//%2/fim"
+ },
+ {
+  "input": "/]\\%2E\\%2eb/%2e\\fim",
+  "expected": "/]/%2eb/fim"
+ },
+ {
+  "input": "/./[/%2//%2e./fim",
+  "expected": "/[/%2/fim"
+ },
+ {
+  "input": "/./../fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/a../\u0001\\!/.x/%2e.//fim",
+  "expected": "/a../%01/!//fim"
+ },
+ {
+  "input": "/\u0001\\fim",
+  "expected": "/%01/fim"
+ },
+ {
+  "input": "//p/fim",
+  "expected": "//p/fim"
+ },
+ {
+  "input": "/%2e./%/</|\\!//<\\<//fim",
+  "expected": "/%/%3C/%7C/!//%3C/%3C//fim"
+ },
+ {
+  "input": "/|/ação\\a../%2e\\%a/😄//.x\\fim",
+  "expected": "/%7C/a%C3%A7%C3%A3o/a../%a/%F0%9F%98%84//.x/fim"
+ },
+ {
+  "input": "/你好//%2\\xy/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//%2/xy/fim"
+ },
+ {
+  "input": "/%2F/%//|/xy//@/fim",
+  "expected": "/%2F/%//%7C/xy//@/fim"
+ },
+ {
+  "input": "/|/%a/a b/%00/fim",
+  "expected": "/%7C/%a/a%20b/%00/fim"
+ },
+ {
+  "input": "/%40//%a0/%2\\a%2E\\\\%//%2e.\\fim",
+  "expected": "/%40//%a0/%2/a%2E//%/fim"
+ },
+ {
+  "input": "/p/}/%2e/..\\%/.x/\\fim",
+  "expected": "/p/%/.x//fim"
+ },
+ {
+  "input": "//..a\\</{//[/fim",
+  "expected": "//..a/%3C/%7B//[/fim"
+ },
+ {
+  "input": "/..//a..//a b/%2e/\u0001/..a/fim",
+  "expected": "//a..//a%20b/%01/..a/fim"
+ },
+ {
+  "input": "/!////%2e//%2e/fim",
+  "expected": "/!/////fim"
+ },
+ {
+  "input": "/😄/a b/a%2E/%00/%2e.\\/%00/fim",
+  "expected": "/%F0%9F%98%84/a%20b/a%2E//%00/fim"
+ },
+ {
+  "input": "/./^\\%2e.//>/@//</.x//fim",
+  "expected": "//%3E/@//%3C/.x//fim"
+ },
+ {
+  "input": "/%2F//%2e//p//\u0001\\%00//%2eb/p//fim",
+  "expected": "/%2F///p//%01/%00//%2eb/p//fim"
+ },
+ {
+  "input": "/..\\>/%//%40\\fim",
+  "expected": "/%3E/%//%40/fim"
+ },
+ {
+  "input": "/}/!/fim",
+  "expected": "/%7D/!/fim"
+ },
+ {
+  "input": "/..a/p\\!/|//fim",
+  "expected": "/..a/p/!/%7C//fim"
+ },
+ {
+  "input": "/%AF/%a/%2eb//fim",
+  "expected": "/%AF/%a/%2eb//fim"
+ },
+ {
+  "input": "/<\\..//!/%00\\%a\\}/%a/fim",
+  "expected": "//!/%00/%a/%7D/%a/fim"
+ },
+ {
+  "input": "/你好/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/>\\+//%00/a%2E\\%2E//%2E/fim",
+  "expected": "/%3E/+//%00/a%2E//fim"
+ },
+ {
+  "input": "/+\\^/>/%2E%2e\\你好//ação/fim",
+  "expected": "/+/%5E/%E4%BD%A0%E5%A5%BD//a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/p//%2E\\%2e./+/..a//fim",
+  "expected": "/p/+/..a//fim"
+ },
+ {
+  "input": "/{/%2E%2e//你好\\!/../..a\\%2eb/fim",
+  "expected": "//%E4%BD%A0%E5%A5%BD/..a/%2eb/fim"
+ },
+ {
+  "input": "/[/../fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/+//</%2e\\@/fim",
+  "expected": "/+//%3C/@/fim"
+ },
+ {
+  "input": "/..\\./%00//+/%2e//fim",
+  "expected": "/%00//+//fim"
+ },
+ {
+  "input": "/.x/%a//%/./fim",
+  "expected": "/.x/%a//%/fim"
+ },
+ {
+  "input": "/@/[//>/fim",
+  "expected": "/@/[//%3E/fim"
+ },
+ {
+  "input": "/|//[\\..a\\%2e./..\\fim",
+  "expected": "/%7C//fim"
+ },
+ {
+  "input": "/..//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%a0\\%00////\u0001/./fim",
+  "expected": "/%a0/%00////%01/fim"
+ },
+ {
+  "input": "/%/.x/+\\😄/fim",
+  "expected": "/%/.x/+/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/>//%AF//%2e./%2e//\u0001\\a b\\fim",
+  "expected": "/%3E//%AF//%01/a%20b/fim"
+ },
+ {
+  "input": "/>\\%AF/%2/%a0//!//fim",
+  "expected": "/%3E/%AF/%2/%a0//!//fim"
+ },
+ {
+  "input": "/a%2E//[/%2e/%/%2eb/fim",
+  "expected": "/a%2E//[/%/%2eb/fim"
+ },
+ {
+  "input": "/xy/xy/fim",
+  "expected": "/xy/xy/fim"
+ },
+ {
+  "input": "/!/😄//%2E/{//%2//%2e./fim",
+  "expected": "/!/%F0%9F%98%84//%7B//%2/fim"
+ },
+ {
+  "input": "/@\\😄/fim",
+  "expected": "/@/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/]/%2F//p/fim",
+  "expected": "/]/%2F//p/fim"
+ },
+ {
+  "input": "/%2e/}/%a0/fim",
+  "expected": "/%7D/%a0/fim"
+ },
+ {
+  "input": "/%2/%2eb/a b//%40//a../{/fim",
+  "expected": "/%2/%2eb/a%20b//%40//a../%7B/fim"
+ },
+ {
+  "input": "/a%2E/..a/%2F\\ação\\a%2E//fim",
+  "expected": "/a%2E/..a/%2F/a%C3%A7%C3%A3o/a%2E//fim"
+ },
+ {
+  "input": "/%AF\\.//+\\a b/%a//%a\\[/fim",
+  "expected": "/%AF//+/a%20b/%a//%a/[/fim"
+ },
+ {
+  "input": "/>\\>\\%/fim",
+  "expected": "/%3E/%3E/%/fim"
+ },
+ {
+  "input": "/a b//>/!//fim",
+  "expected": "/a%20b//%3E/!//fim"
+ },
+ {
+  "input": "/}/..a/\u0001//ação/你好/%2F//{/fim",
+  "expected": "/%7D/..a/%01//a%C3%A7%C3%A3o/%E4%BD%A0%E5%A5%BD/%2F//%7B/fim"
+ },
+ {
+  "input": "/..a/</%40/xy\\^\\%AF//fim",
+  "expected": "/..a/%3C/%40/xy/%5E/%AF//fim"
+ },
+ {
+  "input": "/xy/@//^\\%2e./.x/%2F/..a/fim",
+  "expected": "/xy/@//.x/%2F/..a/fim"
+ },
+ {
+  "input": "/a b/]\\%2F//xy/.x//fim",
+  "expected": "/a%20b/]/%2F//xy/.x//fim"
+ },
+ {
+  "input": "/../{/.x\\%2e./fim",
+  "expected": "/%7B/fim"
+ },
+ {
+  "input": "/..a//fim",
+  "expected": "/..a//fim"
+ },
+ {
+  "input": "/<\\\u0001/>//%2//%a0//fim",
+  "expected": "/%3C/%01/%3E//%2//%a0//fim"
+ },
+ {
+  "input": "/..//ação\\%00//.x\\^/😄//fim",
+  "expected": "//a%C3%A7%C3%A3o/%00//.x/%5E/%F0%9F%98%84//fim"
+ },
+ {
+  "input": "/{/fim",
+  "expected": "/%7B/fim"
+ },
+ {
+  "input": "/p\\%2e////\\fim",
+  "expected": "/p/////fim"
+ },
+ {
+  "input": "/xy\\a..//😄/你好//^/%2E//fim",
+  "expected": "/xy/a..//%F0%9F%98%84/%E4%BD%A0%E5%A5%BD//%5E//fim"
+ },
+ {
+  "input": "/%\\%2E%2e\\}//a b/%a//fim",
+  "expected": "/%7D//a%20b/%a//fim"
+ },
+ {
+  "input": "/</%2F/<//%2E/@/😄/<//fim",
+  "expected": "/%3C/%2F/%3C//@/%F0%9F%98%84/%3C//fim"
+ },
+ {
+  "input": "/%00/%2/</😄/p\\</fim",
+  "expected": "/%00/%2/%3C/%F0%9F%98%84/p/%3C/fim"
+ },
+ {
+  "input": "/%40\\fim",
+  "expected": "/%40/fim"
+ },
+ {
+  "input": "/../%2e.//%a/\u0001/..a/%a0//>/fim",
+  "expected": "//%a/%01/..a/%a0//%3E/fim"
+ },
+ {
+  "input": "/\u0001/%2E%2e//|/.x/%40//fim",
+  "expected": "//%7C/.x/%40//fim"
+ },
+ {
+  "input": "/!\\%a//fim",
+  "expected": "/!/%a//fim"
+ },
+ {
+  "input": "/}/你好/!\\a%2E//\u0001//%2e//fim",
+  "expected": "/%7D/%E4%BD%A0%E5%A5%BD/!/a%2E//%01///fim"
+ },
+ {
+  "input": "/..//]//fim",
+  "expected": "//]//fim"
+ },
+ {
+  "input": "/a b/%//.x\\%2E%2e//%00/</fim",
+  "expected": "/a%20b/%///%00/%3C/fim"
+ },
+ {
+  "input": "/a b/😄/%2//}//%2/fim",
+  "expected": "/a%20b/%F0%9F%98%84/%2//%7D//%2/fim"
+ },
+ {
+  "input": "/%a//fim",
+  "expected": "/%a//fim"
+ },
+ {
+  "input": "/@/a b//fim",
+  "expected": "/@/a%20b//fim"
+ },
+ {
+  "input": "/>//{\\^/%2e./😄/a..\\]/fim",
+  "expected": "/%3E//%7B/%F0%9F%98%84/a../]/fim"
+ },
+ {
+  "input": "/../!//fim",
+  "expected": "/!//fim"
+ },
+ {
+  "input": "/%2/xy/|\\^/😄/%2/fim",
+  "expected": "/%2/xy/%7C/%5E/%F0%9F%98%84/%2/fim"
+ },
+ {
+  "input": "/%2E\\@/>/%40/%2E//fim",
+  "expected": "/@/%3E/%40//fim"
+ },
+ {
+  "input": "/>//\u0001\\%2F/fim",
+  "expected": "/%3E//%01/%2F/fim"
+ },
+ {
+  "input": "/\u0001/%40/%2\\%/ação/fim",
+  "expected": "/%01/%40/%2/%/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%AF//./^\\fim",
+  "expected": "/%AF//%5E/fim"
+ },
+ {
+  "input": "/]/.x/%a0//]/]\\^/fim",
+  "expected": "/]/.x/%a0//]/]/%5E/fim"
+ },
+ {
+  "input": "/%40/</|\\a..//fim",
+  "expected": "/%40/%3C/%7C/a..//fim"
+ },
+ {
+  "input": "/a.././/}\\fim",
+  "expected": "/a..//%7D/fim"
+ },
+ {
+  "input": "/%2F\\%a\\.x/%a/fim",
+  "expected": "/%2F/%a/.x/%a/fim"
+ },
+ {
+  "input": "/../\u0001//%2e/a b\\😄/fim",
+  "expected": "/%01//a%20b/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/@/\u0001/}/fim",
+  "expected": "/@/%01/%7D/fim"
+ },
+ {
+  "input": "/[/!\\a%2E//.x/你好/!/fim",
+  "expected": "/[/!/a%2E//.x/%E4%BD%A0%E5%A5%BD/!/fim"
+ },
+ {
+  "input": "/.x\\</]\\../fim",
+  "expected": "/.x/%3C/fim"
+ },
+ {
+  "input": "/a..//fim",
+  "expected": "/a..//fim"
+ },
+ {
+  "input": "/%\\fim",
+  "expected": "/%/fim"
+ },
+ {
+  "input": "/\u0001//%2e./%a0\\😄\\%2e.\\p//fim",
+  "expected": "/%01/%a0/p//fim"
+ },
+ {
+  "input": "/%2E%2e//p//..a/.//fim",
+  "expected": "//p//..a//fim"
+ },
+ {
+  "input": "/%2e/{/p//^\\[/fim",
+  "expected": "/%7B/p//%5E/[/fim"
+ },
+ {
+  "input": "/%2e.//!\\%/😄\\a%2E/fim",
+  "expected": "//!/%/%F0%9F%98%84/a%2E/fim"
+ },
+ {
+  "input": "/%2eb//%2/ação/..\\</..a\\fim",
+  "expected": "/%2eb//%2/%3C/..a/fim"
+ },
+ {
+  "input": "/%a0/a b/你好/../%2e./fim",
+  "expected": "/%a0/fim"
+ },
+ {
+  "input": "/\u0001/%00/{/fim",
+  "expected": "/%01/%00/%7B/fim"
+ },
+ {
+  "input": "/<\\..\\</fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/%2E/a b/%00//%AF//fim",
+  "expected": "/a%20b/%00//%AF//fim"
+ },
+ {
+  "input": "/..//%2E%2e/%//fim",
+  "expected": "/%//fim"
+ },
+ {
+  "input": "/p\\%2F\\fim",
+  "expected": "/p/%2F/fim"
+ },
+ {
+  "input": "/ação//%2E/fim",
+  "expected": "/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/%a0/你好/%AF//%40/你好/fim",
+  "expected": "/%a0/%E4%BD%A0%E5%A5%BD/%AF//%40/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/[/\\a..//>//.x\\fim",
+  "expected": "/[//a..//%3E//.x/fim"
+ },
+ {
+  "input": "/^//xy/fim",
+  "expected": "/%5E//xy/fim"
+ },
+ {
+  "input": "/{\\你好//fim",
+  "expected": "/%7B/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/%a\\%/>/{//%2F\\fim",
+  "expected": "/%a/%/%3E/%7B//%2F/fim"
+ },
+ {
+  "input": "/%2eb/%AF\\fim",
+  "expected": "/%2eb/%AF/fim"
+ },
+ {
+  "input": "/%2F//%40/|/%/[\\@\\fim",
+  "expected": "/%2F//%40/%7C/%/[/@/fim"
+ },
+ {
+  "input": "/\\>/.x/../%a0/%2F\\fim",
+  "expected": "//%3E/%a0/%2F/fim"
+ },
+ {
+  "input": "/%a0/</^/fim",
+  "expected": "/%a0/%3C/%5E/fim"
+ },
+ {
+  "input": "/.x/%00/你好/fim",
+  "expected": "/.x/%00/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/[\\[/fim",
+  "expected": "/[/[/fim"
+ },
+ {
+  "input": "/{/fim",
+  "expected": "/%7B/fim"
+ },
+ {
+  "input": "/%2E/a b/%2F//fim",
+  "expected": "/a%20b/%2F//fim"
+ },
+ {
+  "input": "/|\\fim",
+  "expected": "/%7C/fim"
+ },
+ {
+  "input": "/a..//%a0/%2e.\\^/+/fim",
+  "expected": "/a..//%5E/+/fim"
+ },
+ {
+  "input": "/</a%2E/!/fim",
+  "expected": "/%3C/a%2E/!/fim"
+ },
+ {
+  "input": "/../..a/\u0001/\u0001\\|\\%//fim",
+  "expected": "/..a/%01/%01/%7C/%//fim"
+ },
+ {
+  "input": "/你好//p\\..a//你好/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//p/..a//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/[//./..a\\fim",
+  "expected": "/[//..a/fim"
+ },
+ {
+  "input": "/%2F///xy/😄/a../fim",
+  "expected": "/%2F///xy/%F0%9F%98%84/a../fim"
+ },
+ {
+  "input": "/+/ação/\u0001/\u0001\\fim",
+  "expected": "/+/a%C3%A7%C3%A3o/%01/%01/fim"
+ },
+ {
+  "input": "/a..\\fim",
+  "expected": "/a../fim"
+ },
+ {
+  "input": "/%2e.\\..a/\u0001/%a\\%/]//%2E%2e//fim",
+  "expected": "/..a/%01/%a/%/]//fim"
+ },
+ {
+  "input": "/]////%/p/..a/%00//fim",
+  "expected": "/]////%/p/..a/%00//fim"
+ },
+ {
+  "input": "/}//+/fim",
+  "expected": "/%7D//+/fim"
+ },
+ {
+  "input": "/../fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/}//<//%2E//p//a../%AF/fim",
+  "expected": "/%7D//%3C///p//a../%AF/fim"
+ },
+ {
+  "input": "/}/a..//ação\\fim",
+  "expected": "/%7D/a..//a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/@/%a0//%2eb\\</a%2E/\u0001\\|//fim",
+  "expected": "/@/%a0//%2eb/%3C/a%2E/%01/%7C//fim"
+ },
+ {
+  "input": "/a b\\\u0001/a../>/a..//%a/%2F/fim",
+  "expected": "/a%20b/%01/a../%3E/a..//%a/%2F/fim"
+ },
+ {
+  "input": "/%2E%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/a%2E//你好//%2E/你好/fim",
+  "expected": "/a%2E//%E4%BD%A0%E5%A5%BD//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/a b\\fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/%2E%2e/%2E%2e\\a../%2E%2e/..\\%\\>/fim",
+  "expected": "/%/%3E/fim"
+ },
+ {
+  "input": "/%2E//%2E/]\\fim",
+  "expected": "//]/fim"
+ },
+ {
+  "input": "/@/<//%AF/你好/]//fim",
+  "expected": "/@/%3C//%AF/%E4%BD%A0%E5%A5%BD/]//fim"
+ },
+ {
+  "input": "/[/.x/^/ação/>\\你好/p\\fim",
+  "expected": "/[/.x/%5E/a%C3%A7%C3%A3o/%3E/%E4%BD%A0%E5%A5%BD/p/fim"
+ },
+ {
+  "input": "/xy/}/%a\\你好\\%2/fim",
+  "expected": "/xy/%7D/%a/%E4%BD%A0%E5%A5%BD/%2/fim"
+ },
+ {
+  "input": "/<//xy//!\\\u0001//xy/%AF\\fim",
+  "expected": "/%3C//xy//!/%01//xy/%AF/fim"
+ },
+ {
+  "input": "/./!//^\\xy///}\\a%2E\\fim",
+  "expected": "/!//%5E/xy///%7D/a%2E/fim"
+ },
+ {
+  "input": "/%00\\%2eb/.x/fim",
+  "expected": "/%00/%2eb/.x/fim"
+ },
+ {
+  "input": "/%/xy\\%2eb/fim",
+  "expected": "/%/xy/%2eb/fim"
+ },
+ {
+  "input": "//%2E/你好/%2F//xy//%2E//fim",
+  "expected": "//%E4%BD%A0%E5%A5%BD/%2F//xy///fim"
+ },
+ {
+  "input": "/{//fim",
+  "expected": "/%7B//fim"
+ },
+ {
+  "input": "/@/fim",
+  "expected": "/@/fim"
+ },
+ {
+  "input": "/%40//a..//.//%40/a..//</}\\fim",
+  "expected": "/%40//a..///%40/a..//%3C/%7D/fim"
+ },
+ {
+  "input": "/a b//你好/</%/a..//<//fim",
+  "expected": "/a%20b//%E4%BD%A0%E5%A5%BD/%3C/%/a..//%3C//fim"
+ },
+ {
+  "input": "/[//fim",
+  "expected": "/[//fim"
+ },
+ {
+  "input": "/@//a../fim",
+  "expected": "/@//a../fim"
+ },
+ {
+  "input": "/^/<//@/fim",
+  "expected": "/%5E/%3C//@/fim"
+ },
+ {
+  "input": "/%/.\\!/%00\\>\\>\\fim",
+  "expected": "/%/!/%00/%3E/%3E/fim"
+ },
+ {
+  "input": "/\u0001//%AF\\{\\p/fim",
+  "expected": "/%01//%AF/%7B/p/fim"
+ },
+ {
+  "input": "/!/..a/%2/%a//fim",
+  "expected": "/!/..a/%2/%a//fim"
+ },
+ {
+  "input": "/%2e/😄/%2e./a%2E/xy/%2\\fim",
+  "expected": "/a%2E/xy/%2/fim"
+ },
+ {
+  "input": "/!//%AF//^/a..//fim",
+  "expected": "/!//%AF//%5E/a..//fim"
+ },
+ {
+  "input": "/^/%00/%/%2/fim",
+  "expected": "/%5E/%00/%/%2/fim"
+ },
+ {
+  "input": "/%AF/%2e.\\%2e/|/%a0/fim",
+  "expected": "/%7C/%a0/fim"
+ },
+ {
+  "input": "/a b\\.x\\%2//a%2E/fim",
+  "expected": "/a%20b/.x/%2//a%2E/fim"
+ },
+ {
+  "input": "/%AF/>/[/a b/fim",
+  "expected": "/%AF/%3E/[/a%20b/fim"
+ },
+ {
+  "input": "/..//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2E%2e/xy//..//%a/</ação/fim",
+  "expected": "/xy//%a/%3C/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/你好/^\\.././/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/\u0001/你好//fim",
+  "expected": "/%01/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/%2E\\%AF/fim",
+  "expected": "/%AF/fim"
+ },
+ {
+  "input": "/%2e//../..a//%//fim",
+  "expected": "/..a//%//fim"
+ },
+ {
+  "input": "/\u0001//😄/%2e/<//!/fim",
+  "expected": "/%01//%F0%9F%98%84/%3C//!/fim"
+ },
+ {
+  "input": "/+/fim",
+  "expected": "/+/fim"
+ },
+ {
+  "input": "/a b\\fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/%2\\../fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%40\\%2E%2e//\u0001/\u0001/%00//.x/%AF\\fim",
+  "expected": "//%01/%01/%00//.x/%AF/fim"
+ },
+ {
+  "input": "/p//a b//{\\%2F\\^//fim",
+  "expected": "/p//a%20b//%7B/%2F/%5E//fim"
+ },
+ {
+  "input": "/a%2E/..\\@//\u0001\\fim",
+  "expected": "/@//%01/fim"
+ },
+ {
+  "input": "/%a/%AF\\%a0\\%2e/%2E%2e/../fim",
+  "expected": "/%a/fim"
+ },
+ {
+  "input": "/%a0//+//a b\\fim",
+  "expected": "/%a0//+//a%20b/fim"
+ },
+ {
+  "input": "/%a0\\/%a\\\\%a/fim",
+  "expected": "/%a0//%a//%a/fim"
+ },
+ {
+  "input": "/%2//fim",
+  "expected": "/%2//fim"
+ },
+ {
+  "input": "/你好/%2E//%2F/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//%2F/fim"
+ },
+ {
+  "input": "//%40\\/%2eb/fim",
+  "expected": "//%40//%2eb/fim"
+ },
+ {
+  "input": "/[/ação\\}/a b/.//%2e\\%2//fim",
+  "expected": "/[/a%C3%A7%C3%A3o/%7D/a%20b//%2//fim"
+ },
+ {
+  "input": "/😄/@/+/ação//%2e\\%2E\\..a/fim",
+  "expected": "/%F0%9F%98%84/@/+/a%C3%A7%C3%A3o//..a/fim"
+ },
+ {
+  "input": "/a b//%2e.//fim",
+  "expected": "/a%20b//fim"
+ },
+ {
+  "input": "/%2eb//fim",
+  "expected": "/%2eb//fim"
+ },
+ {
+  "input": "/]/%40/!/你好/%/%a\\%AF//fim",
+  "expected": "/]/%40/!/%E4%BD%A0%E5%A5%BD/%/%a/%AF//fim"
+ },
+ {
+  "input": "/}\\p/%2F//+/fim",
+  "expected": "/%7D/p/%2F//+/fim"
+ },
+ {
+  "input": "/<//%2E/fim",
+  "expected": "/%3C//fim"
+ },
+ {
+  "input": "/+//%2e\\|/fim",
+  "expected": "/+//%7C/fim"
+ },
+ {
+  "input": "/|//]\\%2F\\你好/|/a..\\fim",
+  "expected": "/%7C//]/%2F/%E4%BD%A0%E5%A5%BD/%7C/a../fim"
+ },
+ {
+  "input": "/..//%2e\\%2F/%2//a../%40/fim",
+  "expected": "//%2F/%2//a../%40/fim"
+ },
+ {
+  "input": "/%2eb/..a\\你好/fim",
+  "expected": "/%2eb/..a/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/..a\\]/..a/..\\</%AF/fim",
+  "expected": "/..a/]/%3C/%AF/fim"
+ },
+ {
+  "input": "/<//fim",
+  "expected": "/%3C//fim"
+ },
+ {
+  "input": "/%40//@/fim",
+  "expected": "/%40//@/fim"
+ },
+ {
+  "input": "/%2e./a b//>//+\\..a\\fim",
+  "expected": "/a%20b//%3E//+/..a/fim"
+ },
+ {
+  "input": "/%2e.\\\u0001//!/%2F\\%40//..a\\fim",
+  "expected": "/%01//!/%2F/%40//..a/fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/..a/]/%2e./[/a b\\/fim",
+  "expected": "/..a/[/a%20b//fim"
+ },
+ {
+  "input": "/xy\\!\\p/}//%a/!//fim",
+  "expected": "/xy/!/p/%7D//%a/!//fim"
+ },
+ {
+  "input": "/a../%2\\😄/@/[\\%a/fim",
+  "expected": "/a../%2/%F0%9F%98%84/@/[/%a/fim"
+ },
+ {
+  "input": "/%\\>//%2E%2e//fim",
+  "expected": "/%/%3E//fim"
+ },
+ {
+  "input": "/../%00//%a\\./%2eb//fim",
+  "expected": "/%00//%a/%2eb//fim"
+ },
+ {
+  "input": "/|//%2e/\\//%2//fim",
+  "expected": "/%7C/////%2//fim"
+ },
+ {
+  "input": "/]/%a\\<\\ação/😄/fim",
+  "expected": "/]/%a/%3C/a%C3%A7%C3%A3o/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%2e\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%00//%2/xy//%2eb\\%a\\]//%2eb/fim",
+  "expected": "/%00//%2/xy//%2eb/%a/]//%2eb/fim"
+ },
+ {
+  "input": "/%a/%a\\{/ação/fim",
+  "expected": "/%a/%a/%7B/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/a b/fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/%a\\%a/a..//fim",
+  "expected": "/%a/%a/a..//fim"
+ },
+ {
+  "input": "/a../p\\fim",
+  "expected": "/a../p/fim"
+ },
+ {
+  "input": "/%\\[/fim",
+  "expected": "/%/[/fim"
+ },
+ {
+  "input": "/|//%2eb/a%2E//>///%a//fim",
+  "expected": "/%7C//%2eb/a%2E//%3E///%a//fim"
+ },
+ {
+  "input": "/@\\fim",
+  "expected": "/@/fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "//%2/fim",
+  "expected": "//%2/fim"
+ },
+ {
+  "input": "/%/%00\\fim",
+  "expected": "/%/%00/fim"
+ },
+ {
+  "input": "/😄//a b//!\\@/fim",
+  "expected": "/%F0%9F%98%84//a%20b//!/@/fim"
+ },
+ {
+  "input": "/%2F\\..\\a b\\%2F//p/fim",
+  "expected": "/a%20b/%2F//p/fim"
+ },
+ {
+  "input": "/%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/>/%a/fim",
+  "expected": "/%3E/%a/fim"
+ },
+ {
+  "input": "//😄/%2F\\xy//fim",
+  "expected": "//%F0%9F%98%84/%2F/xy//fim"
+ },
+ {
+  "input": "/😄/%2eb/]/%AF/%2//[/%a/fim",
+  "expected": "/%F0%9F%98%84/%2eb/]/%AF/%2//[/%a/fim"
+ },
+ {
+  "input": "/%/%2e/%2E//%2E%2e//%AF/fim",
+  "expected": "/%//%AF/fim"
+ },
+ {
+  "input": "/]\\|//!/^/fim",
+  "expected": "/]/%7C//!/%5E/fim"
+ },
+ {
+  "input": "/.x\\../}/%2eb\\fim",
+  "expected": "/%7D/%2eb/fim"
+ },
+ {
+  "input": "/+//%2E%2e/%2eb/a..\\%2E/fim",
+  "expected": "/+/%2eb/a../fim"
+ },
+ {
+  "input": "/%2e\\你好//@/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//@/fim"
+ },
+ {
+  "input": "/%2e/😄\\@\\%AF/>\\ação/xy/fim",
+  "expected": "/%F0%9F%98%84/@/%AF/%3E/a%C3%A7%C3%A3o/xy/fim"
+ },
+ {
+  "input": "/[\\😄\\%00\\%AF/\u0001\\fim",
+  "expected": "/[/%F0%9F%98%84/%00/%AF/%01/fim"
+ },
+ {
+  "input": "/|\\^//%2e./%2//fim",
+  "expected": "/%7C/%5E/%2//fim"
+ },
+ {
+  "input": "/^/%a0/]/%AF/%40//a b/fim",
+  "expected": "/%5E/%a0/]/%AF/%40//a%20b/fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/{\\./%2\\%00/\u0001\\fim",
+  "expected": "/%7B/%2/%00/%01/fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/..//a b\\%2e./{//@//%a0\\fim",
+  "expected": "//%7B//@//%a0/fim"
+ },
+ {
+  "input": "/..a\\p//|\\!//%2e./%2F/^/fim",
+  "expected": "/..a/p//%7C/!/%2F/%5E/fim"
+ },
+ {
+  "input": "/a b\\fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/%2e./.\\%00\\%AF/😄///😄\\fim",
+  "expected": "/%00/%AF/%F0%9F%98%84///%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%AF/fim",
+  "expected": "/%AF/fim"
+ },
+ {
+  "input": "/%2e./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/.x/%2e//a b//%2eb/..a/%2F/xy/fim",
+  "expected": "/.x//a%20b//%2eb/..a/%2F/xy/fim"
+ },
+ {
+  "input": "/<//\u0001\\..//%2F/%2e./\u0001\\fim",
+  "expected": "/%3C///%01/fim"
+ },
+ {
+  "input": "/.\\@//%2E%2e/%/fim",
+  "expected": "/@/%/fim"
+ },
+ {
+  "input": "/a..\\a../</+\\xy//a../fim",
+  "expected": "/a../a../%3C/+/xy//a../fim"
+ },
+ {
+  "input": "/%2F\\]\\fim",
+  "expected": "/%2F/]/fim"
+ },
+ {
+  "input": "/%2F//+/a../.x/fim",
+  "expected": "/%2F//+/a../.x/fim"
+ },
+ {
+  "input": "/>//😄/%40/+/%a//{/.\\fim",
+  "expected": "/%3E//%F0%9F%98%84/%40/+/%a//%7B/fim"
+ },
+ {
+  "input": "/^//%40/>\\%2E%2e\\^/fim",
+  "expected": "/%5E//%40/%5E/fim"
+ },
+ {
+  "input": "/%a/fim",
+  "expected": "/%a/fim"
+ },
+ {
+  "input": "/!\\fim",
+  "expected": "/!/fim"
+ },
+ {
+  "input": "/\\%AF\\/%2E//%a\\xy\\..a/fim",
+  "expected": "//%AF///%a/xy/..a/fim"
+ },
+ {
+  "input": "/%2eb/%2eb/|\\fim",
+  "expected": "/%2eb/%2eb/%7C/fim"
+ },
+ {
+  "input": "/%2eb/fim",
+  "expected": "/%2eb/fim"
+ },
+ {
+  "input": "/%2eb\\a%2E\\fim",
+  "expected": "/%2eb/a%2E/fim"
+ },
+ {
+  "input": "/%2eb\\fim",
+  "expected": "/%2eb/fim"
+ },
+ {
+  "input": "/^//%2eb//.x/%2/%2e.//fim",
+  "expected": "/%5E//%2eb//.x//fim"
+ },
+ {
+  "input": "/..a/@//]\\%//fim",
+  "expected": "/..a/@//]/%//fim"
+ },
+ {
+  "input": "/@\\]//fim",
+  "expected": "/@/]//fim"
+ },
+ {
+  "input": "/^/a b/|\\]//%2E\\|/%a\\fim",
+  "expected": "/%5E/a%20b/%7C/]//%7C/%a/fim"
+ },
+ {
+  "input": "/.x//a../fim",
+  "expected": "/.x//a../fim"
+ },
+ {
+  "input": "/%AF//fim",
+  "expected": "/%AF//fim"
+ },
+ {
+  "input": "/../..a\\%2e.\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%00//]\\ação/\u0001/>\\%2E%2e\\%40\\fim",
+  "expected": "/%00//]/a%C3%A7%C3%A3o/%01/%40/fim"
+ },
+ {
+  "input": "/你好//%2/%AF/[\\%00/{\\{/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//%2/%AF/[/%00/%7B/%7B/fim"
+ },
+ {
+  "input": "/>/%40/+/%AF/|/fim",
+  "expected": "/%3E/%40/+/%AF/%7C/fim"
+ },
+ {
+  "input": "/..a/xy\\%AF/+/ação\\%40//%2e.\\fim",
+  "expected": "/..a/xy/%AF/+/a%C3%A7%C3%A3o/%40/fim"
+ },
+ {
+  "input": "/a..//你好\\fim",
+  "expected": "/a..//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/.x\\fim",
+  "expected": "/.x/fim"
+ },
+ {
+  "input": "/%//|\\%2\\你好/fim",
+  "expected": "/%//%7C/%2/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/%2eb/]/fim",
+  "expected": "/%2eb/]/fim"
+ },
+ {
+  "input": "///fim",
+  "expected": "///fim"
+ },
+ {
+  "input": "/你好\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/./>\\%2/]/..a\\fim",
+  "expected": "/%3E/%2/]/..a/fim"
+ },
+ {
+  "input": "/.x//a%2E/}\\!/..a/%2e.\\fim",
+  "expected": "/.x//a%2E/%7D/!/fim"
+ },
+ {
+  "input": "/|\\fim",
+  "expected": "/%7C/fim"
+ },
+ {
+  "input": "/%a0/xy\\%2e./fim",
+  "expected": "/%a0/fim"
+ },
+ {
+  "input": "/%2//fim",
+  "expected": "/%2//fim"
+ },
+ {
+  "input": "/./你好\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/%AF/ação/fim",
+  "expected": "/%AF/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2eb/}\\\\😄/fim",
+  "expected": "/%2eb/%7D//%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%00//ação/%2E/.x//</你好\\fim",
+  "expected": "/%00//a%C3%A7%C3%A3o/.x//%3C/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/%2eb//a%2E//fim",
+  "expected": "/%2eb//a%2E//fim"
+ },
+ {
+  "input": "/%2E%2e/a b\\\u0001/p/fim",
+  "expected": "/a%20b/%01/p/fim"
+ },
+ {
+  "input": "/你好//fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/\\a%2E/}/{/+/%2/.x/fim",
+  "expected": "//a%2E/%7D/%7B/+/%2/.x/fim"
+ },
+ {
+  "input": "/.//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/.x//%//xy/%AF//%/|/fim",
+  "expected": "/.x//%//xy/%AF//%/%7C/fim"
+ },
+ {
+  "input": "/</%2e/fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/^\\|//>/fim",
+  "expected": "/%5E/%7C//%3E/fim"
+ },
+ {
+  "input": "/!/fim",
+  "expected": "/!/fim"
+ },
+ {
+  "input": "/>/fim",
+  "expected": "/%3E/fim"
+ },
+ {
+  "input": "/%//a b\\.\\%2E%2e//fim",
+  "expected": "/%///fim"
+ },
+ {
+  "input": "/%a0//^/xy\\fim",
+  "expected": "/%a0//%5E/xy/fim"
+ },
+ {
+  "input": "/a../]/|/你好/p/%a0/fim",
+  "expected": "/a../]/%7C/%E4%BD%A0%E5%A5%BD/p/%a0/fim"
+ },
+ {
+  "input": "/.\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%2E%2e//^//[/fim",
+  "expected": "//%5E//[/fim"
+ },
+ {
+  "input": "/.\\.x\\\u0001/fim",
+  "expected": "/.x/%01/fim"
+ },
+ {
+  "input": "/^//%40\\fim",
+  "expected": "/%5E//%40/fim"
+ },
+ {
+  "input": "/%2E\\\u0001//fim",
+  "expected": "/%01//fim"
+ },
+ {
+  "input": "/>//^\\>/fim",
+  "expected": "/%3E//%5E/%3E/fim"
+ },
+ {
+  "input": "/.x/a..//fim",
+  "expected": "/.x/a..//fim"
+ },
+ {
+  "input": "/%2//%/%a0/+//fim",
+  "expected": "/%2//%/%a0/+//fim"
+ },
+ {
+  "input": "/%2E%2e//@\\%2e/..a//^/%/fim",
+  "expected": "//@/..a//%5E/%/fim"
+ },
+ {
+  "input": "/%2E%2e/\u0001/ação\\%2//.x/^\\fim",
+  "expected": "/%01/a%C3%A7%C3%A3o/%2//.x/%5E/fim"
+ },
+ {
+  "input": "/..a//{//!/^/%a\\%2F/!/fim",
+  "expected": "/..a//%7B//!/%5E/%a/%2F/!/fim"
+ },
+ {
+  "input": "/^/[/%a0/xy\\你好//%2F//fim",
+  "expected": "/%5E/[/%a0/xy/%E4%BD%A0%E5%A5%BD//%2F//fim"
+ },
+ {
+  "input": "/../%2e.\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/@/{//fim",
+  "expected": "/@/%7B//fim"
+ },
+ {
+  "input": "/..a//>//../<\\^//%2//p//fim",
+  "expected": "/..a//%3E/%3C/%5E//%2//p//fim"
+ },
+ {
+  "input": "/%a//fim",
+  "expected": "/%a//fim"
+ },
+ {
+  "input": "/p\\%2E%2e//.x/^//%a\\a b/fim",
+  "expected": "//.x/%5E//%a/a%20b/fim"
+ },
+ {
+  "input": "/%2e./|/\u0001\\p/fim",
+  "expected": "/%7C/%01/p/fim"
+ },
+ {
+  "input": "/..a\\[//fim",
+  "expected": "/..a/[//fim"
+ },
+ {
+  "input": "/%/]/}//fim",
+  "expected": "/%/]/%7D//fim"
+ },
+ {
+  "input": "/+\\!/fim",
+  "expected": "/+/!/fim"
+ },
+ {
+  "input": "/😄\\\u0001/%2/\u0001/..\\!//%2E%2e/fim",
+  "expected": "/%F0%9F%98%84/%01/%2/!/fim"
+ },
+ {
+  "input": "/你好/{//%2/..a/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%7B//%2/..a/fim"
+ },
+ {
+  "input": "/%40/..a//%AF\\a b\\😄//%2F//./fim",
+  "expected": "/%40/..a//%AF/a%20b/%F0%9F%98%84//%2F//fim"
+ },
+ {
+  "input": "/%2F/.x\\[\\fim",
+  "expected": "/%2F/.x/[/fim"
+ },
+ {
+  "input": "/%AF\\a../\u0001//fim",
+  "expected": "/%AF/a../%01//fim"
+ },
+ {
+  "input": "/xy/😄/../>//fim",
+  "expected": "/xy/%3E//fim"
+ },
+ {
+  "input": "/..a/.x/p/%/%/fim",
+  "expected": "/..a/.x/p/%/%/fim"
+ },
+ {
+  "input": "/.x/%40\\a../a../ação\\fim",
+  "expected": "/.x/%40/a../a../a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2E%2e\\[//%2e//你好/>\\p\\..a/fim",
+  "expected": "/[///%E4%BD%A0%E5%A5%BD/%3E/p/..a/fim"
+ },
+ {
+  "input": "/%2e.//%2e./%a\\./%2e/../%2eb\\fim",
+  "expected": "/%2eb/fim"
+ },
+ {
+  "input": "/%2E//😄/}\\fim",
+  "expected": "//%F0%9F%98%84/%7D/fim"
+ },
+ {
+  "input": "//你好\\</fim",
+  "expected": "//%E4%BD%A0%E5%A5%BD/%3C/fim"
+ },
+ {
+  "input": "/<\\%2F\\😄//%2eb/^/%a0//fim",
+  "expected": "/%3C/%2F/%F0%9F%98%84//%2eb/%5E/%a0//fim"
+ },
+ {
+  "input": "/../%2e/\u0001/%a/..a/{//fim",
+  "expected": "/%01/%a/..a/%7B//fim"
+ },
+ {
+  "input": "/%2E%2e//%2e./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/.x\\fim",
+  "expected": "/.x/fim"
+ },
+ {
+  "input": "/%2/.x//xy//%00\\\u0001/%00\\|\\fim",
+  "expected": "/%2/.x//xy//%00/%01/%00/%7C/fim"
+ },
+ {
+  "input": "/a..//xy//^/p\\[/a..//fim",
+  "expected": "/a..//xy//%5E/p/[/a..//fim"
+ },
+ {
+  "input": "/[/\u0001\\+/xy\\p\\|\\fim",
+  "expected": "/[/%01/+/xy/p/%7C/fim"
+ },
+ {
+  "input": "/%2e./%2eb/a../ação/%00\\>/%2/fim",
+  "expected": "/%2eb/a../a%C3%A7%C3%A3o/%00/%3E/%2/fim"
+ },
+ {
+  "input": "/+/%2//fim",
+  "expected": "/+/%2//fim"
+ },
+ {
+  "input": "/[/%2//xy/fim",
+  "expected": "/[/%2//xy/fim"
+ },
+ {
+  "input": "/😄//fim",
+  "expected": "/%F0%9F%98%84//fim"
+ },
+ {
+  "input": "/]\\ação\\^/[/%2e/fim",
+  "expected": "/]/a%C3%A7%C3%A3o/%5E/[/fim"
+ },
+ {
+  "input": "/%2e./%40//%00/fim",
+  "expected": "/%40//%00/fim"
+ },
+ {
+  "input": "/ação//}\\a b//fim",
+  "expected": "/a%C3%A7%C3%A3o//%7D/a%20b//fim"
+ },
+ {
+  "input": "/<//%a/|/+//fim",
+  "expected": "/%3C//%a/%7C/+//fim"
+ },
+ {
+  "input": "/%40/fim",
+  "expected": "/%40/fim"
+ },
+ {
+  "input": "/p/<\\%a0\\%2E%2e////a..//</fim",
+  "expected": "/p/%3C////a..//%3C/fim"
+ },
+ {
+  "input": "/!/</..\\%a/xy/%40//.x\\fim",
+  "expected": "/!/%a/xy/%40//.x/fim"
+ },
+ {
+  "input": "/@//+//%2\\%2e./fim",
+  "expected": "/@//+//fim"
+ },
+ {
+  "input": "/%00\\fim",
+  "expected": "/%00/fim"
+ },
+ {
+  "input": "/^/%2e.\\>/|/..\\fim",
+  "expected": "/%3E/fim"
+ },
+ {
+  "input": "/%2E%2e\\+//\u0001/}/%2F/}\\fim",
+  "expected": "/+//%01/%7D/%2F/%7D/fim"
+ },
+ {
+  "input": "/a../%2e.\\ação//^//fim",
+  "expected": "/a%C3%A7%C3%A3o//%5E//fim"
+ },
+ {
+  "input": "/你好/|//%/!//{\\|/@\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%7C//%/!//%7B/%7C/@/fim"
+ },
+ {
+  "input": "/p//.x\\fim",
+  "expected": "/p//.x/fim"
+ },
+ {
+  "input": "/[/^//|/./%2e//!/a%2E\\fim",
+  "expected": "/[/%5E//%7C//!/a%2E/fim"
+ },
+ {
+  "input": "/{//}/{//fim",
+  "expected": "/%7B//%7D/%7B//fim"
+ },
+ {
+  "input": "/xy/%2e/\u0001//😄/%2e/%a\\\u0001/fim",
+  "expected": "/xy/%01//%F0%9F%98%84/%a/%01/fim"
+ },
+ {
+  "input": "/a%2E/%2F//fim",
+  "expected": "/a%2E/%2F//fim"
+ },
+ {
+  "input": "/</a../%2/%00/fim",
+  "expected": "/%3C/a../%2/%00/fim"
+ },
+ {
+  "input": "/ação/%2E//%a0/{/%/%2e/fim",
+  "expected": "/a%C3%A7%C3%A3o//%a0/%7B/%/fim"
+ },
+ {
+  "input": "/</fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/%AF//^/..//[/^//@/fim",
+  "expected": "/%AF///[/%5E//@/fim"
+ },
+ {
+  "input": "/%2e///%2F//xy/fim",
+  "expected": "///%2F//xy/fim"
+ },
+ {
+  "input": "/%2eb\\%2e.//%a/fim",
+  "expected": "//%a/fim"
+ },
+ {
+  "input": "/}/%2eb\\%2E%2e/>//fim",
+  "expected": "/%7D/%3E//fim"
+ },
+ {
+  "input": "/@//%2e.//@\\/a b/fim",
+  "expected": "/@//@//a%20b/fim"
+ },
+ {
+  "input": "/a%2E/>/a..\\fim",
+  "expected": "/a%2E/%3E/a../fim"
+ },
+ {
+  "input": "/%40//%2E\\%2F//.x//a b/!\\>//fim",
+  "expected": "/%40//%2F//.x//a%20b/!/%3E//fim"
+ },
+ {
+  "input": "/>//>/]/a%2E\\fim",
+  "expected": "/%3E//%3E/]/a%2E/fim"
+ },
+ {
+  "input": "/..a//fim",
+  "expected": "/..a//fim"
+ },
+ {
+  "input": "/%2e./a%2E/+//>/}/}//fim",
+  "expected": "/a%2E/+//%3E/%7D/%7D//fim"
+ },
+ {
+  "input": "/!\\你好//a../%2F//p/fim",
+  "expected": "/!/%E4%BD%A0%E5%A5%BD//a../%2F//p/fim"
+ },
+ {
+  "input": "/\u0001\\%2E%2e///a%2E\\%a/|\\%2E%2e/fim",
+  "expected": "///a%2E/%a/fim"
+ },
+ {
+  "input": "/{/..\\{/..a/fim",
+  "expected": "/%7B/..a/fim"
+ },
+ {
+  "input": "/..a//|//fim",
+  "expected": "/..a//%7C//fim"
+ },
+ {
+  "input": "/xy\\..a//..\\%2E/%2eb\\fim",
+  "expected": "/xy/..a/%2eb/fim"
+ },
+ {
+  "input": "/%2e./<//.\\./[/fim",
+  "expected": "/%3C//[/fim"
+ },
+ {
+  "input": "/p/+//[\\../%00/fim",
+  "expected": "/p/+//%00/fim"
+ },
+ {
+  "input": "/]\\]\\%\\%2e/..a/fim",
+  "expected": "/]/]/%/..a/fim"
+ },
+ {
+  "input": "/a../a b//%2eb/%2eb/%00//..a/fim",
+  "expected": "/a../a%20b//%2eb/%2eb/%00//..a/fim"
+ },
+ {
+  "input": "/<//%40/^\\p//%2/%2E/%2E/fim",
+  "expected": "/%3C//%40/%5E/p//%2/fim"
+ },
+ {
+  "input": "/%00\\</|/[\\@/\u0001\\%AF//fim",
+  "expected": "/%00/%3C/%7C/[/@/%01/%AF//fim"
+ },
+ {
+  "input": "/%2E/{/%a\\>//ação/a../fim",
+  "expected": "/%7B/%a/%3E//a%C3%A7%C3%A3o/a../fim"
+ },
+ {
+  "input": "/..a///{//%2e\\fim",
+  "expected": "/..a///%7B//fim"
+ },
+ {
+  "input": "/}//%2//fim",
+  "expected": "/%7D//%2//fim"
+ },
+ {
+  "input": "/%40\\%00\\]//fim",
+  "expected": "/%40/%00/]//fim"
+ },
+ {
+  "input": "/.x/a b/<//..a/!\\fim",
+  "expected": "/.x/a%20b/%3C//..a/!/fim"
+ },
+ {
+  "input": "/{/!/%40\\%2e\\ação\\<//%40/fim",
+  "expected": "/%7B/!/%40/a%C3%A7%C3%A3o/%3C//%40/fim"
+ },
+ {
+  "input": "/[/|/fim",
+  "expected": "/[/%7C/fim"
+ },
+ {
+  "input": "/a%2E/😄\\[//%2E\\]/>/fim",
+  "expected": "/a%2E/%F0%9F%98%84/[//]/%3E/fim"
+ },
+ {
+  "input": "/ação/%2E/你好\\a b//%00\\[//fim",
+  "expected": "/a%C3%A7%C3%A3o/%E4%BD%A0%E5%A5%BD/a%20b//%00/[//fim"
+ },
+ {
+  "input": "/%/%a/%AF/fim",
+  "expected": "/%/%a/%AF/fim"
+ },
+ {
+  "input": "/p/^//}\\fim",
+  "expected": "/p/%5E//%7D/fim"
+ },
+ {
+  "input": "/%AF//+\\fim",
+  "expected": "/%AF//+/fim"
+ },
+ {
+  "input": "/😄//%2/.//%2/fim",
+  "expected": "/%F0%9F%98%84//%2//%2/fim"
+ },
+ {
+  "input": "/%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%2E/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/\u0001\\a b\\%a0/你好\\%00/fim",
+  "expected": "/%01/a%20b/%a0/%E4%BD%A0%E5%A5%BD/%00/fim"
+ },
+ {
+  "input": "//./xy/😄/%2E/fim",
+  "expected": "//xy/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%2F/ação/%a0\\a b\\fim",
+  "expected": "/%2F/a%C3%A7%C3%A3o/%a0/a%20b/fim"
+ },
+ {
+  "input": "/{//}/fim",
+  "expected": "/%7B//%7D/fim"
+ },
+ {
+  "input": "/</fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/😄/%a0/<\\fim",
+  "expected": "/%F0%9F%98%84/%a0/%3C/fim"
+ },
+ {
+  "input": "/..//..\\]\\%2E/%a0/fim",
+  "expected": "/]/%a0/fim"
+ },
+ {
+  "input": "/%2e./a%2E/}/%2e/p\\fim",
+  "expected": "/a%2E/%7D/p/fim"
+ },
+ {
+  "input": "/@/+\\|//a..//fim",
+  "expected": "/@/+/%7C//a..//fim"
+ },
+ {
+  "input": "/p/%00/你好/%2\\>\\fim",
+  "expected": "/p/%00/%E4%BD%A0%E5%A5%BD/%2/%3E/fim"
+ },
+ {
+  "input": "/%2e//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2e//!/a b/@\\%00\\%AF/fim",
+  "expected": "//!/a%20b/@/%00/%AF/fim"
+ },
+ {
+  "input": "/ação\\fim",
+  "expected": "/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/@\\fim",
+  "expected": "/@/fim"
+ },
+ {
+  "input": "/a../p\\@//ação//</{//fim",
+  "expected": "/a../p/@//a%C3%A7%C3%A3o//%3C/%7B//fim"
+ },
+ {
+  "input": "/%2E/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "//xy/%a0/😄/.x/xy/@//fim",
+  "expected": "//xy/%a0/%F0%9F%98%84/.x/xy/@//fim"
+ },
+ {
+  "input": "/%//%2eb//\u0001\\你好/ação\\fim",
+  "expected": "/%//%2eb//%01/%E4%BD%A0%E5%A5%BD/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/p\\xy/%2/fim",
+  "expected": "/p/xy/%2/fim"
+ },
+ {
+  "input": "/+/a%2E//%00//fim",
+  "expected": "/+/a%2E//%00//fim"
+ },
+ {
+  "input": "/%2E/.x/@/%2E%2e///fim",
+  "expected": "/.x///fim"
+ },
+ {
+  "input": "/..//%2eb//.x\\.\\%AF/fim",
+  "expected": "//%2eb//.x/%AF/fim"
+ },
+ {
+  "input": "/xy/fim",
+  "expected": "/xy/fim"
+ },
+ {
+  "input": "/}/%2F/fim",
+  "expected": "/%7D/%2F/fim"
+ },
+ {
+  "input": "/%2e./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/..a/+/../fim",
+  "expected": "/..a/fim"
+ },
+ {
+  "input": "/..a/.x/..\\]\\fim",
+  "expected": "/..a/]/fim"
+ },
+ {
+  "input": "/%AF/..//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2F//^\\|\\fim",
+  "expected": "/%2F//%5E/%7C/fim"
+ },
+ {
+  "input": "/+//@//@/}/.x/<\\fim",
+  "expected": "/+//@//@/%7D/.x/%3C/fim"
+ },
+ {
+  "input": "/+\\>\\..a/ação\\./fim",
+  "expected": "/+/%3E/..a/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%a0/.x/fim",
+  "expected": "/%a0/.x/fim"
+ },
+ {
+  "input": "/😄/%2eb/fim",
+  "expected": "/%F0%9F%98%84/%2eb/fim"
+ },
+ {
+  "input": "/[/%a0//xy\\a%2E//fim",
+  "expected": "/[/%a0//xy/a%2E//fim"
+ },
+ {
+  "input": "/]/\u0001/}/./%40\\%2eb\\xy//fim",
+  "expected": "/]/%01/%7D/%40/%2eb/xy//fim"
+ },
+ {
+  "input": "/>\\fim",
+  "expected": "/%3E/fim"
+ },
+ {
+  "input": "/%2e.//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/.\\|/%AF/你好\\|//fim",
+  "expected": "/%7C/%AF/%E4%BD%A0%E5%A5%BD/%7C//fim"
+ },
+ {
+  "input": "/a b/a%2E\\%a\\fim",
+  "expected": "/a%20b/a%2E/%a/fim"
+ },
+ {
+  "input": "/..a\\你好//@/fim",
+  "expected": "/..a/%E4%BD%A0%E5%A5%BD//@/fim"
+ },
+ {
+  "input": "//%2E%2e/{\\%2e/+/fim",
+  "expected": "/%7B/+/fim"
+ },
+ {
+  "input": "/p/p\\@/@/%2E%2e/fim",
+  "expected": "/p/p/@/fim"
+ },
+ {
+  "input": "/|/^/}//%40/xy/fim",
+  "expected": "/%7C/%5E/%7D//%40/xy/fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/a..//[//>/fim",
+  "expected": "/a..//[//%3E/fim"
+ },
+ {
+  "input": "/😄\\}/>//..a/你好\\../fim",
+  "expected": "/%F0%9F%98%84/%7D/%3E//..a/fim"
+ },
+ {
+  "input": "/[/p/%/%a0/fim",
+  "expected": "/[/p/%/%a0/fim"
+ },
+ {
+  "input": "/%2E%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/{/fim",
+  "expected": "/%7B/fim"
+ },
+ {
+  "input": "/%a0/!/p/a../fim",
+  "expected": "/%a0/!/p/a../fim"
+ },
+ {
+  "input": "/p/%a0//xy\\%2F/./fim",
+  "expected": "/p/%a0//xy/%2F/fim"
+ },
+ {
+  "input": "/a b\\a%2E/+/%2F/|//]/%a0/fim",
+  "expected": "/a%20b/a%2E/+/%2F/%7C//]/%a0/fim"
+ },
+ {
+  "input": "/\u0001/%2e//%2F\\ação/</fim",
+  "expected": "/%01//%2F/a%C3%A7%C3%A3o/%3C/fim"
+ },
+ {
+  "input": "/^\\%2eb/./fim",
+  "expected": "/%5E/%2eb/fim"
+ },
+ {
+  "input": "/|/%00/ação/>/+//%00\\fim",
+  "expected": "/%7C/%00/a%C3%A7%C3%A3o/%3E/+//%00/fim"
+ },
+ {
+  "input": "/@\\//.//%AF//%/%//fim",
+  "expected": "/@////%AF//%/%//fim"
+ },
+ {
+  "input": "/%2eb//xy/..a\\%2e/ação\\.x\\你好\\fim",
+  "expected": "/%2eb//xy/..a/a%C3%A7%C3%A3o/.x/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/</./fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/%2e.//%2eb//a%2E/fim",
+  "expected": "//%2eb//a%2E/fim"
+ },
+ {
+  "input": "/%2e/%2\\%/%a//fim",
+  "expected": "/%2/%/%a//fim"
+ },
+ {
+  "input": "/a b/😄/fim",
+  "expected": "/a%20b/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/!/%40/{//%2e.\\..a\\/%2E%2e\\fim",
+  "expected": "/!/%40/%7B/..a/fim"
+ },
+ {
+  "input": "/😄/\\%a0/!/fim",
+  "expected": "/%F0%9F%98%84//%a0/!/fim"
+ },
+ {
+  "input": "/%AF/%2F\\^\\[\\%00\\%2E%2e//fim",
+  "expected": "/%AF/%2F/%5E/[//fim"
+ },
+ {
+  "input": "/<//{/a%2E/.//fim",
+  "expected": "/%3C//%7B/a%2E//fim"
+ },
+ {
+  "input": "/\u0001/fim",
+  "expected": "/%01/fim"
+ },
+ {
+  "input": "/]//xy//fim",
+  "expected": "/]//xy//fim"
+ },
+ {
+  "input": "/%2e.//p/fim",
+  "expected": "//p/fim"
+ },
+ {
+  "input": "/p\\..a\\xy//fim",
+  "expected": "/p/..a/xy//fim"
+ },
+ {
+  "input": "/@\\^/fim",
+  "expected": "/@/%5E/fim"
+ },
+ {
+  "input": "/%//a%2E//fim",
+  "expected": "/%//a%2E//fim"
+ },
+ {
+  "input": "//+//%2e.//a b//%2F/%a\\%40//fim",
+  "expected": "//+//a%20b//%2F/%a/%40//fim"
+ },
+ {
+  "input": "/a b//]//]/fim",
+  "expected": "/a%20b//]//]/fim"
+ },
+ {
+  "input": "/%00//fim",
+  "expected": "/%00//fim"
+ },
+ {
+  "input": "/}/\\你好/%40/{/ação/%AF\\fim",
+  "expected": "/%7D//%E4%BD%A0%E5%A5%BD/%40/%7B/a%C3%A7%C3%A3o/%AF/fim"
+ },
+ {
+  "input": "/^\\p\\a%2E/[\\a b//[\\%AF//fim",
+  "expected": "/%5E/p/a%2E/[/a%20b//[/%AF//fim"
+ },
+ {
+  "input": "/a b\\<//fim",
+  "expected": "/a%20b/%3C//fim"
+ },
+ {
+  "input": "/..a/./>\\..a//@/\\%2e//fim",
+  "expected": "/..a/%3E/..a//@///fim"
+ },
+ {
+  "input": "/%2e.\\%2E%2e/%2E//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2F/>//fim",
+  "expected": "/%2F/%3E//fim"
+ },
+ {
+  "input": "/{/fim",
+  "expected": "/%7B/fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/%a0//ação/ação//fim",
+  "expected": "/%a0//a%C3%A7%C3%A3o/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/%2e/a../|//{//fim",
+  "expected": "/a../%7C//%7B//fim"
+ },
+ {
+  "input": "/ação/fim",
+  "expected": "/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/>//a b\\[/p/xy/[/fim",
+  "expected": "/%3E//a%20b/[/p/xy/[/fim"
+ },
+ {
+  "input": "/%2e\\%2E\\xy//a b//%a0//fim",
+  "expected": "/xy//a%20b//%a0//fim"
+ },
+ {
+  "input": "/]//%2e/%00/>/fim",
+  "expected": "/]//%00/%3E/fim"
+ },
+ {
+  "input": "/!/!//%2e./{\\%00/!//fim",
+  "expected": "/!/!/%7B/%00/!//fim"
+ },
+ {
+  "input": "/%a/p\\a b\\</%a\\fim",
+  "expected": "/%a/p/a%20b/%3C/%a/fim"
+ },
+ {
+  "input": "//%40/]/fim",
+  "expected": "//%40/]/fim"
+ },
+ {
+  "input": "/^//..a\\%/fim",
+  "expected": "/%5E//..a/%/fim"
+ },
+ {
+  "input": "/.x//]/%a//}/%2\\{/fim",
+  "expected": "/.x//]/%a//%7D/%2/%7B/fim"
+ },
+ {
+  "input": "/..\\./..//@/|/%00\\fim",
+  "expected": "//@/%7C/%00/fim"
+ },
+ {
+  "input": "/ação//fim",
+  "expected": "/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/%/%2F//fim",
+  "expected": "/%/%2F//fim"
+ },
+ {
+  "input": "/[\\}/😄/p/}/fim",
+  "expected": "/[/%7D/%F0%9F%98%84/p/%7D/fim"
+ },
+ {
+  "input": "/%AF/%a0//fim",
+  "expected": "/%AF/%a0//fim"
+ },
+ {
+  "input": "/}//!/fim",
+  "expected": "/%7D//!/fim"
+ },
+ {
+  "input": "/😄//你好/%AF//ação\\%2eb\\xy\\fim",
+  "expected": "/%F0%9F%98%84//%E4%BD%A0%E5%A5%BD/%AF//a%C3%A7%C3%A3o/%2eb/xy/fim"
+ },
+ {
+  "input": "/%2//%a\\fim",
+  "expected": "/%2//%a/fim"
+ },
+ {
+  "input": "/%a0\\a b//%2E%2e\\{\\a..//fim",
+  "expected": "/%a0/a%20b/%7B/a..//fim"
+ },
+ {
+  "input": "/a%2E\\%00/fim",
+  "expected": "/a%2E/%00/fim"
+ },
+ {
+  "input": "/+/\u0001/%00\\@/fim",
+  "expected": "/+/%01/%00/@/fim"
+ },
+ {
+  "input": "/@/<\\%/xy/<//fim",
+  "expected": "/@/%3C/%/xy/%3C//fim"
+ },
+ {
+  "input": "/[\\@//%40/%2//%2eb//%2E/%2/fim",
+  "expected": "/[/@//%40/%2//%2eb//%2/fim"
+ },
+ {
+  "input": "/!\\%2E%2e//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/%2eb\\%2eb//\u0001\\fim",
+  "expected": "/%2eb/%2eb//%01/fim"
+ },
+ {
+  "input": "/%2E\\%2F/[/fim",
+  "expected": "/%2F/[/fim"
+ },
+ {
+  "input": "/ação/ação//xy/%/{\\fim",
+  "expected": "/a%C3%A7%C3%A3o/a%C3%A7%C3%A3o//xy/%/%7B/fim"
+ },
+ {
+  "input": "/.\\^//fim",
+  "expected": "/%5E//fim"
+ },
+ {
+  "input": "/|\\a..//%a0/\u0001/%2e//a b/fim",
+  "expected": "/%7C/a..//%a0/%01//a%20b/fim"
+ },
+ {
+  "input": "/./..\\%a0//xy/%//%2//fim",
+  "expected": "/%a0//xy/%//%2//fim"
+ },
+ {
+  "input": "/\\%40//a%2E//fim",
+  "expected": "//%40//a%2E//fim"
+ },
+ {
+  "input": "/\u0001/%2eb/.\\%2E//.x/%2E%2e\\fim",
+  "expected": "/%01/%2eb//fim"
+ },
+ {
+  "input": "/%a0/xy/../%\\fim",
+  "expected": "/%a0/%/fim"
+ },
+ {
+  "input": "/%00//a..\\|/%2E/fim",
+  "expected": "/%00//a../%7C/fim"
+ },
+ {
+  "input": "/^/+\\%2eb/%2F\\fim",
+  "expected": "/%5E/+/%2eb/%2F/fim"
+ },
+ {
+  "input": "/%//%2\\%2E%2e/%AF/p/fim",
+  "expected": "/%//%AF/p/fim"
+ },
+ {
+  "input": "/a%2E\\^/}/你好/%2E%2e/fim",
+  "expected": "/a%2E/%5E/%7D/fim"
+ },
+ {
+  "input": "/@/%2F/%00/fim",
+  "expected": "/@/%2F/%00/fim"
+ },
+ {
+  "input": "/}\\../[\\fim",
+  "expected": "/[/fim"
+ },
+ {
+  "input": "/%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/你好\\^/..a\\./>\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%5E/..a/%3E/fim"
+ },
+ {
+  "input": "/%a0//%//fim",
+  "expected": "/%a0//%//fim"
+ },
+ {
+  "input": "/..a\\./[/fim",
+  "expected": "/..a/[/fim"
+ },
+ {
+  "input": "/%/@\\%2F/ação//%40//}\\%2E\\fim",
+  "expected": "/%/@/%2F/a%C3%A7%C3%A3o//%40//%7D/fim"
+ },
+ {
+  "input": "/%2F/%/%40/fim",
+  "expected": "/%2F/%/%40/fim"
+ },
+ {
+  "input": "/@//\u0001\\fim",
+  "expected": "/@//%01/fim"
+ },
+ {
+  "input": "/[\\fim",
+  "expected": "/[/fim"
+ },
+ {
+  "input": "/@//@/fim",
+  "expected": "/@//@/fim"
+ },
+ {
+  "input": "/+\\你好/fim",
+  "expected": "/+/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/.x/p/%a0/@//!/😄//\u0001/fim",
+  "expected": "/.x/p/%a0/@//!/%F0%9F%98%84//%01/fim"
+ },
+ {
+  "input": "/%2e/%2\\/%a//fim",
+  "expected": "/%2//%a//fim"
+ },
+ {
+  "input": "/.x//!/]/fim",
+  "expected": "/.x//!/]/fim"
+ },
+ {
+  "input": "/..\\}/%40//|\\ação\\fim",
+  "expected": "/%7D/%40//%7C/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/xy//%a0/fim",
+  "expected": "/xy//%a0/fim"
+ },
+ {
+  "input": "/😄/}/%a0/%40//@//%2\\]//fim",
+  "expected": "/%F0%9F%98%84/%7D/%a0/%40//@//%2/]//fim"
+ },
+ {
+  "input": "/ação/fim",
+  "expected": "/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/.x/%2e.//%00/😄//{\\\u0001//fim",
+  "expected": "//%00/%F0%9F%98%84//%7B/%01//fim"
+ },
+ {
+  "input": "/@/\u0001\\%2e\\././%/a b/fim",
+  "expected": "/@/%01/%/a%20b/fim"
+ },
+ {
+  "input": "/%2e.//%2E%2e/@/a%2E/</fim",
+  "expected": "/@/a%2E/%3C/fim"
+ },
+ {
+  "input": "/%00/%2F/a%2E//%2E%2e\\|/.x/你好//fim",
+  "expected": "/%00/%2F/a%2E/%7C/.x/%E4%BD%A0%E5%A5%BD//fim"
+ },
+ {
+  "input": "/%a//@\\fim",
+  "expected": "/%a//@/fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/xy/./[//fim",
+  "expected": "/xy/[//fim"
+ },
+ {
+  "input": "/%2eb//.//\u0001/fim",
+  "expected": "/%2eb///%01/fim"
+ },
+ {
+  "input": "/\u0001\\^\\ação//%2E\\fim",
+  "expected": "/%01/%5E/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/\u0001/^/你好/fim",
+  "expected": "/%01/%5E/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/./a b/</{/[\\}\\fim",
+  "expected": "/a%20b/%3C/%7B/[/%7D/fim"
+ },
+ {
+  "input": "/%2e./%2F\\|\\a../a b\\fim",
+  "expected": "/%2F/%7C/a../a%20b/fim"
+ },
+ {
+  "input": "/ação\\^/<\\%2F/[/fim",
+  "expected": "/a%C3%A7%C3%A3o/%5E/%3C/%2F/[/fim"
+ },
+ {
+  "input": "/@\\xy/fim",
+  "expected": "/@/xy/fim"
+ },
+ {
+  "input": "/%AF\\a../%00//\u0001/%2E%2e/%40/%2e.//fim",
+  "expected": "/%AF/a../%00///fim"
+ },
+ {
+  "input": "/@/{/.x\\]//fim",
+  "expected": "/@/%7B/.x/]//fim"
+ },
+ {
+  "input": "/ação/.x\\a b//}/fim",
+  "expected": "/a%C3%A7%C3%A3o/.x/a%20b//%7D/fim"
+ },
+ {
+  "input": "/<//@/]/ação\\fim",
+  "expected": "/%3C//@/]/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2E%2e\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/\\a%2E/%a/%2e/%a//fim",
+  "expected": "//a%2E/%a/%a//fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/.x/..a\\%2F/p\\fim",
+  "expected": "/.x/..a/%2F/p/fim"
+ },
+ {
+  "input": "/[/\u0001/fim",
+  "expected": "/[/%01/fim"
+ },
+ {
+  "input": "/%2E%2e\\%00/@/ação//%40/\u0001//fim",
+  "expected": "/%00/@/a%C3%A7%C3%A3o//%40/%01//fim"
+ },
+ {
+  "input": "/p/%a/]/%2eb/xy/ação/%/fim",
+  "expected": "/p/%a/]/%2eb/xy/a%C3%A7%C3%A3o/%/fim"
+ },
+ {
+  "input": "/a b/%2eb//你好/%00//}/./ação/fim",
+  "expected": "/a%20b/%2eb//%E4%BD%A0%E5%A5%BD/%00//%7D/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2eb//xy/你好\\fim",
+  "expected": "/%2eb//xy/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/a b\\%a0//%00/fim",
+  "expected": "/a%20b/%a0//%00/fim"
+ },
+ {
+  "input": "/+/^\\p/..a/%a/^//fim",
+  "expected": "/+/%5E/p/..a/%a/%5E//fim"
+ },
+ {
+  "input": "/%\\^/你好/😄/a..//%40/fim",
+  "expected": "/%/%5E/%E4%BD%A0%E5%A5%BD/%F0%9F%98%84/a..//%40/fim"
+ },
+ {
+  "input": "/ação//a b/%AF\\|//😄/./fim",
+  "expected": "/a%C3%A7%C3%A3o//a%20b/%AF/%7C//%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/@/..\\%2e.//%2E//fim",
+  "expected": "///fim"
+ },
+ {
+  "input": "/\u0001/}//xy/..a/.x/.\\fim",
+  "expected": "/%01/%7D//xy/..a/.x/fim"
+ },
+ {
+  "input": "/<\\ação//}//[/!/xy/%2/fim",
+  "expected": "/%3C/a%C3%A7%C3%A3o//%7D//[/!/xy/%2/fim"
+ },
+ {
+  "input": "/%a0\\./@//+\\>/fim",
+  "expected": "/%a0/@//+/%3E/fim"
+ },
+ {
+  "input": "/../%2e/%2E\\%2E\\😄/\u0001/\u0001/fim",
+  "expected": "/%F0%9F%98%84/%01/%01/fim"
+ },
+ {
+  "input": "/]//xy/fim",
+  "expected": "/]//xy/fim"
+ },
+ {
+  "input": "/%2\\p/[\\%2eb\\你好//!/fim",
+  "expected": "/%2/p/[/%2eb/%E4%BD%A0%E5%A5%BD//!/fim"
+ },
+ {
+  "input": "/p\\a%2E/%00\\\u0001\\..\\fim",
+  "expected": "/p/a%2E/%00/fim"
+ },
+ {
+  "input": "/|///a%2E//ação//%2e\\%2eb/%2e//fim",
+  "expected": "/%7C///a%2E//a%C3%A7%C3%A3o//%2eb//fim"
+ },
+ {
+  "input": "/p/😄/{//%2e./}\\fim",
+  "expected": "/p/%F0%9F%98%84/%7B/%7D/fim"
+ },
+ {
+  "input": "/%2e./%AF/fim",
+  "expected": "/%AF/fim"
+ },
+ {
+  "input": "/.//a b/%AF/%2e./fim",
+  "expected": "//a%20b/fim"
+ },
+ {
+  "input": "/!/😄/a b/.x/fim",
+  "expected": "/!/%F0%9F%98%84/a%20b/.x/fim"
+ },
+ {
+  "input": "/..//a%2E//%a\\..//%2e/fim",
+  "expected": "//a%2E///fim"
+ },
+ {
+  "input": "/😄//%2e.//fim",
+  "expected": "/%F0%9F%98%84//fim"
+ },
+ {
+  "input": "/<//你好/.x/你好\\>\\\u0001//%2E%2e/fim",
+  "expected": "/%3C//%E4%BD%A0%E5%A5%BD/.x/%E4%BD%A0%E5%A5%BD/%3E/%01/fim"
+ },
+ {
+  "input": "/}/!/fim",
+  "expected": "/%7D/!/fim"
+ },
+ {
+  "input": "/^/.x/%2E//a b/fim",
+  "expected": "/%5E/.x//a%20b/fim"
+ },
+ {
+  "input": "/%2\\fim",
+  "expected": "/%2/fim"
+ },
+ {
+  "input": "/%2E%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/<////..//fim",
+  "expected": "/%3C////fim"
+ },
+ {
+  "input": "/[/a%2E//!/fim",
+  "expected": "/[/a%2E//!/fim"
+ },
+ {
+  "input": "/a b/%AF/fim",
+  "expected": "/a%20b/%AF/fim"
+ },
+ {
+  "input": "/\u0001/p//\u0001///%40/%2E\\{/fim",
+  "expected": "/%01/p//%01///%40/%7B/fim"
+ },
+ {
+  "input": "/%a0/%2e//%2F/😄/%2e.\\fim",
+  "expected": "/%a0//%2F/fim"
+ },
+ {
+  "input": "/+/|/.x//fim",
+  "expected": "/+/%7C/.x//fim"
+ },
+ {
+  "input": "/a../%//<//fim",
+  "expected": "/a../%//%3C//fim"
+ },
+ {
+  "input": "/%/../%2e./%40/%2eb//%2E\\fim",
+  "expected": "/%40/%2eb//fim"
+ },
+ {
+  "input": "/^/%2F//a%2E/%2eb\\[\\[/p/fim",
+  "expected": "/%5E/%2F//a%2E/%2eb/[/[/p/fim"
+ },
+ {
+  "input": "/%2e/%2e.//%2E\\[//\\^//fim",
+  "expected": "//[///%5E//fim"
+ },
+ {
+  "input": "/\u0001/%00\\fim",
+  "expected": "/%01/%00/fim"
+ },
+ {
+  "input": "/%//{/%2E%2e//>/fim",
+  "expected": "/%///%3E/fim"
+ },
+ {
+  "input": "/%2E%2e\\..a/%2/%2eb//{\\^\\fim",
+  "expected": "/..a/%2/%2eb//%7B/%5E/fim"
+ },
+ {
+  "input": "/@/]/}//😄\\%a0/..a//..//fim",
+  "expected": "/@/]/%7D//%F0%9F%98%84/%a0/..a//fim"
+ },
+ {
+  "input": "/}/.x\\fim",
+  "expected": "/%7D/.x/fim"
+ },
+ {
+  "input": "/%AF/%2eb\\a b/fim",
+  "expected": "/%AF/%2eb/a%20b/fim"
+ },
+ {
+  "input": "/+//a..//fim",
+  "expected": "/+//a..//fim"
+ },
+ {
+  "input": "/%2e./%2/a b//xy\\^/fim",
+  "expected": "/%2/a%20b//xy/%5E/fim"
+ },
+ {
+  "input": "/.x/fim",
+  "expected": "/.x/fim"
+ },
+ {
+  "input": "/+/|/+//[//xy//.x/fim",
+  "expected": "/+/%7C/+//[//xy//.x/fim"
+ },
+ {
+  "input": "/%a0/你好\\./\\%00/@//>//fim",
+  "expected": "/%a0/%E4%BD%A0%E5%A5%BD//%00/@//%3E//fim"
+ },
+ {
+  "input": "/%2e\\%a0//../fim",
+  "expected": "/%a0/fim"
+ },
+ {
+  "input": "/\u0001/%a0/%2e./@/a b/.x/%2eb/fim",
+  "expected": "/%01/@/a%20b/.x/%2eb/fim"
+ },
+ {
+  "input": "/..a/}/<\\fim",
+  "expected": "/..a/%7D/%3C/fim"
+ },
+ {
+  "input": "/a%2E//%2//.\\</fim",
+  "expected": "/a%2E//%2//%3C/fim"
+ },
+ {
+  "input": "/+///%2e\\fim",
+  "expected": "/+///fim"
+ },
+ {
+  "input": "/@//%40\\^//%2E%2e//fim",
+  "expected": "/@//%40/%5E//fim"
+ },
+ {
+  "input": "/ação//fim",
+  "expected": "/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/%00/😄/[/fim",
+  "expected": "/%00/%F0%9F%98%84/[/fim"
+ },
+ {
+  "input": "/{/😄\\%AF//\u0001\\fim",
+  "expected": "/%7B/%F0%9F%98%84/%AF//%01/fim"
+ },
+ {
+  "input": "/%2F//.x/.//%2E%2e\\%00/p/fim",
+  "expected": "/%2F//.x/%00/p/fim"
+ },
+ {
+  "input": "/+/ação/a..\\fim",
+  "expected": "/+/a%C3%A7%C3%A3o/a../fim"
+ },
+ {
+  "input": "/%a0/}\\|\\fim",
+  "expected": "/%a0/%7D/%7C/fim"
+ },
+ {
+  "input": "/%a//%2e.//fim",
+  "expected": "/%a//fim"
+ },
+ {
+  "input": "/a b/%00/%a//xy/fim",
+  "expected": "/a%20b/%00/%a//xy/fim"
+ },
+ {
+  "input": "/%a0\\a b/[/\u0001\\%2F//fim",
+  "expected": "/%a0/a%20b/[/%01/%2F//fim"
+ },
+ {
+  "input": "/%2\\%/<//.//ação/%a0/fim",
+  "expected": "/%2/%/%3C///a%C3%A7%C3%A3o/%a0/fim"
+ },
+ {
+  "input": "/a..\\%2eb\\^//fim",
+  "expected": "/a../%2eb/%5E//fim"
+ },
+ {
+  "input": "/%2e.\\%00//%2E%2e//%2E/.//%2F\\ação/fim",
+  "expected": "/%00///%2F/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/^/%2F//%40\\]/%2E%2e/fim",
+  "expected": "/%5E/%2F//%40/fim"
+ },
+ {
+  "input": "/%/%\\xy\\%2E%2e\\%a//fim",
+  "expected": "/%/%/%a//fim"
+ },
+ {
+  "input": "/%2eb/xy//+//|/}/fim",
+  "expected": "/%2eb/xy//+//%7C/%7D/fim"
+ },
+ {
+  "input": "/你好\\^\\%2/.x/xy\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%5E/%2/.x/xy/fim"
+ },
+ {
+  "input": "/%2eb/a..\\%2e./|//%a//fim",
+  "expected": "/%2eb/%7C//%a//fim"
+ },
+ {
+  "input": "/ação\\]//<\\|\\\u0001/fim",
+  "expected": "/a%C3%A7%C3%A3o/]//%3C/%7C/%01/fim"
+ },
+ {
+  "input": "/%AF\\>/fim",
+  "expected": "/%AF/%3E/fim"
+ },
+ {
+  "input": "/.x//+\\%AF/你好\\fim",
+  "expected": "/.x//+/%AF/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/^//fim",
+  "expected": "/%5E//fim"
+ },
+ {
+  "input": "/!\\>/fim",
+  "expected": "/!/%3E/fim"
+ },
+ {
+  "input": "/^//fim",
+  "expected": "/%5E//fim"
+ },
+ {
+  "input": "/%2e\\%//fim",
+  "expected": "/%//fim"
+ },
+ {
+  "input": "/a%2E/fim",
+  "expected": "/a%2E/fim"
+ },
+ {
+  "input": "/.//ação/@/a..\\xy//..\\fim",
+  "expected": "//a%C3%A7%C3%A3o/@/a../xy/fim"
+ },
+ {
+  "input": "///fim",
+  "expected": "///fim"
+ },
+ {
+  "input": "/{/%2E%2e/p/%2e./%2e.//[/ação\\fim",
+  "expected": "//[/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2eb/%2E%2e/😄/[/%2e./..a/xy//fim",
+  "expected": "/%F0%9F%98%84/..a/xy//fim"
+ },
+ {
+  "input": "/%//%2eb\\@/>\\\\fim",
+  "expected": "/%//%2eb/@/%3E//fim"
+ },
+ {
+  "input": "/%2E%2e/😄//fim",
+  "expected": "/%F0%9F%98%84//fim"
+ },
+ {
+  "input": "/>\\..a//fim",
+  "expected": "/%3E/..a//fim"
+ },
+ {
+  "input": "/xy//fim",
+  "expected": "/xy//fim"
+ },
+ {
+  "input": "/a%2E/你好\\fim",
+  "expected": "/a%2E/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/|//+/}/@\\%2//你好/fim",
+  "expected": "/%7C//+/%7D/@/%2//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/p/!/fim",
+  "expected": "/p/!/fim"
+ },
+ {
+  "input": "/%2/ação/fim",
+  "expected": "/%2/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/你好/%a0\\{/.x\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%a0/%7B/.x/fim"
+ },
+ {
+  "input": "/%2//|/>//|//你好/%40/fim",
+  "expected": "/%2//%7C/%3E//%7C//%E4%BD%A0%E5%A5%BD/%40/fim"
+ },
+ {
+  "input": "/|/.x/%2e./[/ação//^//%/fim",
+  "expected": "/%7C/[/a%C3%A7%C3%A3o//%5E//%/fim"
+ },
+ {
+  "input": "/^/!/+//fim",
+  "expected": "/%5E/!/+//fim"
+ },
+ {
+  "input": "/a b/%\\{\\|//fim",
+  "expected": "/a%20b/%/%7B/%7C//fim"
+ },
+ {
+  "input": "/..//]\\%2e/\u0001/fim",
+  "expected": "//]/%01/fim"
+ },
+ {
+  "input": "/%2eb/}\\^//%2eb/fim",
+  "expected": "/%2eb/%7D/%5E//%2eb/fim"
+ },
+ {
+  "input": "/你好//>\\%2e//</%2E%2e\\fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD//%3E//fim"
+ },
+ {
+  "input": "/%2e.//..a/%2F\\fim",
+  "expected": "//..a/%2F/fim"
+ },
+ {
+  "input": "/]/%2e/+\\!//fim",
+  "expected": "/]/+/!//fim"
+ },
+ {
+  "input": "/a b//%2e/%2/|/%2e//%a//\u0001/fim",
+  "expected": "/a%20b//%2/%7C//%a//%01/fim"
+ },
+ {
+  "input": "/^/%2E//a b/>/fim",
+  "expected": "/%5E//a%20b/%3E/fim"
+ },
+ {
+  "input": "/a../a b\\%a0/|/fim",
+  "expected": "/a../a%20b/%a0/%7C/fim"
+ },
+ {
+  "input": "/你好/<//]\\%AF//%a0//fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/%3C//]/%AF//%a0//fim"
+ },
+ {
+  "input": "/[/%00/{/%a0//fim",
+  "expected": "/[/%00/%7B/%a0//fim"
+ },
+ {
+  "input": "/]//@//fim",
+  "expected": "/]//@//fim"
+ },
+ {
+  "input": "/%a0///fim",
+  "expected": "/%a0///fim"
+ },
+ {
+  "input": "/%2//你好/fim",
+  "expected": "/%2//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/..//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/a%2E/%2E\\a%2E//%AF//fim",
+  "expected": "/a%2E/a%2E//%AF//fim"
+ },
+ {
+  "input": "//ação//}/{\\a%2E/fim",
+  "expected": "//a%C3%A7%C3%A3o//%7D/%7B/a%2E/fim"
+ },
+ {
+  "input": "/>//^/%00//你好/fim",
+  "expected": "/%3E//%5E/%00//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/{/a../..//@/fim",
+  "expected": "/%7B//@/fim"
+ },
+ {
+  "input": "/\u0001\\%2eb/%a\\!\\]/fim",
+  "expected": "/%01/%2eb/%a/!/]/fim"
+ },
+ {
+  "input": "/!//<//%2E%2e//|//a..//fim",
+  "expected": "/!//%3C//%7C//a..//fim"
+ },
+ {
+  "input": "/^/%2eb\\}\\]/%40\\%2e\\fim",
+  "expected": "/%5E/%2eb/%7D/]/%40/fim"
+ },
+ {
+  "input": "/]/]/]//fim",
+  "expected": "/]/]/]//fim"
+ },
+ {
+  "input": "/%2F\\%2eb\\fim",
+  "expected": "/%2F/%2eb/fim"
+ },
+ {
+  "input": "/%2E%2e\\%2\\./%a/fim",
+  "expected": "/%2/%a/fim"
+ },
+ {
+  "input": "/%2e//ação/%/a../|/>//ação/fim",
+  "expected": "//a%C3%A7%C3%A3o/%/a../%7C/%3E//a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%40\\😄\\|\\a b\\}/^//fim",
+  "expected": "/%40/%F0%9F%98%84/%7C/a%20b/%7D/%5E//fim"
+ },
+ {
+  "input": "/</fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/%2E%2e/p\\fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/%2eb\\%AF/%2F/a%2E/%2E\\!\\\\fim",
+  "expected": "/%2eb/%AF/%2F/a%2E/!//fim"
+ },
+ {
+  "input": "/..a/a../%a/%2e.\\fim",
+  "expected": "/..a/a../fim"
+ },
+ {
+  "input": "/.//{//[\\%a/%2F/.x\\fim",
+  "expected": "//%7B//[/%a/%2F/.x/fim"
+ },
+ {
+  "input": "/!/fim",
+  "expected": "/!/fim"
+ },
+ {
+  "input": "/%2eb//{/[//a b\\fim",
+  "expected": "/%2eb//%7B/[//a%20b/fim"
+ },
+ {
+  "input": "/%AF/你好\\%2E\\//\u0001/fim",
+  "expected": "/%AF/%E4%BD%A0%E5%A5%BD///%01/fim"
+ },
+ {
+  "input": "/你好/+/fim",
+  "expected": "/%E4%BD%A0%E5%A5%BD/+/fim"
+ },
+ {
+  "input": "/p/[/\u0001\\fim",
+  "expected": "/p/[/%01/fim"
+ },
+ {
+  "input": "/./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/!//fim",
+  "expected": "/!//fim"
+ },
+ {
+  "input": "/.x/^\\@/|//😄/fim",
+  "expected": "/.x/%5E/@/%7C//%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/a.././xy//fim",
+  "expected": "/a../xy//fim"
+ },
+ {
+  "input": "/%2E%2e//%2E%2e\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/😄/fim",
+  "expected": "/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/😄/%2E\\|/[//%2E%2e\\你好\\fim",
+  "expected": "/%F0%9F%98%84/%7C/[/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/%AF//%40//%2E%2e\\}/a b/fim",
+  "expected": "/%AF//%40/%7D/a%20b/fim"
+ },
+ {
+  "input": "/@/%2E\\}/!/%2F/fim",
+  "expected": "/@/%7D/!/%2F/fim"
+ },
+ {
+  "input": "/|\\😄/ação/|\\+/fim",
+  "expected": "/%7C/%F0%9F%98%84/a%C3%A7%C3%A3o/%7C/+/fim"
+ },
+ {
+  "input": "/^\\\u0001/!\\+\\fim",
+  "expected": "/%5E/%01/!/+/fim"
+ },
+ {
+  "input": "/\u0001\\你好/xy/fim",
+  "expected": "/%01/%E4%BD%A0%E5%A5%BD/xy/fim"
+ },
+ {
+  "input": "/^/你好/}/xy/fim",
+  "expected": "/%5E/%E4%BD%A0%E5%A5%BD/%7D/xy/fim"
+ },
+ {
+  "input": "/%2eb\\fim",
+  "expected": "/%2eb/fim"
+ },
+ {
+  "input": "/.\\@/|//]/fim",
+  "expected": "/@/%7C//]/fim"
+ },
+ {
+  "input": "/a b/xy//%00/.x\\fim",
+  "expected": "/a%20b/xy//%00/.x/fim"
+ },
+ {
+  "input": "/%a/a%2E//a%2E/@/fim",
+  "expected": "/%a/a%2E//a%2E/@/fim"
+ },
+ {
+  "input": "/]/%\\fim",
+  "expected": "/]/%/fim"
+ },
+ {
+  "input": "/%a0\\..a/]/fim",
+  "expected": "/%a0/..a/]/fim"
+ },
+ {
+  "input": "/]\\你好/%2e//..\\%00\\a..//fim",
+  "expected": "/]/%E4%BD%A0%E5%A5%BD/%00/a..//fim"
+ },
+ {
+  "input": "/<//%2E%2e/fim",
+  "expected": "/%3C/fim"
+ },
+ {
+  "input": "/^/%2E/]\\..a/fim",
+  "expected": "/%5E/]/..a/fim"
+ },
+ {
+  "input": "/\u0001/fim",
+  "expected": "/%01/fim"
+ },
+ {
+  "input": "/.x//a b//a../fim",
+  "expected": "/.x//a%20b//a../fim"
+ },
+ {
+  "input": "/%2e/%2eb//\u0001/😄//%/fim",
+  "expected": "/%2eb//%01/%F0%9F%98%84//%/fim"
+ },
+ {
+  "input": "/!/%AF//ação\\../fim",
+  "expected": "/!/%AF//fim"
+ },
+ {
+  "input": "/%2e/fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/.//%2e\\😄/%2/%40\\a b/ação/fim",
+  "expected": "//%F0%9F%98%84/%2/%40/a%20b/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/xy/..a/xy\\}/[\\%a/a%2E//fim",
+  "expected": "/xy/..a/xy/%7D/[/%a/a%2E//fim"
+ },
+ {
+  "input": "/😄//%2E/@/fim",
+  "expected": "/%F0%9F%98%84//@/fim"
+ },
+ {
+  "input": "/..a//xy/%2e.\\fim",
+  "expected": "/..a//fim"
+ },
+ {
+  "input": "/.x\\%2e/!\\fim",
+  "expected": "/.x/!/fim"
+ },
+ {
+  "input": "/]/.//%00\\..a//]//a b\\fim",
+  "expected": "/]//%00/..a//]//a%20b/fim"
+ },
+ {
+  "input": "/[/%2F\\{/%AF//%2\\%2F//%00\\fim",
+  "expected": "/[/%2F/%7B/%AF//%2/%2F//%00/fim"
+ },
+ {
+  "input": "/😄/你好/%AF\\}\\fim",
+  "expected": "/%F0%9F%98%84/%E4%BD%A0%E5%A5%BD/%AF/%7D/fim"
+ },
+ {
+  "input": "/^/%a0/%2e//fim",
+  "expected": "/%5E/%a0//fim"
+ },
+ {
+  "input": "/.x/@/fim",
+  "expected": "/.x/@/fim"
+ },
+ {
+  "input": "/a%2E//😄\\%AF/%2E/a..\\fim",
+  "expected": "/a%2E//%F0%9F%98%84/%AF/a../fim"
+ },
+ {
+  "input": "///%/>/fim",
+  "expected": "///%/%3E/fim"
+ },
+ {
+  "input": "/.x//a%2E/%2e//..a/fim",
+  "expected": "/.x//a%2E//..a/fim"
+ },
+ {
+  "input": "/\u0001/fim",
+  "expected": "/%01/fim"
+ },
+ {
+  "input": "/]\\a../%2E/a%2E/+//fim",
+  "expected": "/]/a../a%2E/+//fim"
+ },
+ {
+  "input": "///..a/%a0//..\\./fim",
+  "expected": "///..a/%a0/fim"
+ },
+ {
+  "input": "/.x/%2\\+\\^/a b/a%2E//fim",
+  "expected": "/.x/%2/+/%5E/a%20b/a%2E//fim"
+ },
+ {
+  "input": "/]\\%2eb\\%40\\😄/..a/fim",
+  "expected": "/]/%2eb/%40/%F0%9F%98%84/..a/fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/%40//{//|/.\\fim",
+  "expected": "/%40//%7B//%7C/fim"
+ },
+ {
+  "input": "/^/%a/%2E%2e/%/.x/../%a0//fim",
+  "expected": "/%5E/%/%a0//fim"
+ },
+ {
+  "input": "/%2e.//%2e.//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/a b/fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/%a0/{/xy/}/]\\|//fim",
+  "expected": "/%a0/%7B/xy/%7D/]/%7C//fim"
+ },
+ {
+  "input": "/a%2E/%40\\>\\%2E/..a\\fim",
+  "expected": "/a%2E/%40/%3E/..a/fim"
+ },
+ {
+  "input": "/a..//>//^//fim",
+  "expected": "/a..//%3E//%5E//fim"
+ },
+ {
+  "input": "/😄//%2E%2e//%2\\%AF/\u0001//>/fim",
+  "expected": "/%F0%9F%98%84//%2/%AF/%01//%3E/fim"
+ },
+ {
+  "input": "/%2F\\{//+\\^/fim",
+  "expected": "/%2F/%7B//+/%5E/fim"
+ },
+ {
+  "input": "/%2e./}//%2eb//%2/fim",
+  "expected": "/%7D//%2eb//%2/fim"
+ },
+ {
+  "input": "/]/%2e/a..\\..a\\%\\fim",
+  "expected": "/]/a../..a/%/fim"
+ },
+ {
+  "input": "/%2/😄/a..\\a b/你好/[/fim",
+  "expected": "/%2/%F0%9F%98%84/a../a%20b/%E4%BD%A0%E5%A5%BD/[/fim"
+ },
+ {
+  "input": "/}//..a//|/|\\fim",
+  "expected": "/%7D//..a//%7C/%7C/fim"
+ },
+ {
+  "input": "/%00/fim",
+  "expected": "/%00/fim"
+ },
+ {
+  "input": "/^/%00\\fim",
+  "expected": "/%5E/%00/fim"
+ },
+ {
+  "input": "/%2F\\fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/a..\\fim",
+  "expected": "/a../fim"
+ },
+ {
+  "input": "/!/a%2E/%AF/%2F/%AF/fim",
+  "expected": "/!/a%2E/%AF/%2F/%AF/fim"
+ },
+ {
+  "input": "/>//%AF//fim",
+  "expected": "/%3E//%AF//fim"
+ },
+ {
+  "input": "/^/\u0001/]//你好\\%2eb/<//^\\fim",
+  "expected": "/%5E/%01/]//%E4%BD%A0%E5%A5%BD/%2eb/%3C//%5E/fim"
+ },
+ {
+  "input": "/>/@/|/.x/+//fim",
+  "expected": "/%3E/@/%7C/.x/+//fim"
+ },
+ {
+  "input": "/]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/]//<\\>//.x/^/fim",
+  "expected": "/]//%3C/%3E//.x/%5E/fim"
+ },
+ {
+  "input": "/!//a b/%AF/%2e\\%2e./|\\fim",
+  "expected": "/!//a%20b/%7C/fim"
+ },
+ {
+  "input": "/a b\\%40/.x\\|\\%a//fim",
+  "expected": "/a%20b/%40/.x/%7C/%a//fim"
+ },
+ {
+  "input": "/%2E%2e\\%a/}/%AF/!\\]\\fim",
+  "expected": "/%a/%7D/%AF/!/]/fim"
+ },
+ {
+  "input": "/^/%a/fim",
+  "expected": "/%5E/%a/fim"
+ },
+ {
+  "input": "/{/+\\>//%a0/fim",
+  "expected": "/%7B/+/%3E//%a0/fim"
+ },
+ {
+  "input": "/a../xy\\😄//>/%2e/{/%40\\fim",
+  "expected": "/a../xy/%F0%9F%98%84//%3E/%7B/%40/fim"
+ },
+ {
+  "input": "/xy\\%2e.//>/%2//fim",
+  "expected": "//%3E/%2//fim"
+ },
+ {
+  "input": "/\u0001//%/fim",
+  "expected": "/%01//%/fim"
+ },
+ {
+  "input": "/%AF/.x//a b/.x/>\\fim",
+  "expected": "/%AF/.x//a%20b/.x/%3E/fim"
+ },
+ {
+  "input": "/..a\\]\\%2F/%2E/^//%AF\\fim",
+  "expected": "/..a/]/%2F/%5E//%AF/fim"
+ },
+ {
+  "input": "/%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/%2/fim",
+  "expected": "/%2/fim"
+ },
+ {
+  "input": "/😄\\%00/!\\fim",
+  "expected": "/%F0%9F%98%84/%00/!/fim"
+ },
+ {
+  "input": "/a..//a b\\ação/fim",
+  "expected": "/a..//a%20b/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%00/%40//fim",
+  "expected": "/%00/%40//fim"
+ },
+ {
+  "input": "/ação//!//fim",
+  "expected": "/a%C3%A7%C3%A3o//!//fim"
+ },
+ {
+  "input": "/%00\\!\\fim",
+  "expected": "/%00/!/fim"
+ },
+ {
+  "input": "/.x\\fim",
+  "expected": "/.x/fim"
+ },
+ {
+  "input": "///p/%a0/fim",
+  "expected": "///p/%a0/fim"
+ },
+ {
+  "input": "/\u0001/%a//@/fim",
+  "expected": "/%01/%a//@/fim"
+ },
+ {
+  "input": "/%a//!/fim",
+  "expected": "/%a//!/fim"
+ },
+ {
+  "input": "/%a0/fim",
+  "expected": "/%a0/fim"
+ },
+ {
+  "input": "/[//..a/%2eb/😄//😄\\>/你好/fim",
+  "expected": "/[//..a/%2eb/%F0%9F%98%84//%F0%9F%98%84/%3E/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/..a//%a/}/%AF/>//%a//fim",
+  "expected": "/..a//%a/%7D/%AF/%3E//%a//fim"
+ },
+ {
+  "input": "/a%2E/\u0001///p//😄/fim",
+  "expected": "/a%2E/%01///p//%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/😄//a b/{\\+/%AF/]//%2E%2e\\fim",
+  "expected": "/%F0%9F%98%84//a%20b/%7B/+/%AF/]/fim"
+ },
+ {
+  "input": "/..a\\你好//%40/fim",
+  "expected": "/..a/%E4%BD%A0%E5%A5%BD//%40/fim"
+ },
+ {
+  "input": "/%2E%2e//^/😄/%2/ação//fim",
+  "expected": "//%5E/%F0%9F%98%84/%2/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/|/..//%a0\\fim",
+  "expected": "//%a0/fim"
+ },
+ {
+  "input": "/\\p//fim",
+  "expected": "//p//fim"
+ },
+ {
+  "input": "/[//%2F/{\\|/p\\fim",
+  "expected": "/[//%2F/%7B/%7C/p/fim"
+ },
+ {
+  "input": "/{//>//{//fim",
+  "expected": "/%7B//%3E//%7B//fim"
+ },
+ {
+  "input": "/😄//%a0/.x\\..a/%a/\u0001/fim",
+  "expected": "/%F0%9F%98%84//%a0/.x/..a/%a/%01/fim"
+ },
+ {
+  "input": "/%2e/%2e.\\[/..\\@\\//fim",
+  "expected": "/@///fim"
+ },
+ {
+  "input": "/%2E\\[\\fim",
+  "expected": "/[/fim"
+ },
+ {
+  "input": "/{/<\\%/a b/fim",
+  "expected": "/%7B/%3C/%/a%20b/fim"
+ },
+ {
+  "input": "/%2E//]//你好\\+\\%2e/ação\\fim",
+  "expected": "//]//%E4%BD%A0%E5%A5%BD/+/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%2E/p/%2F///xy/xy/%2//fim",
+  "expected": "/p/%2F///xy/xy/%2//fim"
+ },
+ {
+  "input": "/>\\%AF//..//ação/%a0/%AF\\fim",
+  "expected": "/%3E/%AF//a%C3%A7%C3%A3o/%a0/%AF/fim"
+ },
+ {
+  "input": "/%2eb//p\\/p/%a0/a b//fim",
+  "expected": "/%2eb//p//p/%a0/a%20b//fim"
+ },
+ {
+  "input": "/{/%2/fim",
+  "expected": "/%7B/%2/fim"
+ },
+ {
+  "input": "/ação/%a0/fim",
+  "expected": "/a%C3%A7%C3%A3o/%a0/fim"
+ },
+ {
+  "input": "/.x//.\\fim",
+  "expected": "/.x//fim"
+ },
+ {
+  "input": "/%AF/[/%AF//a..\\fim",
+  "expected": "/%AF/[/%AF//a../fim"
+ },
+ {
+  "input": "/]/xy/%2E%2e/你好/%2e.//%2e./😄\\fim",
+  "expected": "/]/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/p//[//^\\//😄\\%a\\%2eb\\fim",
+  "expected": "/p//[//%5E///%F0%9F%98%84/%a/%2eb/fim"
+ },
+ {
+  "input": "/p\\a../..a\\fim",
+  "expected": "/p/a../..a/fim"
+ },
+ {
+  "input": "/a%2E//fim",
+  "expected": "/a%2E//fim"
+ },
+ {
+  "input": "/%2e.\\.\\..a/fim",
+  "expected": "/..a/fim"
+ },
+ {
+  "input": "/%a/\u0001/fim",
+  "expected": "/%a/%01/fim"
+ },
+ {
+  "input": "/.//\u0001\\%AF/^//]/@//xy\\fim",
+  "expected": "//%01/%AF/%5E//]/@//xy/fim"
+ },
+ {
+  "input": "/%\\^\\[//%a/!\\+/fim",
+  "expected": "/%/%5E/[//%a/!/+/fim"
+ },
+ {
+  "input": "/a b//%AF\\%2F/你好//|\\%00//.x/fim",
+  "expected": "/a%20b//%AF/%2F/%E4%BD%A0%E5%A5%BD//%7C/%00//.x/fim"
+ },
+ {
+  "input": "///fim",
+  "expected": "///fim"
+ },
+ {
+  "input": "/%a0/+//xy/fim",
+  "expected": "/%a0/+//xy/fim"
+ },
+ {
+  "input": "/%/>/}/fim",
+  "expected": "/%/%3E/%7D/fim"
+ },
+ {
+  "input": "/p/.\\+/a b\\^/%a0\\.x/fim",
+  "expected": "/p/+/a%20b/%5E/%a0/.x/fim"
+ },
+ {
+  "input": "/}/.x/fim",
+  "expected": "/%7D/.x/fim"
+ },
+ {
+  "input": "/.\\{/%2e/%2E%2e\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/|\\%2//^/%2e/fim",
+  "expected": "/%7C/%2//%5E/fim"
+ },
+ {
+  "input": "/<//%a/ação/fim",
+  "expected": "/%3C//%a/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/+/fim",
+  "expected": "/+/fim"
+ },
+ {
+  "input": "/%2E%2e/{/{\\fim",
+  "expected": "/%7B/%7B/fim"
+ },
+ {
+  "input": "/%2E\\%a//fim",
+  "expected": "/%a//fim"
+ },
+ {
+  "input": "/%a0/}/%2eb//%2E\\xy/a b/a../fim",
+  "expected": "/%a0/%7D/%2eb//xy/a%20b/a../fim"
+ },
+ {
+  "input": "/a%2E/%2e.////fim",
+  "expected": "////fim"
+ },
+ {
+  "input": "/%2E\\p\\%a0\\|//%2F//fim",
+  "expected": "/p/%a0/%7C//%2F//fim"
+ },
+ {
+  "input": "/%2E%2e//{/+/fim",
+  "expected": "//%7B/+/fim"
+ },
+ {
+  "input": "/}//%AF/%AF/^\\^//}/..a/fim",
+  "expected": "/%7D//%AF/%AF/%5E/%5E//%7D/..a/fim"
+ },
+ {
+  "input": "/}/fim",
+  "expected": "/%7D/fim"
+ },
+ {
+  "input": "/%2e////%2eb//.x//%2eb//%a0\\%2E/fim",
+  "expected": "////%2eb//.x//%2eb//%a0/fim"
+ },
+ {
+  "input": "/..a\\[/%2e./%2E/]\\%/fim",
+  "expected": "/..a/]/%/fim"
+ },
+ {
+  "input": "/%2/%/../xy/fim",
+  "expected": "/%2/xy/fim"
+ },
+ {
+  "input": "/%2E%2e/^//[/+\\fim",
+  "expected": "/%5E//[/+/fim"
+ },
+ {
+  "input": "/a..//fim",
+  "expected": "/a..//fim"
+ },
+ {
+  "input": "/%2E%2e\\%a/%40/fim",
+  "expected": "/%a/%40/fim"
+ },
+ {
+  "input": "/%00\\a..\\a b//>//fim",
+  "expected": "/%00/a../a%20b//%3E//fim"
+ },
+ {
+  "input": "/%2F//..a/你好\\%40\\>\\fim",
+  "expected": "/%2F//..a/%E4%BD%A0%E5%A5%BD/%40/%3E/fim"
+ },
+ {
+  "input": "/{//fim",
+  "expected": "/%7B//fim"
+ },
+ {
+  "input": "/<//ação/[//%a0\\^/fim",
+  "expected": "/%3C//a%C3%A7%C3%A3o/[//%a0/%5E/fim"
+ },
+ {
+  "input": "/{/%2eb\\+\\%a0/%40/%2E\\fim",
+  "expected": "/%7B/%2eb/+/%a0/%40/fim"
+ },
+ {
+  "input": "/%40/.\\fim",
+  "expected": "/%40/fim"
+ },
+ {
+  "input": "/{//a%2E/fim",
+  "expected": "/%7B//a%2E/fim"
+ },
+ {
+  "input": "/%a0/+//]/fim",
+  "expected": "/%a0/+//]/fim"
+ },
+ {
+  "input": "/%2F/%00/@/fim",
+  "expected": "/%2F/%00/@/fim"
+ },
+ {
+  "input": "/.x/%2e.//%2eb/^/fim",
+  "expected": "//%2eb/%5E/fim"
+ },
+ {
+  "input": "/\u0001//+\\fim",
+  "expected": "/%01//+/fim"
+ },
+ {
+  "input": "/a b/fim",
+  "expected": "/a%20b/fim"
+ },
+ {
+  "input": "/😄//+//}/p\\fim",
+  "expected": "/%F0%9F%98%84//+//%7D/p/fim"
+ },
+ {
+  "input": "/<//!\\%2e/fim",
+  "expected": "/%3C//!/fim"
+ },
+ {
+  "input": "/[//xy\\%2F/a../fim",
+  "expected": "/[//xy/%2F/a../fim"
+ },
+ {
+  "input": "/+//a b\\%a/[/fim",
+  "expected": "/+//a%20b/%a/[/fim"
+ },
+ {
+  "input": "/%2e./%a0//a..//%40//a b//|//你好/fim",
+  "expected": "/%a0//a..//%40//a%20b//%7C//%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/p//>/😄\\%2e\\fim",
+  "expected": "/p//%3E/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/}/@\\a%2E//^/fim",
+  "expected": "/%7D/@/a%2E//%5E/fim"
+ },
+ {
+  "input": "/]/]\\[/😄/fim",
+  "expected": "/]/]/[/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%2/ação//ação//a%2E/^/p\\\u0001/fim",
+  "expected": "/%2/a%C3%A7%C3%A3o//a%C3%A7%C3%A3o//a%2E/%5E/p/%01/fim"
+ },
+ {
+  "input": "/%2e.\\}\\%2/ação/p\\>//fim",
+  "expected": "/%7D/%2/a%C3%A7%C3%A3o/p/%3E//fim"
+ },
+ {
+  "input": "/%a0//fim",
+  "expected": "/%a0//fim"
+ },
+ {
+  "input": "/a b\\%00/>/a%2E/fim",
+  "expected": "/a%20b/%00/%3E/a%2E/fim"
+ },
+ {
+  "input": "/%AF\\./<\\fim",
+  "expected": "/%AF/%3C/fim"
+ },
+ {
+  "input": "/%2eb///^/😄\\%2//fim",
+  "expected": "/%2eb///%5E/%F0%9F%98%84/%2//fim"
+ },
+ {
+  "input": "/%/%AF//%2e./^/ação//%2F/%2E%2e/fim",
+  "expected": "/%/%AF/%5E/a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/\u0001/%40//fim",
+  "expected": "/%01/%40//fim"
+ },
+ {
+  "input": "/xy/%00/!/fim",
+  "expected": "/xy/%00/!/fim"
+ },
+ {
+  "input": "/a%2E//%2E/+/%a0\\fim",
+  "expected": "/a%2E//+/%a0/fim"
+ },
+ {
+  "input": "/.x//fim",
+  "expected": "/.x//fim"
+ },
+ {
+  "input": "/}/fim",
+  "expected": "/%7D/fim"
+ },
+ {
+  "input": "/a%2E/<\\/^/fim",
+  "expected": "/a%2E/%3C//%5E/fim"
+ },
+ {
+  "input": "/p\\!/!/!//%40//%AF/[\\fim",
+  "expected": "/p/!/!/!//%40//%AF/[/fim"
+ },
+ {
+  "input": "/%a0/fim",
+  "expected": "/%a0/fim"
+ },
+ {
+  "input": "/%/%2e.//fim",
+  "expected": "//fim"
+ },
+ {
+  "input": "/p//{/fim",
+  "expected": "/p//%7B/fim"
+ },
+ {
+  "input": "/%2F//.x\\.\\xy\\%2e/xy/fim",
+  "expected": "/%2F//.x/xy/xy/fim"
+ },
+ {
+  "input": "/p\\%2E%2e//]/}/a b\\fim",
+  "expected": "//]/%7D/a%20b/fim"
+ },
+ {
+  "input": "/%a0/ação\\|\\.//%2E%2e/]/+/fim",
+  "expected": "/%a0/a%C3%A7%C3%A3o/%7C/]/+/fim"
+ },
+ {
+  "input": "/%2/|/fim",
+  "expected": "/%2/%7C/fim"
+ },
+ {
+  "input": "/%2E\\fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/{/%AF/fim",
+  "expected": "/%7B/%AF/fim"
+ },
+ {
+  "input": "/|//[/%AF//fim",
+  "expected": "/%7C//[/%AF//fim"
+ },
+ {
+  "input": "/%40//%2E%2e\\%2E//a%2E/fim",
+  "expected": "/%40//a%2E/fim"
+ },
+ {
+  "input": "/^/fim",
+  "expected": "/%5E/fim"
+ },
+ {
+  "input": "/%40\\./]/a%2E/%2eb\\../%2e\\fim",
+  "expected": "/%40/]/a%2E/fim"
+ },
+ {
+  "input": "/%2//a%2E//%a0/xy//a..//😄/%2eb/fim",
+  "expected": "/%2//a%2E//%a0/xy//a..//%F0%9F%98%84/%2eb/fim"
+ },
+ {
+  "input": "/%a/%2E/fim",
+  "expected": "/%a/fim"
+ },
+ {
+  "input": "/../@/%2E%2e/..a/{//fim",
+  "expected": "/..a/%7B//fim"
+ },
+ {
+  "input": "/+//a%2E//|\\你好//!/{/fim",
+  "expected": "/+//a%2E//%7C/%E4%BD%A0%E5%A5%BD//!/%7B/fim"
+ },
+ {
+  "input": "/a b//%2eb//%2E//%2E%2e//|\\%/{/fim",
+  "expected": "/a%20b//%2eb///%7C/%/%7B/fim"
+ },
+ {
+  "input": "/%2F/%2F\\..\\xy\\%00/fim",
+  "expected": "/%2F/xy/%00/fim"
+ },
+ {
+  "input": "/>/%2e./..a/fim",
+  "expected": "/..a/fim"
+ },
+ {
+  "input": "/%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/%00/你好\\fim",
+  "expected": "/%00/%E4%BD%A0%E5%A5%BD/fim"
+ },
+ {
+  "input": "/|//fim",
+  "expected": "/%7C//fim"
+ },
+ {
+  "input": "/..a/fim",
+  "expected": "/..a/fim"
+ },
+ {
+  "input": "/%2eb/}\\</fim",
+  "expected": "/%2eb/%7D/%3C/fim"
+ },
+ {
+  "input": "/%/%00/fim",
+  "expected": "/%/%00/fim"
+ },
+ {
+  "input": "/%2e././%2E/\u0001///fim",
+  "expected": "/%01///fim"
+ },
+ {
+  "input": "/%2E%2e/@/]/fim",
+  "expected": "/@/]/fim"
+ },
+ {
+  "input": "/!////ação//fim",
+  "expected": "/!////a%C3%A7%C3%A3o//fim"
+ },
+ {
+  "input": "/..a/@/%a0\\>/%a/ação\\fim",
+  "expected": "/..a/@/%a0/%3E/%a/a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/./%2e.\\]/fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/}//%2E//}/{//p/|/fim",
+  "expected": "/%7D///%7D/%7B//p/%7C/fim"
+ },
+ {
+  "input": "/a..//..\\/a b/</]/%2E/fim",
+  "expected": "/a..//a%20b/%3C/]/fim"
+ },
+ {
+  "input": "/</%40/[\\..a/^//fim",
+  "expected": "/%3C/%40/[/..a/%5E//fim"
+ },
+ {
+  "input": "/<\\xy/fim",
+  "expected": "/%3C/xy/fim"
+ },
+ {
+  "input": "/😄\\%a0//\\%//%2e//%40/+\\fim",
+  "expected": "/%F0%9F%98%84/%a0///%///%40/+/fim"
+ },
+ {
+  "input": "/+/|//ação/fim",
+  "expected": "/+/%7C//a%C3%A7%C3%A3o/fim"
+ },
+ {
+  "input": "/%AF/[\\\u0001\\%2e.\\%/fim",
+  "expected": "/%AF/[/%/fim"
+ },
+ {
+  "input": "/p\\p//.x/xy/\u0001/[/}//fim",
+  "expected": "/p/p//.x/xy/%01/[/%7D//fim"
+ },
+ {
+  "input": "/p/fim",
+  "expected": "/p/fim"
+ },
+ {
+  "input": "/>//😄\\xy/^\\%2//fim",
+  "expected": "/%3E//%F0%9F%98%84/xy/%5E/%2//fim"
+ },
+ {
+  "input": "/.\\%2F/fim",
+  "expected": "/%2F/fim"
+ },
+ {
+  "input": "/}/a%2E/{\\%2e\\%2/😄/fim",
+  "expected": "/%7D/a%2E/%7B/%2/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/%a0//\u0001\\..\\>//%/a%2E\\fim",
+  "expected": "/%a0//%3E//%/a%2E/fim"
+ },
+ {
+  "input": "/a../fim",
+  "expected": "/a../fim"
+ },
+ {
+  "input": "/.x//%AF/..a/a b\\%2E/fim",
+  "expected": "/.x//%AF/..a/a%20b/fim"
+ },
+ {
+  "input": "/%00\\%AF\\fim",
+  "expected": "/%00/%AF/fim"
+ },
+ {
+  "input": "/%AF\\fim",
+  "expected": "/%AF/fim"
+ },
+ {
+  "input": "/xy/xy\\+/fim",
+  "expected": "/xy/xy/+/fim"
+ },
+ {
+  "input": "/]/\u0001/..\\fim",
+  "expected": "/]/fim"
+ },
+ {
+  "input": "/>/.x//\u0001/fim",
+  "expected": "/%3E/.x//%01/fim"
+ },
+ {
+  "input": "/%2E%2e\\p//..a//|//@\\%00\\fim",
+  "expected": "/p//..a//%7C//@/%00/fim"
+ },
+ {
+  "input": "/}\\!/a%2E/%2e/fim",
+  "expected": "/%7D/!/a%2E/fim"
+ },
+ {
+  "input": "/.x//>/|\\!/fim",
+  "expected": "/.x//%3E/%7C/!/fim"
+ },
+ {
+  "input": "/%AF/..\\./%//ação\\\u0001\\\\fim",
+  "expected": "/%//a%C3%A7%C3%A3o/%01//fim"
+ },
+ {
+  "input": "/</%2eb/%2F/a b/%2F\\.//%a0//fim",
+  "expected": "/%3C/%2eb/%2F/a%20b/%2F//%a0//fim"
+ },
+ {
+  "input": "/%\\+/./%2e\\fim",
+  "expected": "/%/+/fim"
+ },
+ {
+  "input": "/%40//]//%a//]/xy//^/fim",
+  "expected": "/%40//]//%a//]/xy//%5E/fim"
+ },
+ {
+  "input": "/%AF/fim",
+  "expected": "/%AF/fim"
+ },
+ {
+  "input": "/😄/%2e./%a/fim",
+  "expected": "/%a/fim"
+ },
+ {
+  "input": "/%40/fim",
+  "expected": "/%40/fim"
+ },
+ {
+  "input": "/%40/ação/😄\\fim",
+  "expected": "/%40/a%C3%A7%C3%A3o/%F0%9F%98%84/fim"
+ },
+ {
+  "input": "/^//a..\\fim",
+  "expected": "/%5E//a../fim"
+ },
+ {
+  "input": "/%2E/./fim",
+  "expected": "/fim"
+ },
+ {
+  "input": "/%2/a..//%/fim",
+  "expected": "/%2/a..//%/fim"
+ },
+ {
+  "input": "/./%a/%a//%2E/fim",
+  "expected": "/%a/%a//fim"
+ },
+ {
+  "input": "/ação/%2\\\u0001/fim",
+  "expected": "/a%C3%A7%C3%A3o/%2/%01/fim"
+ }
+]

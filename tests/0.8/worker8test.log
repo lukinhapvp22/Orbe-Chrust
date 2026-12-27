@@ -1,0 +1,13 @@
+
+running 8 tests
+test tests::script_errors ... ok
+test tests::js_and_events ... ok
+test tests::promises ... ok
+test tests::dom_ready ... ok
+test tests::inline_module_await_updates_title ... ok
+test tests::no_host_bindings ... ok
+test tests::wasm ... ok
+test tests::class_list_updates_rendered_class_and_selectors ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

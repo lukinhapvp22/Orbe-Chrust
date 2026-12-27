@@ -1,0 +1,1645 @@
+Bibliotecas dos dois executáveis para Windows x64. Versões em Cargo.lock e script/Cargo.lock. Os links de cada pacote dão acesso ao código-fonte original. Textos idênticos foram agrupados.
+
+ab_glyph v0.2.33 Apache-2.0
+https://crates.io/crates/ab_glyph/0.2.33
+ab_glyph-0.2.33_LICENSE.txt
+
+ab_glyph_rasterizer v0.1.10 Apache-2.0
+https://crates.io/crates/ab_glyph_rasterizer/0.1.10
+ab_glyph-0.2.33_LICENSE.txt
+
+adler2 v2.0.1 0BSD OR MIT OR Apache-2.0
+https://crates.io/crates/adler2/2.0.1
+adler2-2.0.1_LICENSE-MIT.txt, adler2-2.0.1_LICENSE-APACHE.txt, adler2-2.0.1_LICENSE-0BSD.txt
+
+aead v0.6.1 MIT OR Apache-2.0
+https://crates.io/crates/aead/0.6.1
+aead-0.6.1_LICENSE-MIT.txt, aead-0.6.1_LICENSE-APACHE.txt
+
+aes v0.9.4 MIT OR Apache-2.0
+https://crates.io/crates/aes/0.9.4
+aes-0.9.4_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+aes-gcm v0.11.1 Apache-2.0 OR MIT
+https://crates.io/crates/aes-gcm/0.11.1
+aes-gcm-0.11.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+ahash v0.8.17 MIT OR Apache-2.0
+https://crates.io/crates/ahash/0.8.17
+ahash-0.8.17_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+aligned-vec v0.6.4 MIT
+https://crates.io/crates/aligned-vec/0.6.4
+aligned-vec-0.6.4_LICENSE.txt
+
+alloc-no-stdlib v2.0.4 BSD-3-Clause
+https://crates.io/crates/alloc-no-stdlib/2.0.4
+alloc-no-stdlib-2.0.4_LICENSE.txt
+
+alloc-no-stdlib v3.0.0 BSD-3-Clause
+https://crates.io/crates/alloc-no-stdlib/3.0.0
+alloc-no-stdlib-2.0.4_LICENSE.txt
+
+alloc-stdlib v0.2.4 BSD-3-Clause
+https://crates.io/crates/alloc-stdlib/0.2.4
+
+
+allocator-api2 v0.2.22 MIT OR Apache-2.0
+https://crates.io/crates/allocator-api2/0.2.22
+allocator-api2-0.2.22_LICENSE-MIT.txt, allocator-api2-0.2.22_LICENSE-APACHE.txt
+
+anyrender v0.16.0 MIT OR Apache-2.0
+https://crates.io/crates/anyrender/0.16.0
+
+
+anyrender_svg v0.17.0 MIT OR Apache-2.0
+https://crates.io/crates/anyrender_svg/0.17.0
+
+
+anyrender_vello_cpu v0.20.0 MIT OR Apache-2.0
+https://crates.io/crates/anyrender_vello_cpu/0.20.0
+
+
+app_units v0.7.8 MPL-2.0
+https://crates.io/crates/app_units/0.7.8
+
+
+arboard v3.7.0 MIT OR Apache-2.0
+https://crates.io/crates/arboard/3.7.0
+arboard-3.7.0_LICENSE-MIT.txt.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+arrayref v0.3.9 BSD-2-Clause
+https://crates.io/crates/arrayref/0.3.9
+arrayref-0.3.9_LICENSE.txt
+
+arrayvec v0.7.9 MIT OR Apache-2.0
+https://crates.io/crates/arrayvec/0.7.9
+arrayvec-0.7.9_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+async-channel v2.5.0 Apache-2.0 OR MIT
+https://crates.io/crates/async-channel/2.5.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+atomic_refcell v0.1.14 Apache-2.0 OR MIT
+https://crates.io/crates/atomic_refcell/0.1.14
+atomic_refcell-0.1.14_LICENSE.MIT.txt, atomic_refcell-0.1.14_LICENSE.APACHE.txt
+
+base16ct v1.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/base16ct/1.0.0
+base16ct-1.0.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+base64 v0.23.1 MIT OR Apache-2.0
+https://crates.io/crates/base64/0.23.1
+base64-0.23.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+base64ct v1.8.3 Apache-2.0 OR MIT
+https://crates.io/crates/base64ct/1.8.3
+base64ct-1.8.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+bitflags v2.13.2 MIT OR Apache-2.0
+https://crates.io/crates/bitflags/2.13.2
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+blitz-dom v0.3.0-beta.8 MIT OR Apache-2.0
+https://crates.io/crates/blitz-dom/0.3.0-beta.8
+
+
+blitz-html v0.3.0-beta.8 MIT OR Apache-2.0
+https://crates.io/crates/blitz-html/0.3.0-beta.8
+
+
+blitz-paint v0.3.0-beta.8 MIT OR Apache-2.0
+https://crates.io/crates/blitz-paint/0.3.0-beta.8
+
+
+blitz-traits v0.3.0-beta.8 MIT OR Apache-2.0
+https://crates.io/crates/blitz-traits/0.3.0-beta.8
+
+
+block-buffer v0.12.3 MIT OR Apache-2.0
+https://crates.io/crates/block-buffer/0.12.3
+block-buffer-0.12.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+boa_ast v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_ast/0.22.0
+
+
+boa_engine v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_engine/0.22.0
+
+
+boa_gc v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_gc/0.22.0
+
+
+boa_interner v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_interner/0.22.0
+
+
+boa_macros v0.22.0 (proc-macro) Unlicense OR MIT
+https://crates.io/crates/boa_macros/0.22.0
+
+
+boa_parser v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_parser/0.22.0
+
+
+boa_string v0.22.0 Unlicense OR MIT
+https://crates.io/crates/boa_string/0.22.0
+
+
+brotli-decompressor v5.0.3 BSD-3-Clause/MIT
+https://crates.io/crates/brotli-decompressor/5.0.3
+alloc-no-stdlib-2.0.4_LICENSE.txt
+
+brotli-decompressor v6.4.2 BSD-3-Clause/MIT
+https://crates.io/crates/brotli-decompressor/6.4.2
+alloc-no-stdlib-2.0.4_LICENSE.txt
+
+bytemuck v1.25.2 Zlib OR Apache-2.0 OR MIT
+https://crates.io/crates/bytemuck/1.25.2
+bytemuck-1.25.2_LICENSE-ZLIB.txt, bytemuck-1.25.2_LICENSE-MIT.txt, bytemuck-1.25.2_LICENSE-APACHE.txt
+
+bytemuck_derive v1.12.1 (proc-macro) Zlib OR Apache-2.0 OR MIT
+https://crates.io/crates/bytemuck_derive/1.12.1
+bytemuck-1.25.2_LICENSE-ZLIB.txt, bytemuck-1.25.2_LICENSE-MIT.txt, bytemuck-1.25.2_LICENSE-APACHE.txt
+
+byteorder v1.5.1 Unlicense OR MIT
+https://crates.io/crates/byteorder/1.5.1
+byteorder-1.5.1_UNLICENSE.txt, byteorder-1.5.1_LICENSE-MIT.txt, byteorder-1.5.1_COPYING.txt
+
+byteorder-lite v0.1.0 Unlicense OR MIT
+https://crates.io/crates/byteorder-lite/0.1.0
+byteorder-1.5.1_UNLICENSE.txt, byteorder-1.5.1_LICENSE-MIT.txt
+
+bytes v1.12.2 MIT
+https://crates.io/crates/bytes/1.12.2
+bytes-1.12.2_LICENSE.txt
+
+cfg-if v1.0.5 MIT OR Apache-2.0
+https://crates.io/crates/cfg-if/1.0.5
+cfg-if-1.0.5_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+chacha20 v0.10.2 MIT OR Apache-2.0
+https://crates.io/crates/chacha20/0.10.2
+aes-gcm-0.11.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+chacha20poly1305 v0.11.0 Apache-2.0 OR MIT
+https://crates.io/crates/chacha20poly1305/0.11.0
+aes-gcm-0.11.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+cipher v0.5.3 MIT OR Apache-2.0
+https://crates.io/crates/cipher/0.5.3
+cipher-0.5.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+clipboard-win v5.5.1 BSL-1.0
+https://crates.io/crates/clipboard-win/5.5.1
+
+
+cmov v0.5.4 Apache-2.0 OR MIT
+https://crates.io/crates/cmov/0.5.4
+cmov-0.5.4_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+color v0.3.3 Apache-2.0 OR MIT
+https://crates.io/crates/color/0.3.3
+color-0.3.3_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+color_quant v1.1.0 MIT
+https://crates.io/crates/color_quant/1.1.0
+color_quant-1.1.0_LICENSE.txt
+
+concurrent-queue v2.5.0 Apache-2.0 OR MIT
+https://crates.io/crates/concurrent-queue/2.5.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+const-oid v0.10.3 Apache-2.0 OR MIT
+https://crates.io/crates/const-oid/0.10.3
+const-oid-0.10.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+core_detect v1.0.0 MIT/Apache-2.0
+https://crates.io/crates/core_detect/1.0.0
+core_detect-1.0.0_LICENSE-MIT.txt, core_detect-1.0.0_LICENSE-APACHE.txt
+
+core_maths v0.1.1 MIT
+https://crates.io/crates/core_maths/0.1.1
+core_maths-0.1.1_LICENSE.txt
+
+cow-utils v0.1.3 MIT
+https://crates.io/crates/cow-utils/0.1.3
+cow-utils-0.1.3_LICENSE.txt
+
+cpubits v0.1.1 MIT OR Apache-2.0
+https://crates.io/crates/cpubits/0.1.1
+cpubits-0.1.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+cpufeatures v0.3.2 MIT OR Apache-2.0
+https://crates.io/crates/cpufeatures/0.3.2
+const-oid-0.10.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+crc32fast v1.5.6 MIT OR Apache-2.0
+https://crates.io/crates/crc32fast/1.5.6
+crc32fast-1.5.6_LICENSE-MIT.txt, crc32fast-1.5.6_LICENSE-APACHE.txt
+
+crossbeam-deque v0.8.8 MIT OR Apache-2.0
+https://crates.io/crates/crossbeam-deque/0.8.8
+crossbeam-deque-0.8.8_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+crossbeam-epoch v0.9.21 MIT OR Apache-2.0
+https://crates.io/crates/crossbeam-epoch/0.9.21
+crossbeam-deque-0.8.8_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+crossbeam-utils v0.8.23 MIT OR Apache-2.0
+https://crates.io/crates/crossbeam-utils/0.8.23
+crossbeam-deque-0.8.8_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+crypto-bigint v0.7.12 Apache-2.0 OR MIT
+https://crates.io/crates/crypto-bigint/0.7.12
+crypto-bigint-0.7.12_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+crypto-common v0.2.2 MIT OR Apache-2.0
+https://crates.io/crates/crypto-common/0.2.2
+crypto-common-0.2.2_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+crypto-primes v0.7.2 Apache-2.0 OR MIT
+https://crates.io/crates/crypto-primes/0.7.2
+crypto-primes-0.7.2_LICENSE-MIT.txt, atomic_refcell-0.1.14_LICENSE.APACHE.txt
+
+cssparser v0.38.0 MPL-2.0
+https://crates.io/crates/cssparser/0.38.0
+cssparser-0.38.0_LICENSE.txt
+
+cssparser-macros v0.7.1 (proc-macro) MPL-2.0
+https://crates.io/crates/cssparser-macros/0.7.1
+cssparser-0.38.0_LICENSE.txt
+
+ctr v0.10.1 MIT OR Apache-2.0
+https://crates.io/crates/ctr/0.10.1
+ctr-0.10.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+ctutils v0.4.9 Apache-2.0 OR MIT
+https://crates.io/crates/ctutils/0.4.9
+ctutils-0.4.9_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+cursor-icon v1.2.0 MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/cursor-icon/1.2.0
+cursor-icon-1.2.0_LICENSE-ZLIB.txt, cursor-icon-1.2.0_LICENSE-MIT.txt, cursor-icon-1.2.0_LICENSE-APACHE.txt
+
+curve25519-dalek v5.1.1 BSD-3-Clause
+https://crates.io/crates/curve25519-dalek/5.1.1
+curve25519-dalek-5.1.1_LICENSE.txt
+
+curve25519-dalek-derive v0.1.1 (proc-macro) MIT/Apache-2.0
+https://crates.io/crates/curve25519-dalek-derive/0.1.1
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+darling v0.20.11 MIT
+https://crates.io/crates/darling/0.20.11
+darling-0.20.11_LICENSE.txt
+
+darling_core v0.20.11 MIT
+https://crates.io/crates/darling_core/0.20.11
+darling-0.20.11_LICENSE.txt
+
+darling_macro v0.20.11 (proc-macro) MIT
+https://crates.io/crates/darling_macro/0.20.11
+darling-0.20.11_LICENSE.txt
+
+dashmap v6.2.1 MIT
+https://crates.io/crates/dashmap/6.2.1
+dashmap-6.2.1_LICENSE.txt
+
+data-url v0.3.2 MIT OR Apache-2.0
+https://crates.io/crates/data-url/0.3.2
+data-url-0.3.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+debug_timer v0.1.3 MIT OR Apache-2.0
+https://crates.io/crates/debug_timer/0.1.3
+
+
+der v0.8.3 Apache-2.0 OR MIT
+https://crates.io/crates/der/0.8.3
+const-oid-0.10.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+deranged v0.5.9 MIT OR Apache-2.0
+https://crates.io/crates/deranged/0.5.9
+deranged-0.5.9_LICENSE-MIT.txt, deranged-0.5.9_LICENSE-Apache.txt
+
+derive_more v2.1.1 MIT
+https://crates.io/crates/derive_more/2.1.1
+derive_more-2.1.1_LICENSE.txt
+
+derive_more-impl v2.1.1 (proc-macro) MIT
+https://crates.io/crates/derive_more-impl/2.1.1
+derive_more-2.1.1_LICENSE.txt
+
+digest v0.11.3 MIT OR Apache-2.0
+https://crates.io/crates/digest/0.11.3
+digest-0.11.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+displaydoc v0.2.7 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/displaydoc/0.2.7
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+document-features v0.2.12 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/document-features/0.2.12
+document-features-0.2.12_LICENSE-MIT.txt, document-features-0.2.12_LICENSE-APACHE.txt
+
+downcast-rs v2.0.2 MIT OR Apache-2.0
+https://crates.io/crates/downcast-rs/2.0.2
+downcast-rs-2.0.2_LICENSE-MIT.txt, downcast-rs-2.0.2_LICENSE-APACHE.txt
+
+dpi v0.1.2 Apache-2.0 AND MIT
+https://crates.io/crates/dpi/0.1.2
+dpi-0.1.2_LICENSE-LIBM-MIT.txt, dpi-0.1.2_LICENSE.txt
+
+dtoa v1.0.11 MIT OR Apache-2.0
+https://crates.io/crates/dtoa/1.0.11
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+dtoa-short v0.3.5 MPL-2.0
+https://crates.io/crates/dtoa-short/0.3.5
+dtoa-short-0.3.5_LICENSE.txt
+
+dynify v0.1.2 MIT OR Apache-2.0
+https://crates.io/crates/dynify/0.1.2
+dynify-0.1.2_LICENSE-MIT.txt, dynify-0.1.2_LICENSE-APACHE.txt
+
+dynify-macros v0.1.2 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/dynify-macros/0.1.2
+dynify-0.1.2_LICENSE-MIT.txt, dynify-0.1.2_LICENSE-APACHE.txt
+
+ecdsa v0.17.1 Apache-2.0 OR MIT
+https://crates.io/crates/ecdsa/0.17.1
+ecdsa-0.17.1_LICENSE-MIT.txt, ecdsa-0.17.1_LICENSE-APACHE.txt
+
+ecolor v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/ecolor/0.31.1
+
+
+ed25519 v3.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/ed25519/3.0.0
+ecdsa-0.17.1_LICENSE-MIT.txt, ecdsa-0.17.1_LICENSE-APACHE.txt
+
+ed25519-dalek v3.0.0 BSD-3-Clause
+https://crates.io/crates/ed25519-dalek/3.0.0
+ed25519-dalek-3.0.0_LICENSE.txt
+
+eframe v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/eframe/0.31.1
+
+
+egui v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/egui/0.31.1
+
+
+egui-phosphor v0.9.0 MIT OR Apache-2.0
+https://crates.io/crates/egui-phosphor/0.9.0
+egui-phosphor-0.9.0_LICENSE-MIT.txt, egui-phosphor-0.9.0_LICENSE-APACHE.txt
+
+egui-winit v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/egui-winit/0.31.1
+
+
+egui_glow v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/egui_glow/0.31.1
+
+
+either v1.19.0 MIT OR Apache-2.0
+https://crates.io/crates/either/1.19.0
+either-1.19.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+elliptic-curve v0.14.3 Apache-2.0 OR MIT
+https://crates.io/crates/elliptic-curve/0.14.3
+elliptic-curve-0.14.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+emath v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/emath/0.31.1
+
+
+encoding_rs v0.8.44 (Apache-2.0 OR MIT) AND BSD-3-Clause
+https://crates.io/crates/encoding_rs/0.8.44
+encoding_rs-0.8.44_LICENSE-WHATWG.txt, encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, encoding_rs-0.8.44_COPYRIGHT.txt
+
+epaint v0.31.1 MIT OR Apache-2.0
+https://crates.io/crates/epaint/0.31.1
+
+
+epaint_default_fonts v0.31.1 (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0
+https://crates.io/crates/epaint_default_fonts/0.31.1
+epaint_default_fonts-0.31.1_emoji-icon-font-mit-license.txt.txt, epaint_default_fonts-0.31.1_UFL.txt.txt, epaint_default_fonts-0.31.1_OFL.txt.txt, epaint_default_fonts-0.31.1_Hack-Regular.txt.txt
+
+equator v0.4.2 MIT
+https://crates.io/crates/equator/0.4.2
+equator-0.4.2_LICENSE.txt
+
+equator-macro v0.4.2 (proc-macro) MIT
+https://crates.io/crates/equator-macro/0.4.2
+equator-0.4.2_LICENSE.txt
+
+equivalent v1.0.3 Apache-2.0 OR MIT
+https://crates.io/crates/equivalent/1.0.3
+equivalent-1.0.3_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+error-code v3.4.0 BSL-1.0
+https://crates.io/crates/error-code/3.4.0
+error-code-3.4.0_LICENSE.txt
+
+etagere v0.3.1 MIT OR Apache-2.0
+https://crates.io/crates/etagere/0.3.1
+etagere-0.3.1_LICENSE-MIT.txt, etagere-0.3.1_LICENSE-APACHE.txt
+
+euclid v0.22.14 MIT OR Apache-2.0
+https://crates.io/crates/euclid/0.22.14
+euclid-0.22.14_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt, euclid-0.22.14_COPYRIGHT.txt
+
+event-listener v5.4.2 Apache-2.0 OR MIT
+https://crates.io/crates/event-listener/5.4.2
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+event-listener-strategy v0.5.4 Apache-2.0 OR MIT
+https://crates.io/crates/event-listener-strategy/0.5.4
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+fast-float2 v0.2.4 MIT OR Apache-2.0
+https://crates.io/crates/fast-float2/0.2.4
+adler2-2.0.1_LICENSE-MIT.txt, fast-float2-0.2.4_LICENSE-APACHE.txt
+
+fastrand v2.5.0 Apache-2.0 OR MIT
+https://crates.io/crates/fastrand/2.5.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+fdeflate v0.3.7 MIT OR Apache-2.0
+https://crates.io/crates/fdeflate/0.3.7
+fdeflate-0.3.7_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+fearless_simd v1.4.0 Apache-2.0 OR MIT
+https://crates.io/crates/fearless_simd/1.4.0
+fearless_simd-1.4.0_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+fearless_simd_macros v0.1.0 (proc-macro) Apache-2.0 OR MIT
+https://crates.io/crates/fearless_simd_macros/0.1.0
+fearless_simd_macros-0.1.0_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+ff v0.14.0 MIT/Apache-2.0
+https://crates.io/crates/ff/0.14.0
+ff-0.14.0_LICENSE-MIT.txt, ff-0.14.0_LICENSE-APACHE.txt
+
+filtra_types v0.1.1 Apache-2.0 OR MIT
+https://crates.io/crates/filtra_types/0.1.1
+filtra_types-0.1.1_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+fixedbitset v0.5.9 MIT OR Apache-2.0
+https://crates.io/crates/fixedbitset/0.5.9
+fixedbitset-0.5.9_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+flate2 v1.1.11 MIT OR Apache-2.0
+https://crates.io/crates/flate2/1.1.11
+flate2-1.1.11_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+float-cmp v0.9.0 MIT
+https://crates.io/crates/float-cmp/0.9.0
+float-cmp-0.9.0_LICENSE.txt
+
+fnv v1.0.7 Apache-2.0 / MIT
+https://crates.io/crates/fnv/1.0.7
+fnv-1.0.7_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+foldhash v0.2.0 Zlib
+https://crates.io/crates/foldhash/0.2.0
+foldhash-0.2.0_LICENSE.txt
+
+font-types v0.12.7 MIT OR Apache-2.0
+https://crates.io/crates/font-types/0.12.7
+font-types-0.12.7_LICENSE-MIT.txt, font-types-0.12.7_LICENSE-APACHE.txt
+
+fontique v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/fontique/0.14.0
+fontique-0.14.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+form_urlencoded v1.2.3 MIT OR Apache-2.0
+https://crates.io/crates/form_urlencoded/1.2.3
+form_urlencoded-1.2.3_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+futures-concurrency v7.7.1 MIT OR Apache-2.0
+https://crates.io/crates/futures-concurrency/7.7.1
+futures-concurrency-7.7.1_LICENSE-MIT.txt, futures-concurrency-7.7.1_LICENSE-APACHE.txt
+
+futures-core v0.3.34 MIT OR Apache-2.0
+https://crates.io/crates/futures-core/0.3.34
+futures-core-0.3.34_LICENSE-MIT.txt, futures-core-0.3.34_LICENSE-APACHE.txt
+
+futures-io v0.3.34 MIT OR Apache-2.0
+https://crates.io/crates/futures-io/0.3.34
+futures-core-0.3.34_LICENSE-MIT.txt, futures-core-0.3.34_LICENSE-APACHE.txt
+
+futures-lite v2.7.0 Apache-2.0 OR MIT
+https://crates.io/crates/futures-lite/2.7.0
+futures-lite-2.7.0_LICENSE-THIRD-PARTY.txt, adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+getrandom v0.4.4 MIT OR Apache-2.0
+https://crates.io/crates/getrandom/0.4.4
+getrandom-0.4.4_LICENSE-MIT.txt, getrandom-0.4.4_LICENSE-APACHE.txt
+
+ghash v0.6.0 Apache-2.0 OR MIT
+https://crates.io/crates/ghash/0.6.0
+aes-gcm-0.11.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+gif v0.14.2 MIT OR Apache-2.0
+https://crates.io/crates/gif/0.14.2
+gif-0.14.2_LICENSE-MIT.txt, core_detect-1.0.0_LICENSE-APACHE.txt
+
+glifo v0.6.0 Apache-2.0 OR MIT
+https://crates.io/crates/glifo/0.6.0
+glifo-0.6.0_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+glow v0.16.0 MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/glow/0.16.0
+glow-0.16.0_LICENSE-ZLIB.txt, glow-0.16.0_LICENSE-MIT.txt, glow-0.16.0_LICENSE-APACHE.txt
+
+glutin v0.32.3 Apache-2.0
+https://crates.io/crates/glutin/0.32.3
+glutin-0.32.3_LICENSE.txt
+
+glutin-winit v0.5.0 MIT
+https://crates.io/crates/glutin-winit/0.5.0
+glutin-winit-0.5.0_LICENSE.txt
+
+glutin_egl_sys v0.7.1 Apache-2.0
+https://crates.io/crates/glutin_egl_sys/0.7.1
+glutin-0.32.3_LICENSE.txt
+
+glutin_wgl_sys v0.6.1 Apache-2.0
+https://crates.io/crates/glutin_wgl_sys/0.6.1
+glutin-0.32.3_LICENSE.txt
+
+group v0.14.0 MIT/Apache-2.0
+https://crates.io/crates/group/0.14.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt, group-0.14.0_COPYRIGHT.txt
+
+guillotiere v0.7.0 MIT/Apache-2.0
+https://crates.io/crates/guillotiere/0.7.0
+guillotiere-0.7.0_LICENSE-MIT.txt, guillotiere-0.7.0_LICENSE-APACHE.txt
+
+harfrust v0.16.2 MIT
+https://crates.io/crates/harfrust/0.16.2
+harfrust-0.16.2_LICENSE-UNICODE.txt, harfrust-0.16.2_LICENSE.txt
+
+hashbrown v0.14.5 MIT OR Apache-2.0
+https://crates.io/crates/hashbrown/0.14.5
+hashbrown-0.14.5_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+hashbrown v0.17.2 MIT OR Apache-2.0
+https://crates.io/crates/hashbrown/0.17.2
+hashbrown-0.14.5_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+heck v0.5.0 MIT OR Apache-2.0
+https://crates.io/crates/heck/0.5.0
+heck-0.5.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+hkdf v0.13.0 MIT OR Apache-2.0
+https://crates.io/crates/hkdf/0.13.0
+hkdf-0.13.0_LICENSE-MIT.txt, hkdf-0.13.0_LICENSE-APACHE.txt
+
+hmac v0.13.0 MIT OR Apache-2.0
+https://crates.io/crates/hmac/0.13.0
+hmac-0.13.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+html-escape v0.2.15 MIT
+https://crates.io/crates/html-escape/0.2.15
+html-escape-0.2.15_LICENSE.txt
+
+html5ever v0.40.1 MIT OR Apache-2.0
+https://crates.io/crates/html5ever/0.40.1
+html5ever-0.40.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+http v1.6.0 MIT OR Apache-2.0
+https://crates.io/crates/http/1.6.0
+http-1.6.0_LICENSE-MIT.txt, http-1.6.0_LICENSE-APACHE.txt
+
+httparse v1.10.1 MIT OR Apache-2.0
+https://crates.io/crates/httparse/1.10.1
+httparse-1.10.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+hybrid-array v0.4.16 MIT OR Apache-2.0
+https://crates.io/crates/hybrid-array/0.4.16
+cmov-0.5.4_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+icu_collections v2.3.0 Unicode-3.0
+https://crates.io/crates/icu_collections/2.3.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_collections v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_collections/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_locale_core v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_locale_core/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_locale_fallback v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_locale_fallback/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_locale_fallback_data v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_locale_fallback_data/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_normalizer v2.3.0 Unicode-3.0
+https://crates.io/crates/icu_normalizer/2.3.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_normalizer v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_normalizer/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_normalizer_data v2.3.0 Unicode-3.0
+https://crates.io/crates/icu_normalizer_data/2.3.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_normalizer_data v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_normalizer_data/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_properties v2.3.0 Unicode-3.0
+https://crates.io/crates/icu_properties/2.3.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_properties v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_properties/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_properties_data v2.3.0 Unicode-3.0
+https://crates.io/crates/icu_properties_data/2.3.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_properties_data v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_properties_data/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_provider v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_provider/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_segmenter v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_segmenter/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+icu_segmenter_data v2.4.0 Unicode-3.0
+https://crates.io/crates/icu_segmenter_data/2.4.0
+icu_collections-2.3.0_LICENSE.txt
+
+ident_case v1.0.1 MIT/Apache-2.0
+https://crates.io/crates/ident_case/1.0.1
+color-0.3.3_LICENSE-MIT.txt
+
+idna v1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/idna/1.1.0
+data-url-0.3.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+idna_adapter v1.2.2 Apache-2.0 OR MIT
+https://crates.io/crates/idna_adapter/1.2.2
+idna_adapter-1.2.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+image v0.25.10 MIT OR Apache-2.0
+https://crates.io/crates/image/0.25.10
+fdeflate-0.3.7_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+image-webp v0.2.5 MIT OR Apache-2.0
+https://crates.io/crates/image-webp/0.2.5
+fdeflate-0.3.7_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+image_filters_types v0.1.0 MIT OR Apache-2.0
+https://crates.io/crates/image_filters_types/0.1.0
+
+
+imagesize v0.15.0 MIT
+https://crates.io/crates/imagesize/0.15.0
+imagesize-0.15.0_LICENSE.txt
+
+indexmap v2.15.0 Apache-2.0 OR MIT
+https://crates.io/crates/indexmap/2.15.0
+indexmap-2.15.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+inout v0.2.6 MIT OR Apache-2.0
+https://crates.io/crates/inout/0.2.6
+inout-0.2.6_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+intrusive-collections v0.10.3 MIT OR Apache-2.0
+https://crates.io/crates/intrusive-collections/0.10.3
+hashbrown-0.14.5_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+itertools v0.14.0 MIT OR Apache-2.0
+https://crates.io/crates/itertools/0.14.0
+either-1.19.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+itertools v0.15.0 MIT OR Apache-2.0
+https://crates.io/crates/itertools/0.15.0
+either-1.19.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+itoa v1.0.19 MIT OR Apache-2.0
+https://crates.io/crates/itoa/1.0.19
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+keyboard-types v0.8.3 MIT OR Apache-2.0
+https://crates.io/crates/keyboard-types/0.8.3
+keyboard-types-0.8.3_LICENSE-MIT.txt, core_detect-1.0.0_LICENSE-APACHE.txt
+
+kurbo v0.13.2 Apache-2.0 OR MIT
+https://crates.io/crates/kurbo/0.13.2
+fearless_simd-1.4.0_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+libloading v0.8.9 ISC
+https://crates.io/crates/libloading/0.8.9
+libloading-0.8.9_LICENSE.txt
+
+libm v0.2.16 MIT
+https://crates.io/crates/libm/0.2.16
+libm-0.2.16_LICENSE.txt.txt
+
+linebender_resource_handle v0.1.1 Apache-2.0 OR MIT
+https://crates.io/crates/linebender_resource_handle/0.1.1
+color-0.3.3_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+litemap v0.8.3 Unicode-3.0
+https://crates.io/crates/litemap/0.8.3
+icu_collections-2.3.0_LICENSE.txt
+
+litrs v1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/litrs/1.1.0
+litrs-1.1.0_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+lock_api v0.4.14 MIT OR Apache-2.0
+https://crates.io/crates/lock_api/0.4.14
+lock_api-0.4.14_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+log v0.4.35 MIT OR Apache-2.0
+https://crates.io/crates/log/0.4.35
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+malloc_size_of_derive v0.1.3 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/malloc_size_of_derive/0.1.3
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+markup5ever v0.40.0 MIT OR Apache-2.0
+https://crates.io/crates/markup5ever/0.40.0
+html5ever-0.40.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+memchr v2.8.4 Unlicense OR MIT
+https://crates.io/crates/memchr/2.8.4
+byteorder-1.5.1_UNLICENSE.txt, byteorder-1.5.1_LICENSE-MIT.txt, byteorder-1.5.1_COPYING.txt
+
+memmap2 v0.9.12 MIT OR Apache-2.0
+https://crates.io/crates/memmap2/0.9.12
+memmap2-0.9.12_LICENSE-MIT.txt, memmap2-0.9.12_LICENSE-APACHE.txt
+
+memoffset v0.9.1 MIT
+https://crates.io/crates/memoffset/0.9.1
+memoffset-0.9.1_LICENSE.txt
+
+mime v0.3.18 MIT OR Apache-2.0
+https://crates.io/crates/mime/0.3.18
+mime-0.3.18_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+miniz_oxide v0.8.9 MIT OR Zlib OR Apache-2.0
+https://crates.io/crates/miniz_oxide/0.8.9
+miniz_oxide-0.8.9_LICENSE-ZLIB.md.txt, miniz_oxide-0.8.9_LICENSE-MIT.md.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt, miniz_oxide-0.8.9_LICENSE.txt
+
+miniz_oxide v0.9.1 MIT OR Zlib OR Apache-2.0
+https://crates.io/crates/miniz_oxide/0.9.1
+miniz_oxide-0.8.9_LICENSE-ZLIB.md.txt, miniz_oxide-0.8.9_LICENSE-MIT.md.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt, miniz_oxide-0.8.9_LICENSE.txt
+
+moxcms v0.8.2 BSD-3-Clause OR Apache-2.0
+https://crates.io/crates/moxcms/0.8.2
+moxcms-0.8.2_LICENSE.md.txt, moxcms-0.8.2_LICENSE-APACHE.md.txt
+
+multi-stash v0.2.0 MIT/Apache-2.0
+https://crates.io/crates/multi-stash/0.2.0
+multi-stash-0.2.0_LICENSE-MIT.txt, multi-stash-0.2.0_LICENSE-APACHE.txt
+
+multiversion_no_op v1.0.0 (proc-macro) Apache-2.0 OR MIT
+https://crates.io/crates/multiversion_no_op/1.0.0
+encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, multiversion_no_op-1.0.0_COPYRIGHT.txt
+
+new_debug_unreachable v1.0.6 MIT
+https://crates.io/crates/new_debug_unreachable/1.0.6
+new_debug_unreachable-1.0.6_LICENSE-MIT.txt
+
+nohash-hasher v0.2.0 Apache-2.0 OR MIT
+https://crates.io/crates/nohash-hasher/0.2.0
+nohash-hasher-0.2.0_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+num-bigint v0.5.1 MIT OR Apache-2.0
+https://crates.io/crates/num-bigint/0.5.1
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+num-conv v0.2.2 MIT OR Apache-2.0
+https://crates.io/crates/num-conv/0.2.2
+num-conv-0.2.2_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+num-derive v0.4.2 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/num-derive/0.4.2
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+num-integer v0.1.47 MIT OR Apache-2.0
+https://crates.io/crates/num-integer/0.1.47
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+num-traits v0.2.19 MIT OR Apache-2.0
+https://crates.io/crates/num-traits/0.2.19
+bitflags-2.13.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+num_cpus v1.17.0 MIT OR Apache-2.0
+https://crates.io/crates/num_cpus/1.17.0
+httparse-1.10.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+num_enum v0.7.6 BSD-3-Clause OR MIT OR Apache-2.0
+https://crates.io/crates/num_enum/0.7.6
+adler2-2.0.1_LICENSE-MIT.txt, num_enum-0.7.6_LICENSE-BSD.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+num_enum_derive v0.7.6 (proc-macro) BSD-3-Clause OR MIT OR Apache-2.0
+https://crates.io/crates/num_enum_derive/0.7.6
+adler2-2.0.1_LICENSE-MIT.txt, num_enum-0.7.6_LICENSE-BSD.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+once_cell v1.21.4 MIT OR Apache-2.0
+https://crates.io/crates/once_cell/1.21.4
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+oneshot v0.2.1 MIT OR Apache-2.0
+https://crates.io/crates/oneshot/0.2.1
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+owned_ttf_parser v0.25.3 Apache-2.0
+https://crates.io/crates/owned_ttf_parser/0.25.3
+ab_glyph-0.2.33_LICENSE.txt
+
+p256 v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/p256/0.14.0
+elliptic-curve-0.14.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+p384 v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/p384/0.14.0
+p384-0.14.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+parking v2.2.1 Apache-2.0 OR MIT
+https://crates.io/crates/parking/2.2.1
+parking-2.2.1_LICENSE-THIRD-PARTY.txt, adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parking_lot v0.12.5 MIT OR Apache-2.0
+https://crates.io/crates/parking_lot/0.12.5
+lock_api-0.4.14_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parking_lot_core v0.9.12 MIT OR Apache-2.0
+https://crates.io/crates/parking_lot_core/0.9.12
+lock_api-0.4.14_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parlance v0.1.2 Apache-2.0 OR MIT
+https://crates.io/crates/parlance/0.1.2
+parlance-0.1.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parley v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/parley/0.14.0
+parlance-0.1.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parley_data v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/parley_data/0.14.0
+parlance-0.1.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+parley_emoji v0.14.0 MIT
+https://crates.io/crates/parley_emoji/0.14.0
+parley_emoji-0.14.0_LICENSE-MIT.txt
+
+parley_engine v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/parley_engine/0.14.0
+parley_engine-0.14.0_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+parley_web v0.2.0 MIT OR Apache-2.0
+https://crates.io/crates/parley_web/0.2.0
+
+
+paste v1.0.15 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/paste/1.0.15
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+pastey v0.2.4 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/pastey/0.2.4
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+pem-rfc7468 v1.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/pem-rfc7468/1.0.0
+pem-rfc7468-1.0.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+peniko v0.6.1 Apache-2.0 OR MIT
+https://crates.io/crates/peniko/0.6.1
+fearless_simd-1.4.0_LICENSE-MIT.txt, peniko-0.6.1_LICENSE-APACHE.txt
+
+percent-encoding v2.3.2 MIT OR Apache-2.0
+https://crates.io/crates/percent-encoding/2.3.2
+data-url-0.3.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+phf v0.14.0 MIT
+https://crates.io/crates/phf/0.14.0
+phf-0.14.0_LICENSE.txt
+
+phf_generator v0.14.0 MIT
+https://crates.io/crates/phf_generator/0.14.0
+phf-0.14.0_LICENSE.txt
+
+phf_macros v0.14.0 (proc-macro) MIT
+https://crates.io/crates/phf_macros/0.14.0
+phf-0.14.0_LICENSE.txt
+
+phf_shared v0.14.0 MIT
+https://crates.io/crates/phf_shared/0.14.0
+phf-0.14.0_LICENSE.txt
+
+pico-args v0.5.0 MIT
+https://crates.io/crates/pico-args/0.5.0
+pico-args-0.5.0_LICENSE.txt
+
+pin-project v1.2.0 Apache-2.0 OR MIT
+https://crates.io/crates/pin-project/1.2.0
+adler2-2.0.1_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+pin-project-internal v1.2.0 (proc-macro) Apache-2.0 OR MIT
+https://crates.io/crates/pin-project-internal/1.2.0
+adler2-2.0.1_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+pin-project-lite v0.2.19 Apache-2.0 OR MIT
+https://crates.io/crates/pin-project-lite/0.2.19
+adler2-2.0.1_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+pkcs1 v0.8.0 Apache-2.0 OR MIT
+https://crates.io/crates/pkcs1/0.8.0
+crypto-bigint-0.7.12_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+pkcs8 v0.11.0 Apache-2.0 OR MIT
+https://crates.io/crates/pkcs8/0.11.0
+const-oid-0.10.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+png v0.18.1 MIT OR Apache-2.0
+https://crates.io/crates/png/0.18.1
+png-0.18.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+poly1305 v0.9.1 Apache-2.0 OR MIT
+https://crates.io/crates/poly1305/0.9.1
+poly1305-0.9.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+polycool v0.4.0 MIT OR Apache-2.0
+https://crates.io/crates/polycool/0.4.0
+fearless_simd-1.4.0_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+polyval v0.7.3 Apache-2.0 OR MIT
+https://crates.io/crates/polyval/0.7.3
+aes-gcm-0.11.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+portable-atomic v1.15.0 Apache-2.0 OR MIT
+https://crates.io/crates/portable-atomic/1.15.0
+adler2-2.0.1_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+potential_utf v0.1.6 Unicode-3.0
+https://crates.io/crates/potential_utf/0.1.6
+icu_collections-2.3.0_LICENSE.txt
+
+powerfmt v0.2.1 MIT OR Apache-2.0
+https://crates.io/crates/powerfmt/0.2.1
+powerfmt-0.2.1_LICENSE-MIT.txt, powerfmt-0.2.1_LICENSE-Apache.txt
+
+precomputed-hash v0.1.1 MIT
+https://crates.io/crates/precomputed-hash/0.1.1
+precomputed-hash-0.1.1_LICENSE.txt
+
+primefield v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/primefield/0.14.0
+primefield-0.14.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+primeorder v0.14.0 Apache-2.0 OR MIT
+https://crates.io/crates/primeorder/0.14.0
+primeorder-0.14.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+proc-macro-crate v3.5.0 MIT OR Apache-2.0
+https://crates.io/crates/proc-macro-crate/3.5.0
+adler2-2.0.1_LICENSE-MIT.txt, adler2-2.0.1_LICENSE-APACHE.txt
+
+proc-macro2 v1.0.112 MIT OR Apache-2.0
+https://crates.io/crates/proc-macro2/1.0.112
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+profiling v1.0.18 MIT OR Apache-2.0
+https://crates.io/crates/profiling/1.0.18
+
+
+pxfm v0.2.4 BSD-3-Clause OR Apache-2.0
+https://crates.io/crates/pxfm/0.2.4
+moxcms-0.8.2_LICENSE.md.txt, moxcms-0.8.2_LICENSE-APACHE.md.txt
+
+quick-error v2.0.1 MIT/Apache-2.0
+https://crates.io/crates/quick-error/2.0.1
+quick-error-2.0.1_LICENSE-MIT.txt, crc32fast-1.5.6_LICENSE-APACHE.txt
+
+quote v1.0.47 MIT OR Apache-2.0
+https://crates.io/crates/quote/1.0.47
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+rand v0.10.5 MIT OR Apache-2.0
+https://crates.io/crates/rand/0.10.5
+rand-0.10.5_LICENSE-MIT.txt, rand-0.10.5_LICENSE-APACHE.txt, rand-0.10.5_COPYRIGHT.txt
+
+rand v0.8.8 MIT OR Apache-2.0
+https://crates.io/crates/rand/0.8.8
+rand-0.10.5_LICENSE-MIT.txt, rand-0.10.5_LICENSE-APACHE.txt, rand-0.8.8_COPYRIGHT.txt
+
+rand_core v0.10.1 MIT OR Apache-2.0
+https://crates.io/crates/rand_core/0.10.1
+rand_core-0.10.1_LICENSE-MIT.txt, rand_core-0.10.1_LICENSE-APACHE.txt, rand_core-0.10.1_COPYRIGHT.txt
+
+rand_core v0.6.4 MIT OR Apache-2.0
+https://crates.io/crates/rand_core/0.6.4
+rand-0.10.5_LICENSE-MIT.txt, rand_core-0.10.1_LICENSE-APACHE.txt, rand-0.8.8_COPYRIGHT.txt
+
+raw-window-handle v0.6.2 MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/raw-window-handle/0.6.2
+raw-window-handle-0.6.2_LICENSE-ZLIB.md.txt, raw-window-handle-0.6.2_LICENSE-MIT.md.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+rayon v1.12.0 MIT OR Apache-2.0
+https://crates.io/crates/rayon/1.12.0
+rayon-1.12.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+rayon-core v1.13.0 MIT OR Apache-2.0
+https://crates.io/crates/rayon-core/1.13.0
+rayon-1.12.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+read-fonts v0.47.0 MIT OR Apache-2.0
+https://crates.io/crates/read-fonts/0.47.0
+font-types-0.12.7_LICENSE-MIT.txt, font-types-0.12.7_LICENSE-APACHE.txt
+
+regress v0.12.0 MIT OR Apache-2.0
+https://crates.io/crates/regress/0.12.0
+regress-0.12.0_LICENSE-MIT.txt, regress-0.12.0_LICENSE-APACHE.txt
+
+rfc6979 v0.6.0 Apache-2.0 OR MIT
+https://crates.io/crates/rfc6979/0.6.0
+ecdsa-0.17.1_LICENSE-MIT.txt, ecdsa-0.17.1_LICENSE-APACHE.txt
+
+roxmltree v0.21.3 MIT OR Apache-2.0
+https://crates.io/crates/roxmltree/0.21.3
+roxmltree-0.21.3_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+rsa v0.10.0 MIT OR Apache-2.0
+https://crates.io/crates/rsa/0.10.0
+rsa-0.10.0_LICENSE-MIT.txt, core_detect-1.0.0_LICENSE-APACHE.txt
+
+rustc-hash v2.1.5 Apache-2.0 OR MIT
+https://crates.io/crates/rustc-hash/2.1.5
+rsa-0.10.0_LICENSE-MIT.txt, rustc-hash-2.1.5_LICENSE-APACHE.txt
+
+rustls v0.23.49 Apache-2.0 OR ISC OR MIT
+https://crates.io/crates/rustls/0.23.49
+rustls-0.23.49_LICENSE-MIT.txt, rustls-0.23.49_LICENSE-ISC.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+rustls-pki-types v1.16.0 MIT OR Apache-2.0
+https://crates.io/crates/rustls-pki-types/1.16.0
+rustls-pki-types-1.16.0_LICENSE-MIT.txt, rustls-pki-types-1.16.0_LICENSE-APACHE.txt
+
+rustls-rustcrypto v0.1.0-pre.0 MIT OR Apache-2.0
+https://crates.io/crates/rustls-rustcrypto/0.1.0-pre.0
+rustls-rustcrypto-0.1.0-pre.0_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+rustls-webpki v0.103.17 ISC
+https://crates.io/crates/rustls-webpki/0.103.17
+rustls-webpki-0.103.17_LICENSE.txt
+
+rustversion v1.0.23 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/rustversion/1.0.23
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+ryu-js v1.0.4 Apache-2.0 OR BSL-1.0
+https://crates.io/crates/ryu-js/1.0.4
+error-code-3.4.0_LICENSE.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+scopeguard v1.2.0 MIT OR Apache-2.0
+https://crates.io/crates/scopeguard/1.2.0
+scopeguard-1.2.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+sec1 v0.8.1 Apache-2.0 OR MIT
+https://crates.io/crates/sec1/0.8.1
+crypto-bigint-0.7.12_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+selectors v0.44.0 MPL-2.0
+https://crates.io/crates/selectors/0.44.0
+
+
+serde v1.0.230 MIT OR Apache-2.0
+https://crates.io/crates/serde/1.0.230
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+serde_core v1.0.230 MIT OR Apache-2.0
+https://crates.io/crates/serde_core/1.0.230
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+serde_derive v1.0.230 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/serde_derive/1.0.230
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+serde_json v1.0.157 MIT OR Apache-2.0
+https://crates.io/crates/serde_json/1.0.157
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+servo_arc v0.7.0 MIT OR Apache-2.0
+https://crates.io/crates/servo_arc/0.7.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+sha2 v0.11.3 MIT OR Apache-2.0
+https://crates.io/crates/sha2/0.11.3
+sha2-0.11.3_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+signature v3.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/signature/3.0.0
+ecdsa-0.17.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+simd-adler32 v0.3.10 MIT
+https://crates.io/crates/simd-adler32/0.3.10
+simd-adler32-0.3.10_LICENSE.md.txt
+
+simdutf8 v0.1.5 MIT OR Apache-2.0
+https://crates.io/crates/simdutf8/0.1.5
+simdutf8-0.1.5_LICENSE-MIT.txt, simdutf8-0.1.5_LICENSE-Apache.txt
+
+simplecss v0.2.2 Apache-2.0 OR MIT
+https://crates.io/crates/simplecss/0.2.2
+simplecss-0.2.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+siphasher v1.0.6 MIT OR Apache-2.0
+https://crates.io/crates/siphasher/1.0.6
+siphasher-1.0.6_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, siphasher-1.0.6_COPYING.txt
+
+skrifa v0.50.0 MIT OR Apache-2.0
+https://crates.io/crates/skrifa/0.50.0
+font-types-0.12.7_LICENSE-MIT.txt, font-types-0.12.7_LICENSE-APACHE.txt
+
+slotmap v1.1.1 Zlib
+https://crates.io/crates/slotmap/1.1.1
+slotmap-1.1.1_LICENSE.txt
+
+small_btree v0.1.0 Unlicense OR MIT
+https://crates.io/crates/small_btree/0.1.0
+
+
+smallbitvec v2.6.1 MIT OR Apache-2.0
+https://crates.io/crates/smallbitvec/2.6.1
+smallbitvec-2.6.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+smallvec v1.16.7 MIT OR Apache-2.0
+https://crates.io/crates/smallvec/1.16.7
+smallvec-1.16.7_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+smol_str v0.2.2 MIT OR Apache-2.0
+https://crates.io/crates/smol_str/0.2.2
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+smol_str v0.3.7 MIT OR Apache-2.0
+https://crates.io/crates/smol_str/0.3.7
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+spin v0.9.9 MIT
+https://crates.io/crates/spin/0.9.9
+spin-0.9.9_LICENSE.txt
+
+spki v0.8.1 Apache-2.0 OR MIT
+https://crates.io/crates/spki/0.8.1
+crypto-bigint-0.7.12_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+stable_deref_trait v1.2.1 MIT OR Apache-2.0
+https://crates.io/crates/stable_deref_trait/1.2.1
+stable_deref_trait-1.2.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+static_assertions v1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/static_assertions/1.1.0
+static_assertions-1.1.0_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+strict-num v0.1.1 MIT
+https://crates.io/crates/strict-num/0.1.1
+strict-num-0.1.1_LICENSE.txt
+
+string_cache v0.11.0 MIT OR Apache-2.0
+https://crates.io/crates/string_cache/0.11.0
+euclid-0.22.14_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+strum v0.28.0 MIT
+https://crates.io/crates/strum/0.28.0
+strum-0.28.0_LICENSE.txt
+
+strum_macros v0.28.0 (proc-macro) MIT
+https://crates.io/crates/strum_macros/0.28.0
+strum-0.28.0_LICENSE.txt
+
+stylo v0.26.0 MPL-2.0
+https://crates.io/crates/stylo/0.26.0
+
+
+stylo_atoms v0.26.0 MPL-2.0
+https://crates.io/crates/stylo_atoms/0.26.0
+
+
+stylo_derive v0.26.0 (proc-macro) MPL-2.0
+https://crates.io/crates/stylo_derive/0.26.0
+
+
+stylo_dom v0.26.0 MPL-2.0
+https://crates.io/crates/stylo_dom/0.26.0
+
+
+stylo_malloc_size_of v0.26.0 MIT OR Apache-2.0
+https://crates.io/crates/stylo_malloc_size_of/0.26.0
+adler2-2.0.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+stylo_static_prefs v0.26.0 MPL-2.0
+https://crates.io/crates/stylo_static_prefs/0.26.0
+
+
+stylo_taffy v0.3.0-beta.8 MIT OR Apache-2.0 OR MPL-2.0
+https://crates.io/crates/stylo_taffy/0.3.0-beta.8
+
+
+stylo_traits v0.26.0 MPL-2.0
+https://crates.io/crates/stylo_traits/0.26.0
+
+
+subtle v2.6.1 BSD-3-Clause
+https://crates.io/crates/subtle/2.6.1
+subtle-2.6.1_LICENSE.txt
+
+svgtypes v0.16.2 Apache-2.0 OR MIT
+https://crates.io/crates/svgtypes/0.16.2
+svgtypes-0.16.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+syn v2.0.119 MIT OR Apache-2.0
+https://crates.io/crates/syn/2.0.119
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+syn v3.0.10 MIT OR Apache-2.0
+https://crates.io/crates/syn/3.0.10
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+synstructure v0.13.2 MIT
+https://crates.io/crates/synstructure/0.13.2
+synstructure-0.13.2_LICENSE.txt
+
+synstructure v0.14.0 MIT
+https://crates.io/crates/synstructure/0.14.0
+synstructure-0.13.2_LICENSE.txt
+
+taffy v0.17.0 MIT
+https://crates.io/crates/taffy/0.17.0
+
+
+tag_ptr v0.1.0 Unlicense OR MIT
+https://crates.io/crates/tag_ptr/0.1.0
+
+
+tap v1.0.1 MIT
+https://crates.io/crates/tap/1.0.1
+tap-1.0.1_LICENSE.txt.txt
+
+tendril v0.5.1 MIT OR Apache-2.0
+https://crates.io/crates/tendril/0.5.1
+tendril-0.5.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+thin-vec v0.2.21 MIT OR Apache-2.0
+https://crates.io/crates/thin-vec/0.2.21
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+thiserror v2.0.24 MIT OR Apache-2.0
+https://crates.io/crates/thiserror/2.0.24
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+thiserror-impl v2.0.24 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/thiserror-impl/2.0.24
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+time v0.3.55 MIT OR Apache-2.0
+https://crates.io/crates/time/0.3.55
+time-0.3.55_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+time-core v0.1.9 MIT OR Apache-2.0
+https://crates.io/crates/time-core/0.1.9
+time-0.3.55_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+time-macros v0.2.32 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/time-macros/0.2.32
+time-0.3.55_LICENSE-MIT.txt, arboard-3.7.0_LICENSE-APACHE.txt.txt
+
+tiny-skia-path v0.12.0 BSD-3-Clause
+https://crates.io/crates/tiny-skia-path/0.12.0
+tiny-skia-path-0.12.0_LICENSE.txt
+
+tinystr v0.8.5 Unicode-3.0
+https://crates.io/crates/tinystr/0.8.5
+icu_collections-2.3.0_LICENSE.txt
+
+to_shmem v0.9.0 MPL-2.0
+https://crates.io/crates/to_shmem/0.9.0
+
+
+to_shmem_derive v0.3.0 (proc-macro) MPL-2.0
+https://crates.io/crates/to_shmem_derive/0.3.0
+
+
+toml_datetime v1.1.3+spec-1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0
+toml_datetime-1.1.3+spec-1.1.0_LICENSE-MIT.txt, toml_datetime-1.1.3+spec-1.1.0_LICENSE-APACHE.txt
+
+toml_edit v0.25.22+spec-1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0
+toml_datetime-1.1.3+spec-1.1.0_LICENSE-MIT.txt, toml_datetime-1.1.3+spec-1.1.0_LICENSE-APACHE.txt
+
+toml_parser v1.1.7+spec-1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0
+toml_datetime-1.1.3+spec-1.1.0_LICENSE-MIT.txt, toml_datetime-1.1.3+spec-1.1.0_LICENSE-APACHE.txt
+
+tracing v0.1.45 MIT
+https://crates.io/crates/tracing/0.1.45
+tracing-0.1.45_LICENSE.txt
+
+tracing-core v0.1.37 MIT
+https://crates.io/crates/tracing-core/0.1.37
+tracing-0.1.45_LICENSE.txt
+
+ttf-parser v0.25.1 MIT OR Apache-2.0
+https://crates.io/crates/ttf-parser/0.25.1
+svgtypes-0.16.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+typenum v1.20.1 MIT OR Apache-2.0
+https://crates.io/crates/typenum/1.20.1
+typenum-1.20.1_LICENSE-MIT.txt, typenum-1.20.1_LICENSE-APACHE.txt, typenum-1.20.1_LICENSE.txt
+
+uluru v3.1.0 MPL-2.0
+https://crates.io/crates/uluru/3.1.0
+uluru-3.1.0_LICENSE.txt
+
+unicode-bidi v0.3.18 MIT OR Apache-2.0
+https://crates.io/crates/unicode-bidi/0.3.18
+heck-0.5.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt, unicode-bidi-0.3.18_COPYRIGHT.txt
+
+unicode-ident v1.0.27 (MIT OR Apache-2.0) AND Unicode-3.0
+https://crates.io/crates/unicode-ident/1.0.27
+unicode-ident-1.0.27_LICENSE-UNICODE.txt, adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+unicode-script v0.5.9 MIT OR Apache-2.0
+https://crates.io/crates/unicode-script/0.5.9
+unicode-script-0.5.9_LICENSE-MIT.txt, unicode-script-0.5.9_LICENSE-APACHE.txt
+
+unicode-segmentation v1.14.0 MIT OR Apache-2.0
+https://crates.io/crates/unicode-segmentation/1.14.0
+heck-0.5.0_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt, unicode-segmentation-1.14.0_COPYRIGHT.txt
+
+unicode-vo v0.1.0 MIT/Apache-2.0
+https://crates.io/crates/unicode-vo/0.1.0
+simplecss-0.2.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+universal-hash v0.6.1 MIT OR Apache-2.0
+https://crates.io/crates/universal-hash/0.6.1
+universal-hash-0.6.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+untrusted v0.9.0 ISC
+https://crates.io/crates/untrusted/0.9.0
+untrusted-0.9.0_LICENSE.txt.txt
+
+ureq v3.6.1 MIT OR Apache-2.0
+https://crates.io/crates/ureq/3.6.1
+ureq-3.6.1_LICENSE-MIT.txt, atomic_refcell-0.1.14_LICENSE.APACHE.txt
+
+ureq-proto v0.7.3 MIT OR Apache-2.0
+https://crates.io/crates/ureq-proto/0.7.3
+ureq-proto-0.7.3_LICENSE-MIT.txt.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+url v2.5.9 MIT OR Apache-2.0
+https://crates.io/crates/url/2.5.9
+data-url-0.3.2_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+usvg v0.51.0 Apache-2.0 OR MIT
+https://crates.io/crates/usvg/0.51.0
+usvg-0.51.0_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+utf16_iter v1.1.0 Apache-2.0 OR MIT
+https://crates.io/crates/utf16_iter/1.1.0
+encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, utf16_iter-1.1.0_COPYRIGHT.txt
+
+utf8-zero v0.8.1 MIT OR Apache-2.0
+https://crates.io/crates/utf8-zero/0.8.1
+adler2-2.0.1_LICENSE-MIT.txt, dtoa-1.0.11_LICENSE-APACHE.txt
+
+utf8_iter v1.1.0 Apache-2.0 OR MIT
+https://crates.io/crates/utf8_iter/1.1.0
+encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, utf8_iter-1.1.0_COPYRIGHT.txt
+
+utf_types v1.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/utf_types/1.0.0
+encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, utf_types-1.0.0_COPYRIGHT.txt
+
+vello_common v0.5.0 Apache-2.0 OR MIT
+https://crates.io/crates/vello_common/0.5.0
+vello_common-0.5.0_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+vello_cpu v0.5.0 Apache-2.0 OR MIT
+https://crates.io/crates/vello_cpu/0.5.0
+vello_common-0.5.0_LICENSE-MIT.txt, ab_glyph-0.2.33_LICENSE.txt
+
+void v1.0.2 MIT
+https://crates.io/crates/void/1.0.2
+
+
+wasmi v0.46.0 MIT/Apache-2.0
+https://crates.io/crates/wasmi/0.46.0
+
+
+wasmi_collections v0.46.0 MIT/Apache-2.0
+https://crates.io/crates/wasmi_collections/0.46.0
+
+
+wasmi_core v0.46.0 MIT/Apache-2.0
+https://crates.io/crates/wasmi_core/0.46.0
+
+
+wasmi_ir v0.46.0 MIT/Apache-2.0
+https://crates.io/crates/wasmi_ir/0.46.0
+
+
+wasmparser v0.228.0 Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://crates.io/crates/wasmparser/0.228.0
+
+
+web-time v1.1.0 MIT OR Apache-2.0
+https://crates.io/crates/web-time/1.1.0
+web-time-1.1.0_LICENSE-MIT.txt, web-time-1.1.0_LICENSE-APACHE.txt
+
+web_atoms v0.3.0 MIT OR Apache-2.0
+https://crates.io/crates/web_atoms/0.3.0
+html5ever-0.40.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+webbrowser v1.2.9 MIT OR Apache-2.0
+https://crates.io/crates/webbrowser/1.2.9
+webbrowser-1.2.9_LICENSE-MIT.txt, webbrowser-1.2.9_LICENSE-APACHE.txt
+
+webpki-roots v1.0.12 CDLA-Permissive-2.0
+https://crates.io/crates/webpki-roots/1.0.12
+webpki-roots-1.0.12_LICENSE.txt
+
+weezl v0.1.12 MIT OR Apache-2.0
+https://crates.io/crates/weezl/0.1.12
+weezl-0.1.12_LICENSE-MIT.txt, core_detect-1.0.0_LICENSE-APACHE.txt
+
+winapi v0.3.9 MIT/Apache-2.0
+https://crates.io/crates/winapi/0.3.9
+winapi-0.3.9_LICENSE-MIT.txt, winapi-0.3.9_LICENSE-APACHE.txt
+
+winapi-x86_64-pc-windows-gnu v0.4.0 MIT/Apache-2.0
+https://crates.io/crates/winapi-x86_64-pc-windows-gnu/0.4.0
+
+
+windows v0.62.2 MIT OR Apache-2.0
+https://crates.io/crates/windows/0.62.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-collections v0.3.2 MIT OR Apache-2.0
+https://crates.io/crates/windows-collections/0.3.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-core v0.62.2 MIT OR Apache-2.0
+https://crates.io/crates/windows-core/0.62.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-future v0.3.2 MIT OR Apache-2.0
+https://crates.io/crates/windows-future/0.3.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-implement v0.60.2 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/windows-implement/0.60.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-interface v0.59.3 (proc-macro) MIT OR Apache-2.0
+https://crates.io/crates/windows-interface/0.59.3
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-link v0.2.1 MIT OR Apache-2.0
+https://crates.io/crates/windows-link/0.2.1
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-numerics v0.3.1 MIT OR Apache-2.0
+https://crates.io/crates/windows-numerics/0.3.1
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-result v0.4.1 MIT OR Apache-2.0
+https://crates.io/crates/windows-result/0.4.1
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-strings v0.5.1 MIT OR Apache-2.0
+https://crates.io/crates/windows-strings/0.5.1
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-sys v0.52.0 MIT OR Apache-2.0
+https://crates.io/crates/windows-sys/0.52.0
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-sys v0.59.0 MIT OR Apache-2.0
+https://crates.io/crates/windows-sys/0.59.0
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-sys v0.61.2 MIT OR Apache-2.0
+https://crates.io/crates/windows-sys/0.61.2
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-targets v0.52.6 MIT OR Apache-2.0
+https://crates.io/crates/windows-targets/0.52.6
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows-threading v0.2.1 MIT OR Apache-2.0
+https://crates.io/crates/windows-threading/0.2.1
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+windows_x86_64_gnu v0.52.6 MIT OR Apache-2.0
+https://crates.io/crates/windows_x86_64_gnu/0.52.6
+windows-0.62.2_license-mit.txt, windows-0.62.2_license-apache-2.0.txt
+
+winit v0.30.13 Apache-2.0
+https://crates.io/crates/winit/0.30.13
+dpi-0.1.2_LICENSE.txt
+
+winnow v1.0.5 MIT
+https://crates.io/crates/winnow/1.0.5
+winnow-1.0.5_LICENSE-MIT.txt
+
+wnaf v0.14.1 Apache-2.0 OR MIT
+https://crates.io/crates/wnaf/0.14.1
+wnaf-0.14.1_LICENSE-MIT.txt, aes-0.9.4_LICENSE-APACHE.txt
+
+write16 v1.0.0 Apache-2.0 OR MIT
+https://crates.io/crates/write16/1.0.0
+encoding_rs-0.8.44_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt, utf_types-1.0.0_COPYRIGHT.txt
+
+writeable v0.6.4 Unicode-3.0
+https://crates.io/crates/writeable/0.6.4
+icu_collections-2.3.0_LICENSE.txt
+
+wuff v0.2.10 MIT
+https://crates.io/crates/wuff/0.2.10
+
+
+x25519-dalek v3.0.0 BSD-3-Clause
+https://crates.io/crates/x25519-dalek/3.0.0
+x25519-dalek-3.0.0_LICENSE.txt
+
+xml5ever v0.40.0 MIT OR Apache-2.0
+https://crates.io/crates/xml5ever/0.40.0
+html5ever-0.40.1_LICENSE-MIT.txt, ahash-0.8.17_LICENSE-APACHE.txt
+
+xmlwriter v0.1.0 MIT
+https://crates.io/crates/xmlwriter/0.1.0
+xmlwriter-0.1.0_LICENSE.txt
+
+yoke v0.8.4 Unicode-3.0
+https://crates.io/crates/yoke/0.8.4
+icu_collections-2.3.0_LICENSE.txt
+
+yoke-derive v0.8.4 (proc-macro) Unicode-3.0
+https://crates.io/crates/yoke-derive/0.8.4
+icu_collections-2.3.0_LICENSE.txt
+
+zerocopy v0.8.66 BSD-2-Clause OR Apache-2.0 OR MIT
+https://crates.io/crates/zerocopy/0.8.66
+zerocopy-0.8.66_LICENSE-MIT.txt, zerocopy-0.8.66_LICENSE-BSD.txt, zerocopy-0.8.66_LICENSE-APACHE.txt
+
+zerofrom v0.1.8 Unicode-3.0
+https://crates.io/crates/zerofrom/0.1.8
+icu_collections-2.3.0_LICENSE.txt
+
+zerofrom-derive v0.1.8 (proc-macro) Unicode-3.0
+https://crates.io/crates/zerofrom-derive/0.1.8
+icu_collections-2.3.0_LICENSE.txt
+
+zeroize v1.9.2 Apache-2.0 OR MIT
+https://crates.io/crates/zeroize/1.9.2
+zeroize-1.9.2_LICENSE-MIT.txt, cmov-0.5.4_LICENSE-APACHE.txt
+
+zerotrie v0.2.5 Unicode-3.0
+https://crates.io/crates/zerotrie/0.2.5
+icu_collections-2.3.0_LICENSE.txt
+
+zerovec v0.11.9 Unicode-3.0
+https://crates.io/crates/zerovec/0.11.9
+icu_collections-2.3.0_LICENSE.txt
+
+zerovec-derive v0.11.7 (proc-macro) Unicode-3.0
+https://crates.io/crates/zerovec-derive/0.11.7
+icu_collections-2.3.0_LICENSE.txt
+
+zmij v1.0.23 MIT
+https://crates.io/crates/zmij/1.0.23
+adler2-2.0.1_LICENSE-MIT.txt
+
+zune-core v0.5.6 MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/zune-core/0.5.6
+zune-core-0.5.6_LICENSE-ZLIB.txt, zune-core-0.5.6_LICENSE-MIT.txt, atomic_refcell-0.1.14_LICENSE.APACHE.txt
+
+zune-jpeg v0.5.19 MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/zune-jpeg/0.5.19
+zune-core-0.5.6_LICENSE-ZLIB.txt, zune-core-0.5.6_LICENSE-MIT.txt, atomic_refcell-0.1.14_LICENSE.APACHE.txt

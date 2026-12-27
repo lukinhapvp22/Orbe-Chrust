@@ -1,0 +1,41 @@
+[package]
+name = "orbe-chrust"
+version = "0.8.0"
+edition = "2021"
+license = "Apache-2.0"
+[dependencies]
+eframe = {version = "0.31.1", default-features = false, features = ["glow","default_fonts","x11"]}
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+url = "2"
+egui-phosphor = "0.9"
+blitz-html = "=0.3.0-beta.8"
+blitz-dom = {version="=0.3.0-beta.8",default-features=false,features=["system-fonts","svg","woff","scrollbars"]}
+blitz-paint = {version="=0.3.0-beta.8",features=["scrollbars"]}
+blitz-traits = "=0.3.0-beta.8"
+anyrender = "0.16"
+anyrender_vello_cpu = "0.20"
+image = {version="0.25",default-features=false, features=["png","jpeg","webp","gif","ico","bmp"]}
+ureq = {version="3.6",default-features=false,features=["rustls-no-provider","rustls-webpki-roots","gzip","brotli","charset"]}
+rustls-rustcrypto = "0.1.0-pre.0"
+keyboard-types="0.8"
+
+base64 = "0.23"
+encoding_rs="0.8"
+percent-encoding="2.3"
+markup5ever="0.40"
+
+[profile.dev]
+debug=0
+[profile.release]
+opt-level=1
+strip=true
+codegen-units=64
+[profile.release.package.stylo]
+opt-level=0
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Foundation","Win32_System_JobObjects","Win32_System_Threading","Win32_Security"]}
+
+[features]
+site-tests = []

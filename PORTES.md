@@ -1,0 +1,56 @@
+# Portes do Chromium
+
+O código principal do Orbe Chrust é independente. O projeto reutiliza algoritmos específicos do Chromium, reimplementados em Rust. O Chromium não é compilado nem incorporado no executável. Os termos de redistribuição dos trechos adaptados estão em LICENSE-Chromium.
+
+| Fonte original | Implementação local | Escopo |
+| --- | --- | --- |
+| [url/url_canon_path.cc](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_path.cc) | src/chromium.rs | Caminhos em bytes para URLs HTTP e HTTPS, segmentos de ponto, barras, escapes e preservação de pontos codificados dentro de nomes |
+| [base/strings/escape.cc](https://chromium.googlesource.com/chromium/src/+/main/base/strings/escape.cc) | src/chromium.rs | Codificação de parâmetros de busca e escape de texto para exibição em HTML |
+| [net/base/mime_sniffer.cc](https://chromium.googlesource.com/chromium/src/+/main/net/base/mime_sniffer.cc) | src/mime.rs | Reconhecimento inicial de HTML, XML, assinaturas de arquivos e bytes binários quando falta um tipo definido |
+| [url/url_canon_unittest.cc](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_unittest.cc) | src/chromium_cases.rs | 45 casos da modalidade de bytes, incluindo NUL e barras invertidas |
+| [net/base/mime_sniffer_unittest.cc](https://chromium.googlesource.com/chromium/src/+/main/net/base/mime_sniffer_unittest.cc) | src/mime.rs | Classificação dos 256 valores de byte e amostras de assinaturas |
+| [url/url_canon_query.cc](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_query.cc) e [url/url_canon_internal.h](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_internal.h) | src/chromium.rs | Codificação de consultas em UTF-8 |
+| [url/url_canon_etc.cc](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_etc.cc) | src/chromium.rs | Codificação do fragmento, preservando o delimitador quando o fragmento é vazio |
+| [net/http/http_util.cc](https://chromium.googlesource.com/chromium/src/+/main/net/http/http_util.cc) e [net/http/http_byte_range.cc](https://chromium.googlesource.com/chromium/src/+/main/net/http/http_byte_range.cc) | src/http_port.rs | Validação de tokens e valores, leitura de intervalos e limites de bytes. O carregador envia e entrega uma única faixa por pedido |
+| [net/base/data_url.cc](https://chromium.googlesource.com/chromium/src/+/main/net/base/data_url.cc) | src/http_port.rs | Tipo básico, decodificação de percentuais e Base64 de subrecursos data. Sem reserialização de parâmetros |
+| [url/url_canon_unittest.cc](https://chromium.googlesource.com/chromium/src/+/main/url/url_canon_unittest.cc) | src/suffix_cases.rs | 22 casos de consulta e fragmento |
+
+## Escopo do inventário
+
+INVENTARIO.csv lista 1410 caminhos encontrados na raiz e em 24 listagens adicionais do repositório oficial do Chromium. Foram consultadas as pastas de componentes, navegador, partes do Blink, rede, interface, mídia e outras áreas. A lista contém pastas de documentação e testes e referências a outros repositórios. Não é um inventário recursivo completo de módulos ou alvos de compilação. Os objetos Git de cada consulta à branch main estão identificados. Uma branch pode mudar entre consultas.
+
+A marca “Parcial” identifica código adaptado em algum ponto daquela árvore. “Sem porte” significa que não foi portado código daquele caminho. Nenhuma dessas árvores foi portada integralmente. Substitutos em Rust não contam como portes do Chromium. Não use o número de linhas da planilha para estimar um percentual de compatibilidade.
+
+## Comparação de caminhos
+
+O arquivo tests/chromium-paths.json registra 1.000 entradas e os valores de pathname obtidos com Chromium Headless 156.0.8078.79. Para cada entrada, o navegador de referência recebeu uma URL formada por https://example.org e o caminho gerado. A comparação foi feita localmente, sem requisitar esses endereços. O corpus combina barras, sequências de pontos, escapes incompletos, símbolos, controles e Unicode. A implementação special_path produziu os mesmos 1.000 resultados nesse corpus. Execute o teste com o comando abaixo.
+
+    cargo test --locked compare_chromium
+
+O teste mede apenas esse componente. Não cobre toda a análise de URL, a navegação, a renderização ou o funcionamento de sites. A biblioteca url ainda faz a validação do endereço completo. O detector de formato é parcial e não tenta reproduzir todas as decisões de sniffing do Chrome.
+
+O conjunto tests/chromium-query-fragment.json acrescenta 1.000 casos de consulta e fragmento comparados com a propriedade href do Chromium Headless 156.0.8078.79. O teste compara a rotina portada e a etapa seguinte de validação com o mesmo resultado de referência. As entradas incluem os caracteres ASCII imprimíveis e combinações de Unicode, escapes e delimitadores. O teste chromium_query_and_ref reproduz a comparação sem internet.
+
+## Componentes independentes
+
+O interpretador Boa e o motor wasmi são bibliotecas em Rust. O processo orbe-chrust-script recebe uma representação limitada do documento e devolve mudanças. O sistema não implementa todo o DOM, as APIs web nem o V8. O controle de memória via Job Object do Windows e o encerramento por tempo excedido não equivalem à sandbox do Chromium. A renderização da página continua no processo do aplicativo.
+
+## Identificação dos arquivos de referência
+
+Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.
+
+- `url_canon_path.cc` — `0ecf3a23783686705e32d7737d6f19a8bb99721363b3df383fa6fc6d1213c99c`
+- `url_canon_unittest.cc` — `99454f62896d7ecd44a0a8dd332f1061156ba3063c5f000b404fd0dd607d5dc6`
+- `escape.cc` — `ab077ce9fd86b75770388e97830a8e92a3f127ac4d527d3dee0fee247ed132fe`
+- `mime_sniffer.cc` — `ad8d1da38fad8b50f42359ff7a5eadb33ea63a9d2937fb1c8c4a76dae6814ec0`
+- `mime_sniffer.h` — `6a84408cfc0deb20ce69920bf2a2d030eae87a0f4a551c4738fc4321afc8eb4f`
+- `mime_sniffer_unittest.cc` — `c415feee59026b63c9bc6f8ef0f28ddfa3d6382c1bf99cc2146b2c8c51e078f6`
+- `url_canon_query.cc` — `c6d30cd1d2d8bfd13d758430d043788ab62a25f9bcd234c94822cecadfd24b1c`
+- `url_canon_internal.h` — `f05df92d7e60500e6fe43c91d1d404e689d332a6dfb6e73010683248c49e11f7`
+- `url_canon_etc.cc` — `d28d1639b4fecbfc4548cc2b1b63ebd49ea75d1e49c40fe029e0f7fb4bff2966`
+- `data_url.cc` — `7fb132a3692a4557dfe8d37347504b5eb77dfd385a48b526f1c18ce776c7781b`
+- `data_url_unittest.cc` — `66202badccd28f4684513b3c7be79c5936e15e43b57e1821202556a4528faffc`
+- `http_util.cc` — `a229dc1b80c334eb041f99cb76bb75df9b9f231af49455b0b0aa8c0b3ad371f5`
+- `http_util_unittest.cc` — `255ca355dd119b49276dfa6db59b1d97342bceb457a51d051e0ce0953e06b001`
+- `http_byte_range.cc` — `fb71d1f4ce07b966f3ae51a47720a26a2d19dde4bbf373c4b6ec48a2f9b070dc`
+- `http_byte_range_unittest.cc` — `8712c396cafcce00a9b395f47959833bdcefb2d900f301fb06514b4f12c7fa32`

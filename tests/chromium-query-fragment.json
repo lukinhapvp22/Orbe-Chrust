@@ -1,0 +1,4002 @@
+[
+ {
+  "input": "https://example.org/base?q= abc#ref= z",
+  "expected": "https://example.org/base?q=%20abc#ref=%20z"
+ },
+ {
+  "input": "https://example.org/base?q=!abc#ref=!z",
+  "expected": "https://example.org/base?q=!abc#ref=!z"
+ },
+ {
+  "input": "https://example.org/base?q=\"abc#ref=\"z",
+  "expected": "https://example.org/base?q=%22abc#ref=%22z"
+ },
+ {
+  "input": "https://example.org/base?q=#abc#ref=#z",
+  "expected": "https://example.org/base?q=#abc#ref=#z"
+ },
+ {
+  "input": "https://example.org/base?q=$abc#ref=$z",
+  "expected": "https://example.org/base?q=$abc#ref=$z"
+ },
+ {
+  "input": "https://example.org/base?q=%abc#ref=%z",
+  "expected": "https://example.org/base?q=%abc#ref=%z"
+ },
+ {
+  "input": "https://example.org/base?q=&abc#ref=&z",
+  "expected": "https://example.org/base?q=&abc#ref=&z"
+ },
+ {
+  "input": "https://example.org/base?q='abc#ref='z",
+  "expected": "https://example.org/base?q=%27abc#ref='z"
+ },
+ {
+  "input": "https://example.org/base?q=(abc#ref=(z",
+  "expected": "https://example.org/base?q=(abc#ref=(z"
+ },
+ {
+  "input": "https://example.org/base?q=)abc#ref=)z",
+  "expected": "https://example.org/base?q=)abc#ref=)z"
+ },
+ {
+  "input": "https://example.org/base?q=*abc#ref=*z",
+  "expected": "https://example.org/base?q=*abc#ref=*z"
+ },
+ {
+  "input": "https://example.org/base?q=+abc#ref=+z",
+  "expected": "https://example.org/base?q=+abc#ref=+z"
+ },
+ {
+  "input": "https://example.org/base?q=,abc#ref=,z",
+  "expected": "https://example.org/base?q=,abc#ref=,z"
+ },
+ {
+  "input": "https://example.org/base?q=-abc#ref=-z",
+  "expected": "https://example.org/base?q=-abc#ref=-z"
+ },
+ {
+  "input": "https://example.org/base?q=.abc#ref=.z",
+  "expected": "https://example.org/base?q=.abc#ref=.z"
+ },
+ {
+  "input": "https://example.org/base?q=/abc#ref=/z",
+  "expected": "https://example.org/base?q=/abc#ref=/z"
+ },
+ {
+  "input": "https://example.org/base?q=0abc#ref=0z",
+  "expected": "https://example.org/base?q=0abc#ref=0z"
+ },
+ {
+  "input": "https://example.org/base?q=1abc#ref=1z",
+  "expected": "https://example.org/base?q=1abc#ref=1z"
+ },
+ {
+  "input": "https://example.org/base?q=2abc#ref=2z",
+  "expected": "https://example.org/base?q=2abc#ref=2z"
+ },
+ {
+  "input": "https://example.org/base?q=3abc#ref=3z",
+  "expected": "https://example.org/base?q=3abc#ref=3z"
+ },
+ {
+  "input": "https://example.org/base?q=4abc#ref=4z",
+  "expected": "https://example.org/base?q=4abc#ref=4z"
+ },
+ {
+  "input": "https://example.org/base?q=5abc#ref=5z",
+  "expected": "https://example.org/base?q=5abc#ref=5z"
+ },
+ {
+  "input": "https://example.org/base?q=6abc#ref=6z",
+  "expected": "https://example.org/base?q=6abc#ref=6z"
+ },
+ {
+  "input": "https://example.org/base?q=7abc#ref=7z",
+  "expected": "https://example.org/base?q=7abc#ref=7z"
+ },
+ {
+  "input": "https://example.org/base?q=8abc#ref=8z",
+  "expected": "https://example.org/base?q=8abc#ref=8z"
+ },
+ {
+  "input": "https://example.org/base?q=9abc#ref=9z",
+  "expected": "https://example.org/base?q=9abc#ref=9z"
+ },
+ {
+  "input": "https://example.org/base?q=:abc#ref=:z",
+  "expected": "https://example.org/base?q=:abc#ref=:z"
+ },
+ {
+  "input": "https://example.org/base?q=;abc#ref=;z",
+  "expected": "https://example.org/base?q=;abc#ref=;z"
+ },
+ {
+  "input": "https://example.org/base?q=<abc#ref=<z",
+  "expected": "https://example.org/base?q=%3Cabc#ref=%3Cz"
+ },
+ {
+  "input": "https://example.org/base?q==abc#ref==z",
+  "expected": "https://example.org/base?q==abc#ref==z"
+ },
+ {
+  "input": "https://example.org/base?q=>abc#ref=>z",
+  "expected": "https://example.org/base?q=%3Eabc#ref=%3Ez"
+ },
+ {
+  "input": "https://example.org/base?q=?abc#ref=?z",
+  "expected": "https://example.org/base?q=?abc#ref=?z"
+ },
+ {
+  "input": "https://example.org/base?q=@abc#ref=@z",
+  "expected": "https://example.org/base?q=@abc#ref=@z"
+ },
+ {
+  "input": "https://example.org/base?q=Aabc#ref=Az",
+  "expected": "https://example.org/base?q=Aabc#ref=Az"
+ },
+ {
+  "input": "https://example.org/base?q=Babc#ref=Bz",
+  "expected": "https://example.org/base?q=Babc#ref=Bz"
+ },
+ {
+  "input": "https://example.org/base?q=Cabc#ref=Cz",
+  "expected": "https://example.org/base?q=Cabc#ref=Cz"
+ },
+ {
+  "input": "https://example.org/base?q=Dabc#ref=Dz",
+  "expected": "https://example.org/base?q=Dabc#ref=Dz"
+ },
+ {
+  "input": "https://example.org/base?q=Eabc#ref=Ez",
+  "expected": "https://example.org/base?q=Eabc#ref=Ez"
+ },
+ {
+  "input": "https://example.org/base?q=Fabc#ref=Fz",
+  "expected": "https://example.org/base?q=Fabc#ref=Fz"
+ },
+ {
+  "input": "https://example.org/base?q=Gabc#ref=Gz",
+  "expected": "https://example.org/base?q=Gabc#ref=Gz"
+ },
+ {
+  "input": "https://example.org/base?q=Habc#ref=Hz",
+  "expected": "https://example.org/base?q=Habc#ref=Hz"
+ },
+ {
+  "input": "https://example.org/base?q=Iabc#ref=Iz",
+  "expected": "https://example.org/base?q=Iabc#ref=Iz"
+ },
+ {
+  "input": "https://example.org/base?q=Jabc#ref=Jz",
+  "expected": "https://example.org/base?q=Jabc#ref=Jz"
+ },
+ {
+  "input": "https://example.org/base?q=Kabc#ref=Kz",
+  "expected": "https://example.org/base?q=Kabc#ref=Kz"
+ },
+ {
+  "input": "https://example.org/base?q=Labc#ref=Lz",
+  "expected": "https://example.org/base?q=Labc#ref=Lz"
+ },
+ {
+  "input": "https://example.org/base?q=Mabc#ref=Mz",
+  "expected": "https://example.org/base?q=Mabc#ref=Mz"
+ },
+ {
+  "input": "https://example.org/base?q=Nabc#ref=Nz",
+  "expected": "https://example.org/base?q=Nabc#ref=Nz"
+ },
+ {
+  "input": "https://example.org/base?q=Oabc#ref=Oz",
+  "expected": "https://example.org/base?q=Oabc#ref=Oz"
+ },
+ {
+  "input": "https://example.org/base?q=Pabc#ref=Pz",
+  "expected": "https://example.org/base?q=Pabc#ref=Pz"
+ },
+ {
+  "input": "https://example.org/base?q=Qabc#ref=Qz",
+  "expected": "https://example.org/base?q=Qabc#ref=Qz"
+ },
+ {
+  "input": "https://example.org/base?q=Rabc#ref=Rz",
+  "expected": "https://example.org/base?q=Rabc#ref=Rz"
+ },
+ {
+  "input": "https://example.org/base?q=Sabc#ref=Sz",
+  "expected": "https://example.org/base?q=Sabc#ref=Sz"
+ },
+ {
+  "input": "https://example.org/base?q=Tabc#ref=Tz",
+  "expected": "https://example.org/base?q=Tabc#ref=Tz"
+ },
+ {
+  "input": "https://example.org/base?q=Uabc#ref=Uz",
+  "expected": "https://example.org/base?q=Uabc#ref=Uz"
+ },
+ {
+  "input": "https://example.org/base?q=Vabc#ref=Vz",
+  "expected": "https://example.org/base?q=Vabc#ref=Vz"
+ },
+ {
+  "input": "https://example.org/base?q=Wabc#ref=Wz",
+  "expected": "https://example.org/base?q=Wabc#ref=Wz"
+ },
+ {
+  "input": "https://example.org/base?q=Xabc#ref=Xz",
+  "expected": "https://example.org/base?q=Xabc#ref=Xz"
+ },
+ {
+  "input": "https://example.org/base?q=Yabc#ref=Yz",
+  "expected": "https://example.org/base?q=Yabc#ref=Yz"
+ },
+ {
+  "input": "https://example.org/base?q=Zabc#ref=Zz",
+  "expected": "https://example.org/base?q=Zabc#ref=Zz"
+ },
+ {
+  "input": "https://example.org/base?q=[abc#ref=[z",
+  "expected": "https://example.org/base?q=[abc#ref=[z"
+ },
+ {
+  "input": "https://example.org/base?q=\\abc#ref=\\z",
+  "expected": "https://example.org/base?q=\\abc#ref=\\z"
+ },
+ {
+  "input": "https://example.org/base?q=]abc#ref=]z",
+  "expected": "https://example.org/base?q=]abc#ref=]z"
+ },
+ {
+  "input": "https://example.org/base?q=^abc#ref=^z",
+  "expected": "https://example.org/base?q=^abc#ref=^z"
+ },
+ {
+  "input": "https://example.org/base?q=_abc#ref=_z",
+  "expected": "https://example.org/base?q=_abc#ref=_z"
+ },
+ {
+  "input": "https://example.org/base?q=`abc#ref=`z",
+  "expected": "https://example.org/base?q=`abc#ref=%60z"
+ },
+ {
+  "input": "https://example.org/base?q=aabc#ref=az",
+  "expected": "https://example.org/base?q=aabc#ref=az"
+ },
+ {
+  "input": "https://example.org/base?q=babc#ref=bz",
+  "expected": "https://example.org/base?q=babc#ref=bz"
+ },
+ {
+  "input": "https://example.org/base?q=cabc#ref=cz",
+  "expected": "https://example.org/base?q=cabc#ref=cz"
+ },
+ {
+  "input": "https://example.org/base?q=dabc#ref=dz",
+  "expected": "https://example.org/base?q=dabc#ref=dz"
+ },
+ {
+  "input": "https://example.org/base?q=eabc#ref=ez",
+  "expected": "https://example.org/base?q=eabc#ref=ez"
+ },
+ {
+  "input": "https://example.org/base?q=fabc#ref=fz",
+  "expected": "https://example.org/base?q=fabc#ref=fz"
+ },
+ {
+  "input": "https://example.org/base?q=gabc#ref=gz",
+  "expected": "https://example.org/base?q=gabc#ref=gz"
+ },
+ {
+  "input": "https://example.org/base?q=habc#ref=hz",
+  "expected": "https://example.org/base?q=habc#ref=hz"
+ },
+ {
+  "input": "https://example.org/base?q=iabc#ref=iz",
+  "expected": "https://example.org/base?q=iabc#ref=iz"
+ },
+ {
+  "input": "https://example.org/base?q=jabc#ref=jz",
+  "expected": "https://example.org/base?q=jabc#ref=jz"
+ },
+ {
+  "input": "https://example.org/base?q=kabc#ref=kz",
+  "expected": "https://example.org/base?q=kabc#ref=kz"
+ },
+ {
+  "input": "https://example.org/base?q=labc#ref=lz",
+  "expected": "https://example.org/base?q=labc#ref=lz"
+ },
+ {
+  "input": "https://example.org/base?q=mabc#ref=mz",
+  "expected": "https://example.org/base?q=mabc#ref=mz"
+ },
+ {
+  "input": "https://example.org/base?q=nabc#ref=nz",
+  "expected": "https://example.org/base?q=nabc#ref=nz"
+ },
+ {
+  "input": "https://example.org/base?q=oabc#ref=oz",
+  "expected": "https://example.org/base?q=oabc#ref=oz"
+ },
+ {
+  "input": "https://example.org/base?q=pabc#ref=pz",
+  "expected": "https://example.org/base?q=pabc#ref=pz"
+ },
+ {
+  "input": "https://example.org/base?q=qabc#ref=qz",
+  "expected": "https://example.org/base?q=qabc#ref=qz"
+ },
+ {
+  "input": "https://example.org/base?q=rabc#ref=rz",
+  "expected": "https://example.org/base?q=rabc#ref=rz"
+ },
+ {
+  "input": "https://example.org/base?q=sabc#ref=sz",
+  "expected": "https://example.org/base?q=sabc#ref=sz"
+ },
+ {
+  "input": "https://example.org/base?q=tabc#ref=tz",
+  "expected": "https://example.org/base?q=tabc#ref=tz"
+ },
+ {
+  "input": "https://example.org/base?q=uabc#ref=uz",
+  "expected": "https://example.org/base?q=uabc#ref=uz"
+ },
+ {
+  "input": "https://example.org/base?q=vabc#ref=vz",
+  "expected": "https://example.org/base?q=vabc#ref=vz"
+ },
+ {
+  "input": "https://example.org/base?q=wabc#ref=wz",
+  "expected": "https://example.org/base?q=wabc#ref=wz"
+ },
+ {
+  "input": "https://example.org/base?q=xabc#ref=xz",
+  "expected": "https://example.org/base?q=xabc#ref=xz"
+ },
+ {
+  "input": "https://example.org/base?q=yabc#ref=yz",
+  "expected": "https://example.org/base?q=yabc#ref=yz"
+ },
+ {
+  "input": "https://example.org/base?q=zabc#ref=zz",
+  "expected": "https://example.org/base?q=zabc#ref=zz"
+ },
+ {
+  "input": "https://example.org/base?q={abc#ref={z",
+  "expected": "https://example.org/base?q={abc#ref={z"
+ },
+ {
+  "input": "https://example.org/base?q=|abc#ref=|z",
+  "expected": "https://example.org/base?q=|abc#ref=|z"
+ },
+ {
+  "input": "https://example.org/base?q=}abc#ref=}z",
+  "expected": "https://example.org/base?q=}abc#ref=}z"
+ },
+ {
+  "input": "https://example.org/base?q=~abc#ref=~z",
+  "expected": "https://example.org/base?q=~abc#ref=~z"
+ },
+ {
+  "input": "https://example.org/base?q=\"<>?@@{#+[|<>\"x",
+  "expected": "https://example.org/base?q=%22%3C%3E?@@{#+[|%3C%3E%22x"
+ },
+ {
+  "input": "https://example.org/base?q=? &'%2F:#^@<><> x",
+  "expected": "https://example.org/base?q=?%20&%27%2F:#^@%3C%3E%3C%3E%20x"
+ },
+ {
+  "input": "https://example.org/base?q=['@}+}#%2e|日本語%2F%2ex",
+  "expected": "https://example.org/base?q=[%27@}+}#%2e|%E6%97%A5%E6%9C%AC%E8%AA%9E%2F%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=+=%41%x}%2e[#á/'=日本語x",
+  "expected": "https://example.org/base?q=+=%41%x}%2e[#%C3%A1/'=%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q='\"{=? #'`日本語?%41%xx",
+  "expected": "https://example.org/base?q=%27%22{=?%20#'%60%E6%97%A5%E6%9C%AC%E8%AA%9E?%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=`}%2e+<>+#[%2e^%41%xáx",
+  "expected": "https://example.org/base?q=`}%2e+%3C%3E+#[%2e^%41%x%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q={😀|`}|# 日本語\"%2F|x",
+  "expected": "https://example.org/base?q={%F0%9F%98%80|`}|#%20%E6%97%A5%E6%9C%AC%E8%AA%9E%22%2F|x"
+ },
+ {
+  "input": "https://example.org/base?q==%2e }%41%x\\#&]日本語^%41%xx",
+  "expected": "https://example.org/base?q==%2e%20}%41%x\\#&]%E6%97%A5%E6%9C%AC%E8%AA%9E^%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=@'=\"[|#=%41%x@\"日本語x",
+  "expected": "https://example.org/base?q=@%27=%22[|#=%41%x@%22%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=^]%2e {%2e#}`]\\?x",
+  "expected": "https://example.org/base?q=^]%2e%20{%2e#}%60]\\?x"
+ },
+ {
+  "input": "https://example.org/base?q=^//:@{#%41%x`?^+x",
+  "expected": "https://example.org/base?q=^//:@{#%41%x%60?^+x"
+ },
+ {
+  "input": "https://example.org/base?q=}<>+%2e#%41%x#':?<>'x",
+  "expected": "https://example.org/base?q=}%3C%3E+%2e#%41%x#':?%3C%3E'x"
+ },
+ {
+  "input": "https://example.org/base?q=á'\":á😀#]<>:?<>x",
+  "expected": "https://example.org/base?q=%C3%A1%27%22:%C3%A1%F0%9F%98%80#]%3C%3E:?%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=`<>^[%2e'#]+!<>|x",
+  "expected": "https://example.org/base?q=`%3C%3E^[%2e%27#]+!%3C%3E|x"
+ },
+ {
+  "input": "https://example.org/base?q=:😀😀\"%41%x@#!:@}`x",
+  "expected": "https://example.org/base?q=:%F0%9F%98%80%F0%9F%98%80%22%41%x@#!:@}%60x"
+ },
+ {
+  "input": "https://example.org/base?q=|+^á{`#😀á!}\"x",
+  "expected": "https://example.org/base?q=|+^%C3%A1{`#%F0%9F%98%80%C3%A1!}%22x"
+ },
+ {
+  "input": "https://example.org/base?q=😀`áá#+#@}!<>{x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80`%C3%A1%C3%A1#+#@}!%3C%3E{x"
+ },
+ {
+  "input": "https://example.org/base?q=#|😀😀=|#😀{ !&x",
+  "expected": "https://example.org/base?q=#|%F0%9F%98%80%F0%9F%98%80=|#%F0%9F%98%80{%20!&x"
+ },
+ {
+  "input": "https://example.org/base?q=@?+?}%41%x#!?😀{:x",
+  "expected": "https://example.org/base?q=@?+?}%41%x#!?%F0%9F%98%80{:x"
+ },
+ {
+  "input": "https://example.org/base?q=+||%41%x{%2F#+[#@😀x",
+  "expected": "https://example.org/base?q=+||%41%x{%2F#+[#@%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=😀%2F:\"#<>#{%41%x😀#/x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%2F:%22#%3C%3E#{%41%x%F0%9F%98%80#/x"
+ },
+ {
+  "input": "https://example.org/base?q=//+%41%x @#%41%x{!😀[x",
+  "expected": "https://example.org/base?q=//+%41%x%20@#%41%x{!%F0%9F%98%80[x"
+ },
+ {
+  "input": "https://example.org/base?q=++á!<>á#]日本語`['x",
+  "expected": "https://example.org/base?q=++%C3%A1!%3C%3E%C3%A1#]%E6%97%A5%E6%9C%AC%E8%AA%9E%60['x"
+ },
+ {
+  "input": "https://example.org/base?q=@\\/😀+!#@%2F=[=x",
+  "expected": "https://example.org/base?q=@\\/%F0%9F%98%80+!#@%2F=[=x"
+ },
+ {
+  "input": "https://example.org/base?q=\"%41%x=\\|:#/!\\'#x",
+  "expected": "https://example.org/base?q=%22%41%x=\\|:#/!\\'#x"
+ },
+ {
+  "input": "https://example.org/base?q=}%2e{á\"=#日本語} ^{x",
+  "expected": "https://example.org/base?q=}%2e{%C3%A1%22=#%E6%97%A5%E6%9C%AC%E8%AA%9E}%20^{x"
+ },
+ {
+  "input": "https://example.org/base?q=á+`{`á##?#&}x",
+  "expected": "https://example.org/base?q=%C3%A1+`{`%C3%A1##?#&}x"
+ },
+ {
+  "input": "https://example.org/base?q=!á&#😀^#'%41%x^[}x",
+  "expected": "https://example.org/base?q=!%C3%A1&#%F0%9F%98%80^#'%41%x^[}x"
+ },
+ {
+  "input": "https://example.org/base?q=!日本語 ]?^#á^}`%41%xx",
+  "expected": "https://example.org/base?q=!%E6%97%A5%E6%9C%AC%E8%AA%9E%20]?^#%C3%A1^}%60%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q='<>@ @\\#[ }`%2Fx",
+  "expected": "https://example.org/base?q=%27%3C%3E@%20@\\#[%20}%60%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=^[[\\`😀#%2F#á@`x",
+  "expected": "https://example.org/base?q=^[[\\`%F0%9F%98%80#%2F#%C3%A1@%60x"
+ },
+ {
+  "input": "https://example.org/base?q=``á#%2e}#]\"]!:x",
+  "expected": "https://example.org/base?q=``%C3%A1#%2e}#]%22]!:x"
+ },
+ {
+  "input": "https://example.org/base?q=&?á? `#@/%2F\"|x",
+  "expected": "https://example.org/base?q=&?%C3%A1?%20`#@/%2F%22|x"
+ },
+ {
+  "input": "https://example.org/base?q=&<>%41%x#%2F #日本語 [\\!x",
+  "expected": "https://example.org/base?q=&%3C%3E%41%x#%2F%20#%E6%97%A5%E6%9C%AC%E8%AA%9E%20[\\!x"
+ },
+ {
+  "input": "https://example.org/base?q=!}%41%x@!##😀`日本語^+x",
+  "expected": "https://example.org/base?q=!}%41%x@!##%F0%9F%98%80%60%E6%97%A5%E6%9C%AC%E8%AA%9E^+x"
+ },
+ {
+  "input": "https://example.org/base?q=}😀&|\\[#%2F[{]😀x",
+  "expected": "https://example.org/base?q=}%F0%9F%98%80&|\\[#%2F[{]%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=}=::[:## 日本語?😀x",
+  "expected": "https://example.org/base?q=}=::[:##%20%E6%97%A5%E6%9C%AC%E8%AA%9E?%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q= #\"+`?#/:日本語/?x",
+  "expected": "https://example.org/base?q=%20#%22+%60?#/:%E6%97%A5%E6%9C%AC%E8%AA%9E/?x"
+ },
+ {
+  "input": "https://example.org/base?q='#^&<>{#]'+@/x",
+  "expected": "https://example.org/base?q=%27#^&%3C%3E{#]'+@/x"
+ },
+ {
+  "input": "https://example.org/base?q=![{{'?#}[{&!x",
+  "expected": "https://example.org/base?q=![{{%27?#}[{&!x"
+ },
+ {
+  "input": "https://example.org/base?q=:\"[ ^:#@/|\\{x",
+  "expected": "https://example.org/base?q=:%22[%20^:#@/|\\{x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x|^&\"##+&^|\"x",
+  "expected": "https://example.org/base?q=%41%x|^&%22##+&^|%22x"
+ },
+ {
+  "input": "https://example.org/base?q=][!{?/#<>[=+!x",
+  "expected": "https://example.org/base?q=][!{?/#%3C%3E[=+!x"
+ },
+ {
+  "input": "https://example.org/base?q=?'<><>\\'#]`/=😀x",
+  "expected": "https://example.org/base?q=?%27%3C%3E%3C%3E\\%27#]%60/=%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=^^[|á%2F#日本語 +@%2Fx",
+  "expected": "https://example.org/base?q=^^[|%C3%A1%2F#%E6%97%A5%E6%9C%AC%E8%AA%9E%20+@%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=^<>\"^#日本語#`😀/|%2ex",
+  "expected": "https://example.org/base?q=^%3C%3E%22^#%E6%97%A5%E6%9C%AC%E8%AA%9E#%60%F0%9F%98%80/|%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=]%2F?日本語\\%2F#}%2F:<>'x",
+  "expected": "https://example.org/base?q=]%2F?%E6%97%A5%E6%9C%AC%E8%AA%9E\\%2F#}%2F:%3C%3E'x"
+ },
+ {
+  "input": "https://example.org/base?q=@:%2e日本語[/#\"`+{/x",
+  "expected": "https://example.org/base?q=@:%2e%E6%97%A5%E6%9C%AC%E8%AA%9E[/#%22%60+{/x"
+ },
+ {
+  "input": "https://example.org/base?q=`%2Fá'<>`#<>{+@}x",
+  "expected": "https://example.org/base?q=`%2F%C3%A1%27%3C%3E`#%3C%3E{+@}x"
+ },
+ {
+  "input": "https://example.org/base?q=\"á&%2e|[#|%41%x^@日本語x",
+  "expected": "https://example.org/base?q=%22%C3%A1&%2e|[#|%41%x^@%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@}\"|:##/\\\"^:x",
+  "expected": "https://example.org/base?q=@}%22|:##/\\%22^:x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e😀\"}}|#'#日本語 {x",
+  "expected": "https://example.org/base?q=%2e%F0%9F%98%80%22}}|#'#%E6%97%A5%E6%9C%AC%E8%AA%9E%20{x"
+ },
+ {
+  "input": "https://example.org/base?q=|%2F[?#日本語#^\"日本語&]x",
+  "expected": "https://example.org/base?q=|%2F[?#%E6%97%A5%E6%9C%AC%E8%AA%9E#^%22%E6%97%A5%E6%9C%AC%E8%AA%9E&]x"
+ },
+ {
+  "input": "https://example.org/base?q=`/!%2e+:#%2F]á]=x",
+  "expected": "https://example.org/base?q=`/!%2e+:#%2F]%C3%A1]=x"
+ },
+ {
+  "input": "https://example.org/base?q=]😀&=%2e%2e#\"%2e %2F`x",
+  "expected": "https://example.org/base?q=]%F0%9F%98%80&=%2e%2e#%22%2e%20%2F%60x"
+ },
+ {
+  "input": "https://example.org/base?q=]+ }/\\#/#&?[x",
+  "expected": "https://example.org/base?q=]+%20}/\\#/#&?[x"
+ },
+ {
+  "input": "https://example.org/base?q=]<>[:&%41%x#[%2e\\日本語}x",
+  "expected": "https://example.org/base?q=]%3C%3E[:&%41%x#[%2e\\%E6%97%A5%E6%9C%AC%E8%AA%9E}x"
+ },
+ {
+  "input": "https://example.org/base?q=:{={á%2F#%41%x?&}áx",
+  "expected": "https://example.org/base?q=:{={%C3%A1%2F#%41%x?&}%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=]/+\"] #%2F<>!😀#x",
+  "expected": "https://example.org/base?q=]/+%22]%20#%2F%3C%3E!%F0%9F%98%80#x"
+ },
+ {
+  "input": "https://example.org/base?q=#[ @?}#/] '|x",
+  "expected": "https://example.org/base?q=#[%20@?}#/]%20'|x"
+ },
+ {
+  "input": "https://example.org/base?q=`<>!\" /#]日本語!<><>x",
+  "expected": "https://example.org/base?q=`%3C%3E!%22%20/#]%E6%97%A5%E6%9C%AC%E8%AA%9E!%3C%3E%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=日本語{`@/=#[`áá%2Fx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E{`@/=#[%60%C3%A1%C3%A1%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=]<>{}=😀#=á`á/x",
+  "expected": "https://example.org/base?q=]%3C%3E{}=%F0%9F%98%80#=%C3%A1%60%C3%A1/x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語[<>//日本語#\"á:?#x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E[%3C%3E//%E6%97%A5%E6%9C%AC%E8%AA%9E#%22%C3%A1:?#x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語@??日本語:#:@:á&x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E@??%E6%97%A5%E6%9C%AC%E8%AA%9E:#:@:%C3%A1&x"
+ },
+ {
+  "input": "https://example.org/base?q=\\/\"^á&#+!@=[x",
+  "expected": "https://example.org/base?q=\\/%22^%C3%A1&#+!@=[x"
+ },
+ {
+  "input": "https://example.org/base?q==!=}<>/#<>|{!'x",
+  "expected": "https://example.org/base?q==!=}%3C%3E/#%3C%3E|{!'x"
+ },
+ {
+  "input": "https://example.org/base?q==%2e:=%2Fá#?{{^!x",
+  "expected": "https://example.org/base?q==%2e:=%2F%C3%A1#?{{^!x"
+ },
+ {
+  "input": "https://example.org/base?q={<>'+^'#%2F':/|x",
+  "expected": "https://example.org/base?q={%3C%3E%27+^%27#%2F':/|x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語日本語á :}#%41%xá}:=x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%20:}#%41%x%C3%A1}:=x"
+ },
+ {
+  "input": "https://example.org/base?q=@}日本語`@ ##}日本語]áx",
+  "expected": "https://example.org/base?q=@}%E6%97%A5%E6%9C%AC%E8%AA%9E`@%20##}%E6%97%A5%E6%9C%AC%E8%AA%9E]%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語?\\/%2e:#]%41%x日本語`}x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E?\\/%2e:#]%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E%60}x"
+ },
+ {
+  "input": "https://example.org/base?q=á😀{@@%2e#/]@[日本語x",
+  "expected": "https://example.org/base?q=%C3%A1%F0%9F%98%80{@@%2e#/]@[%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@%2F/`?+#&]\\? x",
+  "expected": "https://example.org/base?q=@%2F/`?+#&]\\?%20x"
+ },
+ {
+  "input": "https://example.org/base?q=<> #{+ #á!++?x",
+  "expected": "https://example.org/base?q=%3C%3E%20#{+%20#%C3%A1!++?x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e @&#😀#`\"| %41%xx",
+  "expected": "https://example.org/base?q=%2e%20@&#%F0%9F%98%80#%60%22|%20%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=#\"%2F!@/#\"[`\" x",
+  "expected": "https://example.org/base?q=#%22%2F!@/#%22[%60%22%20x"
+ },
+ {
+  "input": "https://example.org/base?q=``]}`^#@日本語@ááx",
+  "expected": "https://example.org/base?q=``]}`^#@%E6%97%A5%E6%9C%AC%E8%AA%9E@%C3%A1%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=😀+/%2F\\^#}:}\"%41%xx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80+/%2F\\^#}:}%22%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=á ^+'+#!| <>áx",
+  "expected": "https://example.org/base?q=%C3%A1%20^+%27+#!|%20%3C%3E%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=}^\"<>@{#<>:%2F}áx",
+  "expected": "https://example.org/base?q=}^%22%3C%3E@{#%3C%3E:%2F}%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=[//'==#/<>%2e%2F😀x",
+  "expected": "https://example.org/base?q=[//%27==#/%3C%3E%2e%2F%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q={?日本語'\"%2e#\"%2F\"\\+x",
+  "expected": "https://example.org/base?q={?%E6%97%A5%E6%9C%AC%E8%AA%9E%27%22%2e#%22%2F%22\\+x"
+ },
+ {
+  "input": "https://example.org/base?q= `%41%x^|=#😀]😀! x",
+  "expected": "https://example.org/base?q=%20`%41%x^|=#%F0%9F%98%80]%F0%9F%98%80!%20x"
+ },
+ {
+  "input": "https://example.org/base?q='á:=%2F\\#%2F#\"``x",
+  "expected": "https://example.org/base?q=%27%C3%A1:=%2F\\#%2F#%22%60%60x"
+ },
+ {
+  "input": "https://example.org/base?q=?+%2F !%41%x#=['/áx",
+  "expected": "https://example.org/base?q=?+%2F%20!%41%x#=['/%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=<><>{&^|#\\!#:^x",
+  "expected": "https://example.org/base?q=%3C%3E%3C%3E{&^|#\\!#:^x"
+ },
+ {
+  "input": "https://example.org/base?q=@?}'&\"#@%2e\" #x",
+  "expected": "https://example.org/base?q=@?}%27&%22#@%2e%22%20#x"
+ },
+ {
+  "input": "https://example.org/base?q=^`😀?}+#<>[^ +x",
+  "expected": "https://example.org/base?q=^`%F0%9F%98%80?}+#%3C%3E[^%20+x"
+ },
+ {
+  "input": "https://example.org/base?q=/]😀`:`#}|#%2F😀x",
+  "expected": "https://example.org/base?q=/]%F0%9F%98%80`:`#}|#%2F%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q==@ %2e#!#+\"|[áx",
+  "expected": "https://example.org/base?q==@%20%2e#!#+%22|[%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=<>\"]+<>}#+]? &x",
+  "expected": "https://example.org/base?q=%3C%3E%22]+%3C%3E}#+]?%20&x"
+ },
+ {
+  "input": "https://example.org/base?q=}^&|{@#日本語`[á!x",
+  "expected": "https://example.org/base?q=}^&|{@#%E6%97%A5%E6%9C%AC%E8%AA%9E%60[%C3%A1!x"
+ },
+ {
+  "input": "https://example.org/base?q=\\\"?`\"\\# !: [x",
+  "expected": "https://example.org/base?q=\\%22?`%22\\#%20!:%20[x"
+ },
+ {
+  "input": "https://example.org/base?q=& +:]^#%2e|!日本語%2ex",
+  "expected": "https://example.org/base?q=&%20+:]^#%2e|!%E6%97%A5%E6%9C%AC%E8%AA%9E%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2Fá! ?:#日本語!#=:x",
+  "expected": "https://example.org/base?q=%2F%C3%A1!%20?:#%E6%97%A5%E6%9C%AC%E8%AA%9E!#=:x"
+ },
+ {
+  "input": "https://example.org/base?q=#'|[]\\#[ }/%2Fx",
+  "expected": "https://example.org/base?q=#'|[]\\#[%20}/%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q='@]&á=#:%2e!%41%x<>x",
+  "expected": "https://example.org/base?q=%27@]&%C3%A1=#:%2e!%41%x%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=á%41%x^日本語 }#%41%x%2e %2F:x",
+  "expected": "https://example.org/base?q=%C3%A1%41%x^%E6%97%A5%E6%9C%AC%E8%AA%9E%20}#%41%x%2e%20%2F:x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F%41%x|?%2F!#\"!:á:x",
+  "expected": "https://example.org/base?q=%2F%41%x|?%2F!#%22!:%C3%A1:x"
+ },
+ {
+  "input": "https://example.org/base?q='\"+#日本語日本語#%2e|<><>\"x",
+  "expected": "https://example.org/base?q=%27%22+#%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E#%2e|%3C%3E%3C%3E%22x"
+ },
+ {
+  "input": "https://example.org/base?q=@/&á'<>#😀+%41%x%2e%2ex",
+  "expected": "https://example.org/base?q=@/&%C3%A1%27%3C%3E#%F0%9F%98%80+%41%x%2e%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=日本語%2e ]^😀#:`%2F+%41%xx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%2e%20]^%F0%9F%98%80#:%60%2F+%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=:'@`á?#%41%x%2F^日本語%2ex",
+  "expected": "https://example.org/base?q=:%27@`%C3%A1?#%41%x%2F^%E6%97%A5%E6%9C%AC%E8%AA%9E%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=\"?á=:<>#\"日本語\\日本語]x",
+  "expected": "https://example.org/base?q=%22?%C3%A1=:%3C%3E#%22%E6%97%A5%E6%9C%AC%E8%AA%9E\\%E6%97%A5%E6%9C%AC%E8%AA%9E]x"
+ },
+ {
+  "input": "https://example.org/base?q=:@'`#}##|日本語%41%x#x",
+  "expected": "https://example.org/base?q=:@%27`#}##|%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#x"
+ },
+ {
+  "input": "https://example.org/base?q=<>`%41%x😀###%41%x^#日本語@x",
+  "expected": "https://example.org/base?q=%3C%3E`%41%x%F0%9F%98%80###%41%x^#%E6%97%A5%E6%9C%AC%E8%AA%9E@x"
+ },
+ {
+  "input": "https://example.org/base?q=#|##\"%2F#\"@%41%x| x",
+  "expected": "https://example.org/base?q=#|##%22%2F#%22@%41%x|%20x"
+ },
+ {
+  "input": "https://example.org/base?q=}[日本語&^<>#'{ %2e%41%xx",
+  "expected": "https://example.org/base?q=}[%E6%97%A5%E6%9C%AC%E8%AA%9E&^%3C%3E#'{%20%2e%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=}+]@&@#á^}日本語%41%xx",
+  "expected": "https://example.org/base?q=}+]@&@#%C3%A1^}%E6%97%A5%E6%9C%AC%E8%AA%9E%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=}á😀/<>?#<>&?{'x",
+  "expected": "https://example.org/base?q=}%C3%A1%F0%9F%98%80/%3C%3E?#%3C%3E&?{'x"
+ },
+ {
+  "input": "https://example.org/base?q=😀{:!/\"#' +á+x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80{:!/%22#'%20+%C3%A1+x"
+ },
+ {
+  "input": "https://example.org/base?q={\\'@^^#{%2e%2e``x",
+  "expected": "https://example.org/base?q={\\%27@^^#{%2e%2e%60%60x"
+ },
+ {
+  "input": "https://example.org/base?q=\\á}!<>`#\"<>@`%41%xx",
+  "expected": "https://example.org/base?q=\\%C3%A1}!%3C%3E`#%22%3C%3E@%60%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q= #%41%x?\"%2F#&á[:}x",
+  "expected": "https://example.org/base?q=%20#%41%x?%22%2F#&%C3%A1[:}x"
+ },
+ {
+  "input": "https://example.org/base?q= &{'+/#/!|\"日本語x",
+  "expected": "https://example.org/base?q=%20&{%27+/#/!|%22%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=!á?日本語+]#😀\":'<>x",
+  "expected": "https://example.org/base?q=!%C3%A1?%E6%97%A5%E6%9C%AC%E8%AA%9E+]#%F0%9F%98%80%22:'%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2F!!%2F`[#\\|&=?x",
+  "expected": "https://example.org/base?q=%2F!!%2F`[#\\|&=?x"
+ },
+ {
+  "input": "https://example.org/base?q=+#😀%41%x %2F#|?{😀{x",
+  "expected": "https://example.org/base?q=+#%F0%9F%98%80%41%x%20%2F#|?{%F0%9F%98%80{x"
+ },
+ {
+  "input": "https://example.org/base?q=}]  !?#😀😀[![x",
+  "expected": "https://example.org/base?q=}]%20%20!?#%F0%9F%98%80%F0%9F%98%80[![x"
+ },
+ {
+  "input": "https://example.org/base?q=#=\"\"&<>#+{^#:x",
+  "expected": "https://example.org/base?q=#=%22%22&%3C%3E#+{^#:x"
+ },
+ {
+  "input": "https://example.org/base?q=!\"\"=}'#á{😀!{x",
+  "expected": "https://example.org/base?q=!%22%22=}%27#%C3%A1{%F0%9F%98%80!{x"
+ },
+ {
+  "input": "https://example.org/base?q=á@@:{%2e#á''\"#x",
+  "expected": "https://example.org/base?q=%C3%A1@@:{%2e#%C3%A1''%22#x"
+ },
+ {
+  "input": "https://example.org/base?q=?^\"^<>|#}|&@|x",
+  "expected": "https://example.org/base?q=?^%22^%3C%3E|#}|&@|x"
+ },
+ {
+  "input": "https://example.org/base?q=]+#&'%2e#=%2F%2e+%2Fx",
+  "expected": "https://example.org/base?q=]+#&'%2e#=%2F%2e+%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q={%41%x+@日本語😀#/=\\:`x",
+  "expected": "https://example.org/base?q={%41%x+@%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80#/=\\:%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F😀[%41%x😀`#]/😀#%2Fx",
+  "expected": "https://example.org/base?q=%2F%F0%9F%98%80[%41%x%F0%9F%98%80`#]/%F0%9F%98%80#%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=@'+ '\\#@!&á'x",
+  "expected": "https://example.org/base?q=@%27+%20%27\\#@!&%C3%A1'x"
+ },
+ {
+  "input": "https://example.org/base?q=😀 á&!<># #%41%x{😀x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%20%C3%A1&!%3C%3E#%20#%41%x{%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=']&%41%x}<>#=\\`\"=x",
+  "expected": "https://example.org/base?q=%27]&%41%x}%3C%3E#=\\%60%22=x"
+ },
+ {
+  "input": "https://example.org/base?q=á&[==|#`: %2e^x",
+  "expected": "https://example.org/base?q=%C3%A1&[==|#%60:%20%2e^x"
+ },
+ {
+  "input": "https://example.org/base?q=\\日本語 |]]#+[#&\\x",
+  "expected": "https://example.org/base?q=\\%E6%97%A5%E6%9C%AC%E8%AA%9E%20|]]#+[#&\\x"
+ },
+ {
+  "input": "https://example.org/base?q=😀 ]+]<>#| %2F\"日本語x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%20]+]%3C%3E#|%20%2F%22%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x/<>@:{#&'\"{%41%xx",
+  "expected": "https://example.org/base?q=%41%x/%3C%3E@:{#&'%22{%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=&:[á😀^#'!!=#x",
+  "expected": "https://example.org/base?q=&:[%C3%A1%F0%9F%98%80^#'!!=#x"
+ },
+ {
+  "input": "https://example.org/base?q=|}%2e#@!#\"&#'&x",
+  "expected": "https://example.org/base?q=|}%2e#@!#%22&#'&x"
+ },
+ {
+  "input": "https://example.org/base?q=[%2e}[ \"#'}^?`x",
+  "expected": "https://example.org/base?q=[%2e}[%20%22#'}^?%60x"
+ },
+ {
+  "input": "https://example.org/base?q==!日本語%2e%2F]#{{ 😀+x",
+  "expected": "https://example.org/base?q==!%E6%97%A5%E6%9C%AC%E8%AA%9E%2e%2F]#{{%20%F0%9F%98%80+x"
+ },
+ {
+  "input": "https://example.org/base?q==}?[á{#:#/[\\x",
+  "expected": "https://example.org/base?q==}?[%C3%A1{#:#/[\\x"
+ },
+ {
+  "input": "https://example.org/base?q= \\}😀%2F<>#\\<>]#!x",
+  "expected": "https://example.org/base?q=%20\\}%F0%9F%98%80%2F%3C%3E#\\%3C%3E]#!x"
+ },
+ {
+  "input": "https://example.org/base?q=+@[<>\"##/:😀\\áx",
+  "expected": "https://example.org/base?q=+@[%3C%3E%22##/:%F0%9F%98%80\\%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=@^[日本語}##``?^日本語x",
+  "expected": "https://example.org/base?q=@^[%E6%97%A5%E6%9C%AC%E8%AA%9E}##%60%60?^%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=^á\\&`😀#\\|😀 \"x",
+  "expected": "https://example.org/base?q=^%C3%A1\\&`%F0%9F%98%80#\\|%F0%9F%98%80%20%22x"
+ },
+ {
+  "input": "https://example.org/base?q=}á{] {#!]]=<>x",
+  "expected": "https://example.org/base?q=}%C3%A1{]%20{#!]]=%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@&%2e^#%2F#%2F&\"#\"x",
+  "expected": "https://example.org/base?q=@&%2e^#%2F#%2F&%22#%22x"
+ },
+ {
+  "input": "https://example.org/base?q=}}^]?{#]+ |😀x",
+  "expected": "https://example.org/base?q=}}^]?{#]+%20|%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\"?%41%x[`\"#\"+<>😀}x",
+  "expected": "https://example.org/base?q=%22?%41%x[`%22#%22+%3C%3E%F0%9F%98%80}x"
+ },
+ {
+  "input": "https://example.org/base?q=+/'áá\\#+?+日本語?x",
+  "expected": "https://example.org/base?q=+/%27%C3%A1%C3%A1\\#+?+%E6%97%A5%E6%9C%AC%E8%AA%9E?x"
+ },
+ {
+  "input": "https://example.org/base?q=\"{:%2F:%2F#/`{@<>x",
+  "expected": "https://example.org/base?q=%22{:%2F:%2F#/%60{@%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=á?[?日本語=#??<>]}x",
+  "expected": "https://example.org/base?q=%C3%A1?[?%E6%97%A5%E6%9C%AC%E8%AA%9E=#??%3C%3E]}x"
+ },
+ {
+  "input": "https://example.org/base?q=\"%2e %2F%2e日本語#'%41%x]<>^x",
+  "expected": "https://example.org/base?q=%22%2e%20%2F%2e%E6%97%A5%E6%9C%AC%E8%AA%9E#'%41%x]%3C%3E^x"
+ },
+ {
+  "input": "https://example.org/base?q=]|á?{<>#}]^#|x",
+  "expected": "https://example.org/base?q=]|%C3%A1?{%3C%3E#}]^#|x"
+ },
+ {
+  "input": "https://example.org/base?q=:{<>\":%41%x#=}@:^x",
+  "expected": "https://example.org/base?q=:{%3C%3E%22:%41%x#=}@:^x"
+ },
+ {
+  "input": "https://example.org/base?q==:%2F[= #^=&/:x",
+  "expected": "https://example.org/base?q==:%2F[=%20#^=&/:x"
+ },
+ {
+  "input": "https://example.org/base?q=|[\"<>/?#}+%2F😀!x",
+  "expected": "https://example.org/base?q=|[%22%3C%3E/?#}+%2F%F0%9F%98%80!x"
+ },
+ {
+  "input": "https://example.org/base?q=😀<>%2e&!##}#&<>😀x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%3C%3E%2e&!##}#&%3C%3E%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=@\"=!%2e|#%2F`` =x",
+  "expected": "https://example.org/base?q=@%22=!%2e|#%2F%60%60%20=x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x\"|%2F`'#\"}^}日本語x",
+  "expected": "https://example.org/base?q=%41%x%22|%2F`%27#%22}^}%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=[/:!\\'#<> \"]\\x",
+  "expected": "https://example.org/base?q=[/:!\\%27#%3C%3E%20%22]\\x"
+ },
+ {
+  "input": "https://example.org/base?q='@[?? #:\\á'/x",
+  "expected": "https://example.org/base?q=%27@[??%20#:\\%C3%A1'/x"
+ },
+ {
+  "input": "https://example.org/base?q=#\"á!@{#{|?á{x",
+  "expected": "https://example.org/base?q=#%22%C3%A1!@{#{|?%C3%A1{x"
+ },
+ {
+  "input": "https://example.org/base?q=:&á:^&#& |%2F\\x",
+  "expected": "https://example.org/base?q=:&%C3%A1:^&#&%20|%2F\\x"
+ },
+ {
+  "input": "https://example.org/base?q=] |^á}#%2e&`á#x",
+  "expected": "https://example.org/base?q=]%20|^%C3%A1}#%2e&%60%C3%A1#x"
+ },
+ {
+  "input": "https://example.org/base?q=😀+!|á##á+日本語😀[x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80+!|%C3%A1##%C3%A1+%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80[x"
+ },
+ {
+  "input": "https://example.org/base?q=&]+[#%2F##}#&&x",
+  "expected": "https://example.org/base?q=&]+[#%2F##}#&&x"
+ },
+ {
+  "input": "https://example.org/base?q=\\@/:😀[##<>á😀<>x",
+  "expected": "https://example.org/base?q=\\@/:%F0%9F%98%80[##%3C%3E%C3%A1%F0%9F%98%80%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=/#日本語]& #á^@=}x",
+  "expected": "https://example.org/base?q=/#%E6%97%A5%E6%9C%AC%E8%AA%9E]&%20#%C3%A1^@=}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F 日本語^{/#@+&'😀x",
+  "expected": "https://example.org/base?q=%2F%20%E6%97%A5%E6%9C%AC%E8%AA%9E^{/#@+&'%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\日本語&\\&`# `'%41%x#x",
+  "expected": "https://example.org/base?q=\\%E6%97%A5%E6%9C%AC%E8%AA%9E&\\&`#%20%60'%41%x#x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語]?|&=#<>+!日本語%2Fx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E]?|&=#%3C%3E+!%E6%97%A5%E6%9C%AC%E8%AA%9E%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=`]\"^%41%x{#+:|[[x",
+  "expected": "https://example.org/base?q=`]%22^%41%x{#+:|[[x"
+ },
+ {
+  "input": "https://example.org/base?q=+`日本語}]%41%x#:日本語]\\`x",
+  "expected": "https://example.org/base?q=+`%E6%97%A5%E6%9C%AC%E8%AA%9E}]%41%x#:%E6%97%A5%E6%9C%AC%E8%AA%9E]\\%60x"
+ },
+ {
+  "input": "https://example.org/base?q=++á日本語'á#[ `[{x",
+  "expected": "https://example.org/base?q=++%C3%A1%E6%97%A5%E6%9C%AC%E8%AA%9E%27%C3%A1#[%20%60[{x"
+ },
+ {
+  "input": "https://example.org/base?q={!😀日本語:<>#|á]日本語😀x",
+  "expected": "https://example.org/base?q={!%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E:%3C%3E#|%C3%A1]%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\#😀\"😀^#%41%x!]@}x",
+  "expected": "https://example.org/base?q=\\#%F0%9F%98%80%22%F0%9F%98%80^#%41%x!]@}x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語\"😀@/`#\\/😀{!x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%22%F0%9F%98%80@/`#\\/%F0%9F%98%80{!x"
+ },
+ {
+  "input": "https://example.org/base?q= '?/á^##@##'x",
+  "expected": "https://example.org/base?q=%20%27?/%C3%A1^##@##'x"
+ },
+ {
+  "input": "https://example.org/base?q=[=%2F%2e/'#á+}?áx",
+  "expected": "https://example.org/base?q=[=%2F%2e/%27#%C3%A1+}?%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=| &/#!# á#/áx",
+  "expected": "https://example.org/base?q=|%20&/#!#%20%C3%A1#/%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=😀#/+/%2e#:^^%2e]x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80#/+/%2e#:^^%2e]x"
+ },
+ {
+  "input": "https://example.org/base?q=/ \\%2e\"`#`日本語:^日本語x",
+  "expected": "https://example.org/base?q=/%20\\%2e%22`#%60%E6%97%A5%E6%9C%AC%E8%AA%9E:^%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2e^日本語&[|#!'{!%2ex",
+  "expected": "https://example.org/base?q=%2e^%E6%97%A5%E6%9C%AC%E8%AA%9E&[|#!'{!%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=<> %41%x日本語%2e%2e#=&/:!x",
+  "expected": "https://example.org/base?q=%3C%3E%20%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E%2e%2e#=&/:!x"
+ },
+ {
+  "input": "https://example.org/base?q=+@+`&😀#]#[[!x",
+  "expected": "https://example.org/base?q=+@+`&%F0%9F%98%80#]#[[!x"
+ },
+ {
+  "input": "https://example.org/base?q='``=%2e!#á@|`日本語x",
+  "expected": "https://example.org/base?q=%27``=%2e!#%C3%A1@|%60%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=:%41%x}]:/#<> =+%2Fx",
+  "expected": "https://example.org/base?q=:%41%x}]:/#%3C%3E%20=+%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=😀á|😀#%41%x#}'á[\\x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%C3%A1|%F0%9F%98%80#%41%x#}'%C3%A1[\\x"
+ },
+ {
+  "input": "https://example.org/base?q=😀%41%x`:^`#:]/&+x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%41%x`:^`#:]/&+x"
+ },
+ {
+  "input": "https://example.org/base?q=\"/!/``#\"\"|😀!x",
+  "expected": "https://example.org/base?q=%22/!/``#%22%22|%F0%9F%98%80!x"
+ },
+ {
+  "input": "https://example.org/base?q=``:/:'#/}^#]x",
+  "expected": "https://example.org/base?q=``:/:%27#/}^#]x"
+ },
+ {
+  "input": "https://example.org/base?q=😀?`:\\!#?'#^@x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80?`:\\!#?'#^@x"
+ },
+ {
+  "input": "https://example.org/base?q=?%2F%2e|[=#=\"&[%41%xx",
+  "expected": "https://example.org/base?q=?%2F%2e|[=#=%22&[%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=%2e#\"日本語 }#[!<>%41%x x",
+  "expected": "https://example.org/base?q=%2e#%22%E6%97%A5%E6%9C%AC%E8%AA%9E%20}#[!%3C%3E%41%x%20x"
+ },
+ {
+  "input": "https://example.org/base?q=[<>`=?[#%2F'/=?x",
+  "expected": "https://example.org/base?q=[%3C%3E`=?[#%2F'/=?x"
+ },
+ {
+  "input": "https://example.org/base?q=?#😀%2F|á#/{|[áx",
+  "expected": "https://example.org/base?q=?#%F0%9F%98%80%2F|%C3%A1#/{|[%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q='}}/<>]#?\\/%2F^x",
+  "expected": "https://example.org/base?q=%27}}/%3C%3E]#?\\/%2F^x"
+ },
+ {
+  "input": "https://example.org/base?q=]%2F=[\"`##%2e&!'x",
+  "expected": "https://example.org/base?q=]%2F=[%22`##%2e&!'x"
+ },
+ {
+  "input": "https://example.org/base?q=?%2e^<>+=#\"%2e+ %41%xx",
+  "expected": "https://example.org/base?q=?%2e^%3C%3E+=#%22%2e+%20%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q={%2F\" =日本語#\"😀| \\x",
+  "expected": "https://example.org/base?q={%2F%22%20=%E6%97%A5%E6%9C%AC%E8%AA%9E#%22%F0%9F%98%80|%20\\x"
+ },
+ {
+  "input": "https://example.org/base?q=?#%2eá\\<>#&'😀^{x",
+  "expected": "https://example.org/base?q=?#%2e%C3%A1\\%3C%3E#&'%F0%9F%98%80^{x"
+ },
+ {
+  "input": "https://example.org/base?q=&%41%x/#|=#<>[+^#x",
+  "expected": "https://example.org/base?q=&%41%x/#|=#%3C%3E[+^#x"
+ },
+ {
+  "input": "https://example.org/base?q=&!=<>/:#:^^+/x",
+  "expected": "https://example.org/base?q=&!=%3C%3E/:#:^^+/x"
+ },
+ {
+  "input": "https://example.org/base?q=}'%2F!á^#:[+/}x",
+  "expected": "https://example.org/base?q=}%27%2F!%C3%A1^#:[+/}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e}:日本語^ #日本語[%2F<>`x",
+  "expected": "https://example.org/base?q=%2e}:%E6%97%A5%E6%9C%AC%E8%AA%9E^%20#%E6%97%A5%E6%9C%AC%E8%AA%9E[%2F%3C%3E%60x"
+ },
+ {
+  "input": "https://example.org/base?q='=#\\|\\#{'=%41%x%41%xx",
+  "expected": "https://example.org/base?q=%27=#\\|\\#{'=%41%x%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=<>😀`\\%41%x😀#\"[&][x",
+  "expected": "https://example.org/base?q=%3C%3E%F0%9F%98%80`\\%41%x%F0%9F%98%80#%22[&][x"
+ },
+ {
+  "input": "https://example.org/base?q=|^{'%2e&#?<>&+[x",
+  "expected": "https://example.org/base?q=|^{%27%2e&#?%3C%3E&+[x"
+ },
+ {
+  "input": "https://example.org/base?q=]日本語'!日本語%41%x#@?  ?x",
+  "expected": "https://example.org/base?q=]%E6%97%A5%E6%9C%AC%E8%AA%9E%27!%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#@?%20%20?x"
+ },
+ {
+  "input": "https://example.org/base?q=á|<>|:%2F#+[]#|x",
+  "expected": "https://example.org/base?q=%C3%A1|%3C%3E|:%2F#+[]#|x"
+ },
+ {
+  "input": "https://example.org/base?q=}=á\"&?#{\\=[ x",
+  "expected": "https://example.org/base?q=}=%C3%A1%22&?#{\\=[%20x"
+ },
+ {
+  "input": "https://example.org/base?q==😀日本語%41%x{}#日本語%41%x<>ááx",
+  "expected": "https://example.org/base?q==%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x{}#%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x%3C%3E%C3%A1%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=\"/}'@]#[[%2F@}x",
+  "expected": "https://example.org/base?q=%22/}%27@]#[[%2F@}x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x%41%x#?=:#?\\\"'?x",
+  "expected": "https://example.org/base?q=%41%x%41%x#?=:#?\\%22'?x"
+ },
+ {
+  "input": "https://example.org/base?q=:\\/]<>\"#\"%41%x+|<>x",
+  "expected": "https://example.org/base?q=:\\/]%3C%3E%22#%22%41%x+|%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=`\"<>{&'#=/ &^x",
+  "expected": "https://example.org/base?q=`%22%3C%3E{&%27#=/%20&^x"
+ },
+ {
+  "input": "https://example.org/base?q=]/'\\[]#:/:##x",
+  "expected": "https://example.org/base?q=]/%27\\[]#:/:##x"
+ },
+ {
+  "input": "https://example.org/base?q=/\"|@^{#@`[{😀x",
+  "expected": "https://example.org/base?q=/%22|@^{#@%60[{%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=+&?\\!\\#\"}%2e}'x",
+  "expected": "https://example.org/base?q=+&?\\!\\#%22}%2e}'x"
+ },
+ {
+  "input": "https://example.org/base?q=<>`!\"} #{😀}=\"x",
+  "expected": "https://example.org/base?q=%3C%3E`!%22}%20#{%F0%9F%98%80}=%22x"
+ },
+ {
+  "input": "https://example.org/base?q='日本語[`<>{#😀?😀:&x",
+  "expected": "https://example.org/base?q=%27%E6%97%A5%E6%9C%AC%E8%AA%9E[`%3C%3E{#%F0%9F%98%80?%F0%9F%98%80:&x"
+ },
+ {
+  "input": "https://example.org/base?q=<>} ]@/#😀[{?|x",
+  "expected": "https://example.org/base?q=%3C%3E}%20]@/#%F0%9F%98%80[{?|x"
+ },
+ {
+  "input": "https://example.org/base?q=[/日本語:á|#\"[\\/+x",
+  "expected": "https://example.org/base?q=[/%E6%97%A5%E6%9C%AC%E8%AA%9E:%C3%A1|#%22[\\/+x"
+ },
+ {
+  "input": "https://example.org/base?q=^?' %41%x日本語#<>/日本語<>=x",
+  "expected": "https://example.org/base?q=^?%27%20%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E#%3C%3E/%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E=x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x日本語=😀&日本語#=á{/}x",
+  "expected": "https://example.org/base?q=%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E=%F0%9F%98%80&%E6%97%A5%E6%9C%AC%E8%AA%9E#=%C3%A1{/}x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%2F' :😀#/'=%2F@x",
+  "expected": "https://example.org/base?q=\\%2F%27%20:%F0%9F%98%80#/'=%2F@x"
+ },
+ {
+  "input": "https://example.org/base?q=`%41%x#%2e^日本語#}@]}{x",
+  "expected": "https://example.org/base?q=`%41%x#%2e^%E6%97%A5%E6%9C%AC%E8%AA%9E#}@]}{x"
+ },
+ {
+  "input": "https://example.org/base?q={/!:%41%x日本語#`| {/x",
+  "expected": "https://example.org/base?q={/!:%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E#%60|%20{/x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e:@日本語\\+#!:'á\"x",
+  "expected": "https://example.org/base?q=%2e:@%E6%97%A5%E6%9C%AC%E8%AA%9E\\+#!:'%C3%A1%22x"
+ },
+ {
+  "input": "https://example.org/base?q=@<>=|\"/#%41%x/!%41%x'x",
+  "expected": "https://example.org/base?q=@%3C%3E=|%22/#%41%x/!%41%x'x"
+ },
+ {
+  "input": "https://example.org/base?q=#á}^%2F@#%2F{+:&x",
+  "expected": "https://example.org/base?q=#%C3%A1}^%2F@#%2F{+:&x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e%41%x{}'[#::\"á\"x",
+  "expected": "https://example.org/base?q=%2e%41%x{}%27[#::%22%C3%A1%22x"
+ },
+ {
+  "input": "https://example.org/base?q=@| #日本語?#^á%41%x%41%x x",
+  "expected": "https://example.org/base?q=@|%20#%E6%97%A5%E6%9C%AC%E8%AA%9E?#^%C3%A1%41%x%41%x%20x"
+ },
+ {
+  "input": "https://example.org/base?q={#/á%2F%2e#&`%2F@'x",
+  "expected": "https://example.org/base?q={#/%C3%A1%2F%2e#&%60%2F@'x"
+ },
+ {
+  "input": "https://example.org/base?q=á:{#^\"#\"|!|<>x",
+  "expected": "https://example.org/base?q=%C3%A1:{#^%22#%22|!|%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@á'+^ #%2F& ^@x",
+  "expected": "https://example.org/base?q=@%C3%A1%27+^%20#%2F&%20^@x"
+ },
+ {
+  "input": "https://example.org/base?q=:###'!#]\"á:%2Fx",
+  "expected": "https://example.org/base?q=:###'!#]%22%C3%A1:%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=<><>^😀%41%x%2e#@á=[%2Fx",
+  "expected": "https://example.org/base?q=%3C%3E%3C%3E^%F0%9F%98%80%41%x%2e#@%C3%A1=[%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=&%41%x{|%2e&#😀|%2e'%2ex",
+  "expected": "https://example.org/base?q=&%41%x{|%2e&#%F0%9F%98%80|%2e'%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=&}:#/{##日本語'#&x",
+  "expected": "https://example.org/base?q=&}:#/{##%E6%97%A5%E6%9C%AC%E8%AA%9E'#&x"
+ },
+ {
+  "input": "https://example.org/base?q=<>+\"/%2F?#😀+@日本語?x",
+  "expected": "https://example.org/base?q=%3C%3E+%22/%2F?#%F0%9F%98%80+@%E6%97%A5%E6%9C%AC%E8%AA%9E?x"
+ },
+ {
+  "input": "https://example.org/base?q=|+\"\\=😀#`{😀[^x",
+  "expected": "https://example.org/base?q=|+%22\\=%F0%9F%98%80#%60{%F0%9F%98%80[^x"
+ },
+ {
+  "input": "https://example.org/base?q={={:\"@##@]!%2ex",
+  "expected": "https://example.org/base?q={={:%22@##@]!%2ex"
+ },
+ {
+  "input": "https://example.org/base?q==}+\\`%2F#😀^<>!&x",
+  "expected": "https://example.org/base?q==}+\\`%2F#%F0%9F%98%80^%3C%3E!&x"
+ },
+ {
+  "input": "https://example.org/base?q=&!\\:'!#&: |#x",
+  "expected": "https://example.org/base?q=&!\\:%27!#&:%20|#x"
+ },
+ {
+  "input": "https://example.org/base?q={`  !|#á}@'áx",
+  "expected": "https://example.org/base?q={`%20%20!|#%C3%A1}@'%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q='%2F/}//#=[?]!x",
+  "expected": "https://example.org/base?q=%27%2F/}//#=[?]!x"
+ },
+ {
+  "input": "https://example.org/base?q=😀日本語#%2e%2F]#@\"=&%2Fx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E#%2e%2F]#@%22=&%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=\"|{/`%41%x#@=]/!x",
+  "expected": "https://example.org/base?q=%22|{/`%41%x#@=]/!x"
+ },
+ {
+  "input": "https://example.org/base?q==\"\\}#%41%x#=%2F`\" x",
+  "expected": "https://example.org/base?q==%22\\}#%41%x#=%2F%60%22%20x"
+ },
+ {
+  "input": "https://example.org/base?q=[!|日本語<>/# 😀\"&#x",
+  "expected": "https://example.org/base?q=[!|%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E/#%20%F0%9F%98%80%22&#x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F%41%x\"á😀{#!😀{!\\x",
+  "expected": "https://example.org/base?q=%2F%41%x%22%C3%A1%F0%9F%98%80{#!%F0%9F%98%80{!\\x"
+ },
+ {
+  "input": "https://example.org/base?q=@^😀 @=#}+😀<>=x",
+  "expected": "https://example.org/base?q=@^%F0%9F%98%80%20@=#}+%F0%9F%98%80%3C%3E=x"
+ },
+ {
+  "input": "https://example.org/base?q={]<>}/%2e#`á%2F\":x",
+  "expected": "https://example.org/base?q={]%3C%3E}/%2e#%60%C3%A1%2F%22:x"
+ },
+ {
+  "input": "https://example.org/base?q=:%41%x`á:\\#&^{=%41%xx",
+  "expected": "https://example.org/base?q=:%41%x`%C3%A1:\\#&^{=%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=}%2e日本語]?<>#`+á/&x",
+  "expected": "https://example.org/base?q=}%2e%E6%97%A5%E6%9C%AC%E8%AA%9E]?%3C%3E#%60+%C3%A1/&x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F|]' `#<>|%2e@`x",
+  "expected": "https://example.org/base?q=%2F|]%27%20`#%3C%3E|%2e@%60x"
+ },
+ {
+  "input": "https://example.org/base?q=!|/+\\##`!}=!x",
+  "expected": "https://example.org/base?q=!|/+\\##%60!}=!x"
+ },
+ {
+  "input": "https://example.org/base?q=:日本語\\ ^日本語#%41%x[]%41%x%41%xx",
+  "expected": "https://example.org/base?q=:%E6%97%A5%E6%9C%AC%E8%AA%9E\\%20^%E6%97%A5%E6%9C%AC%E8%AA%9E#%41%x[]%41%x%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q={{!}+ #{:[<>\"x",
+  "expected": "https://example.org/base?q={{!}+%20#{:[%3C%3E%22x"
+ },
+ {
+  "input": "https://example.org/base?q=##%41%x%2e`%41%x#<>@%2e =x",
+  "expected": "https://example.org/base?q=##%41%x%2e%60%41%x#%3C%3E@%2e%20=x"
+ },
+ {
+  "input": "https://example.org/base?q=&^{:' #:'日本語=<>x",
+  "expected": "https://example.org/base?q=&^{:%27%20#:'%E6%97%A5%E6%9C%AC%E8%AA%9E=%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@/%2F}=[#+]`|#x",
+  "expected": "https://example.org/base?q=@/%2F}=[#+]%60|#x"
+ },
+ {
+  "input": "https://example.org/base?q=+<>`'^]#[?]á:x",
+  "expected": "https://example.org/base?q=+%3C%3E`%27^]#[?]%C3%A1:x"
+ },
+ {
+  "input": "https://example.org/base?q=^+\"[#|#{%2F😀??x",
+  "expected": "https://example.org/base?q=^+%22[#|#{%2F%F0%9F%98%80??x"
+ },
+ {
+  "input": "https://example.org/base?q=+日本語%2e%2e|^#\"`}]#x",
+  "expected": "https://example.org/base?q=+%E6%97%A5%E6%9C%AC%E8%AA%9E%2e%2e|^#%22%60}]#x"
+ },
+ {
+  "input": "https://example.org/base?q=}/á\\[%2e#`[#@:x",
+  "expected": "https://example.org/base?q=}/%C3%A1\\[%2e#%60[#@:x"
+ },
+ {
+  "input": "https://example.org/base?q=]|:^{{#+^ 😀&x",
+  "expected": "https://example.org/base?q=]|:^{{#+^%20%F0%9F%98%80&x"
+ },
+ {
+  "input": "https://example.org/base?q=<>[:%2F{]#%41%x}日本語={x",
+  "expected": "https://example.org/base?q=%3C%3E[:%2F{]#%41%x}%E6%97%A5%E6%9C%AC%E8%AA%9E={x"
+ },
+ {
+  "input": "https://example.org/base?q=}^á&[+#?!#&+x",
+  "expected": "https://example.org/base?q=}^%C3%A1&[+#?!#&+x"
+ },
+ {
+  "input": "https://example.org/base?q=:/á{\"+#{#\":/x",
+  "expected": "https://example.org/base?q=:/%C3%A1{%22+#{#%22:/x"
+ },
+ {
+  "input": "https://example.org/base?q==😀<>:%41%x@##:[%41%x\"x",
+  "expected": "https://example.org/base?q==%F0%9F%98%80%3C%3E:%41%x@##:[%41%x%22x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語+%2e%2e+=#日本語|^}+x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E+%2e%2e+=#%E6%97%A5%E6%9C%AC%E8%AA%9E|^}+x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F!%41%x\\|%2e#日本語{]@{x",
+  "expected": "https://example.org/base?q=%2F!%41%x\\|%2e#%E6%97%A5%E6%9C%AC%E8%AA%9E{]@{x"
+ },
+ {
+  "input": "https://example.org/base?q=\"<>\"'#%2F#?[@?]x",
+  "expected": "https://example.org/base?q=%22%3C%3E%22%27#%2F#?[@?]x"
+ },
+ {
+  "input": "https://example.org/base?q=!`@%41%x/ #😀{ @\\x",
+  "expected": "https://example.org/base?q=!`@%41%x/%20#%F0%9F%98%80{%20@\\x"
+ },
+ {
+  "input": "https://example.org/base?q=! /\"'`#&}`!&x",
+  "expected": "https://example.org/base?q=!%20/%22%27`#&}%60!&x"
+ },
+ {
+  "input": "https://example.org/base?q=]= @%2e😀#😀[]=}x",
+  "expected": "https://example.org/base?q=]=%20@%2e%F0%9F%98%80#%F0%9F%98%80[]=}x"
+ },
+ {
+  "input": "https://example.org/base?q=]|%2e#/^#<>@@|!x",
+  "expected": "https://example.org/base?q=]|%2e#/^#%3C%3E@@|!x"
+ },
+ {
+  "input": "https://example.org/base?q=]}+:}}#`&^ ^x",
+  "expected": "https://example.org/base?q=]}+:}}#%60&^%20^x"
+ },
+ {
+  "input": "https://example.org/base?q=!]/á^á#'+[%2e^x",
+  "expected": "https://example.org/base?q=!]/%C3%A1^%C3%A1#'+[%2e^x"
+ },
+ {
+  "input": "https://example.org/base?q=}}/%2F?{#'['=!x",
+  "expected": "https://example.org/base?q=}}/%2F?{#'['=!x"
+ },
+ {
+  "input": "https://example.org/base?q={[á`/##|/\\&%2Fx",
+  "expected": "https://example.org/base?q={[%C3%A1`/##|/\\&%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=}%2Fá?`\\#😀}!|?x",
+  "expected": "https://example.org/base?q=}%2F%C3%A1?`\\#%F0%9F%98%80}!|?x"
+ },
+ {
+  "input": "https://example.org/base?q=[\\@@|\"#&=@#+x",
+  "expected": "https://example.org/base?q=[\\@@|%22#&=@#+x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語/!&\\\"#%41%x|[%2e%2ex",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E/!&\\%22#%41%x|[%2e%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=@}%2e&[%2e#<>?|%2F%2Fx",
+  "expected": "https://example.org/base?q=@}%2e&[%2e#%3C%3E?|%2F%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=:|%2F%2F{^#]日本語%2e]%41%xx",
+  "expected": "https://example.org/base?q=:|%2F%2F{^#]%E6%97%A5%E6%9C%AC%E8%AA%9E%2e]%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q==日本語 =á[#<>😀^:!x",
+  "expected": "https://example.org/base?q==%E6%97%A5%E6%9C%AC%E8%AA%9E%20=%C3%A1[#%3C%3E%F0%9F%98%80^:!x"
+ },
+ {
+  "input": "https://example.org/base?q=<>%2e \"|á#日本語^`+=x",
+  "expected": "https://example.org/base?q=%3C%3E%2e%20%22|%C3%A1#%E6%97%A5%E6%9C%AC%E8%AA%9E^%60+=x"
+ },
+ {
+  "input": "https://example.org/base?q=/}<>^`%2e#=日本語/+\"x",
+  "expected": "https://example.org/base?q=/}%3C%3E^`%2e#=%E6%97%A5%E6%9C%AC%E8%AA%9E/+%22x"
+ },
+ {
+  "input": "https://example.org/base?q=`%2F%2e:#{#}á[ 😀x",
+  "expected": "https://example.org/base?q=`%2F%2e:#{#}%C3%A1[%20%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\"[:&<>|#%2Fá %2F😀x",
+  "expected": "https://example.org/base?q=%22[:&%3C%3E|#%2F%C3%A1%20%2F%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=& ^#%2e=#!😀<>'%41%xx",
+  "expected": "https://example.org/base?q=&%20^#%2e=#!%F0%9F%98%80%3C%3E'%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=<>%2e{#|<>#\"\"%2F#%2Fx",
+  "expected": "https://example.org/base?q=%3C%3E%2e{#|%3C%3E#%22%22%2F#%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=]=%41%x`\"{#%2e%2Fá]/x",
+  "expected": "https://example.org/base?q=]=%41%x`%22{#%2e%2F%C3%A1]/x"
+ },
+ {
+  "input": "https://example.org/base?q=\\<>日本語\\+%2F#'<>%41%x==x",
+  "expected": "https://example.org/base?q=\\%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E\\+%2F#'%3C%3E%41%x==x"
+ },
+ {
+  "input": "https://example.org/base?q=/[+!\"`#{`# =x",
+  "expected": "https://example.org/base?q=/[+!%22`#{%60#%20=x"
+ },
+ {
+  "input": "https://example.org/base?q=#@]^%2e%2F##![:}x",
+  "expected": "https://example.org/base?q=#@]^%2e%2F##![:}x"
+ },
+ {
+  "input": "https://example.org/base?q==/[|{!#]😀\"%2e'x",
+  "expected": "https://example.org/base?q==/[|{!#]%F0%9F%98%80%22%2e'x"
+ },
+ {
+  "input": "https://example.org/base?q=[?|^=😀#\"%2F^á!x",
+  "expected": "https://example.org/base?q=[?|^=%F0%9F%98%80#%22%2F^%C3%A1!x"
+ },
+ {
+  "input": "https://example.org/base?q=@&%41%xá@á#^/]#%2ex",
+  "expected": "https://example.org/base?q=@&%41%x%C3%A1@%C3%A1#^/]#%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=`@<>`?/#`[&<>[x",
+  "expected": "https://example.org/base?q=`@%3C%3E`?/#%60[&%3C%3E[x"
+ },
+ {
+  "input": "https://example.org/base?q=😀#+]\"+#^\\^%2F`x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80#+]%22+#^\\^%2F%60x"
+ },
+ {
+  "input": "https://example.org/base?q=#=%2F<>@|#@%41%x😀[😀x",
+  "expected": "https://example.org/base?q=#=%2F%3C%3E@|#@%41%x%F0%9F%98%80[%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\@日本語#%2F%41%x#%2F<>^[\\x",
+  "expected": "https://example.org/base?q=\\@%E6%97%A5%E6%9C%AC%E8%AA%9E#%2F%41%x#%2F%3C%3E^[\\x"
+ },
+ {
+  "input": "https://example.org/base?q=/?/^日本語%41%x#@ |{\"x",
+  "expected": "https://example.org/base?q=/?/^%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#@%20|{%22x"
+ },
+ {
+  "input": "https://example.org/base?q=@!😀😀😀@#^&%41%x{@x",
+  "expected": "https://example.org/base?q=@!%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80@#^&%41%x{@x"
+ },
+ {
+  "input": "https://example.org/base?q=😀}:?&##日本語%2e[:'x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80}:?&##%E6%97%A5%E6%9C%AC%E8%AA%9E%2e[:'x"
+ },
+ {
+  "input": "https://example.org/base?q=[/{?日本語}#%41%x%41%x+}}x",
+  "expected": "https://example.org/base?q=[/{?%E6%97%A5%E6%9C%AC%E8%AA%9E}#%41%x%41%x+}}x"
+ },
+ {
+  "input": "https://example.org/base?q={}}@??#[á|??x",
+  "expected": "https://example.org/base?q={}}@??#[%C3%A1|??x"
+ },
+ {
+  "input": "https://example.org/base?q= |日本語\"}!#日本語^日本語|/x",
+  "expected": "https://example.org/base?q=%20|%E6%97%A5%E6%9C%AC%E8%AA%9E%22}!#%E6%97%A5%E6%9C%AC%E8%AA%9E^%E6%97%A5%E6%9C%AC%E8%AA%9E|/x"
+ },
+ {
+  "input": "https://example.org/base?q=`:?^|[# ??#日本語x",
+  "expected": "https://example.org/base?q=`:?^|[#%20??#%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=:}<> %2F=#?<>='|x",
+  "expected": "https://example.org/base?q=:}%3C%3E%20%2F=#?%3C%3E='|x"
+ },
+ {
+  "input": "https://example.org/base?q=\\#:{\\?#\\^\"%2e@x",
+  "expected": "https://example.org/base?q=\\#:{\\?#\\^%22%2e@x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F?\\?:=#%2e😀 [|x",
+  "expected": "https://example.org/base?q=%2F?\\?:=#%2e%F0%9F%98%80%20[|x"
+ },
+ {
+  "input": "https://example.org/base?q='+\"/日本語%2e#😀&%2F\\ x",
+  "expected": "https://example.org/base?q=%27+%22/%E6%97%A5%E6%9C%AC%E8%AA%9E%2e#%F0%9F%98%80&%2F\\%20x"
+ },
+ {
+  "input": "https://example.org/base?q=\\[\"'@\"#á@\"]|x",
+  "expected": "https://example.org/base?q=\\[%22%27@%22#%C3%A1@%22]|x"
+ },
+ {
+  "input": "https://example.org/base?q=á'{@日本語[#/:<>^{x",
+  "expected": "https://example.org/base?q=%C3%A1%27{@%E6%97%A5%E6%9C%AC%E8%AA%9E[#/:%3C%3E^{x"
+ },
+ {
+  "input": "https://example.org/base?q=😀#\"&|}#:{\\日本語[x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80#%22&|}#:{\\%E6%97%A5%E6%9C%AC%E8%AA%9E[x"
+ },
+ {
+  "input": "https://example.org/base?q=&:|+%2F\"#%2F/}%2e!x",
+  "expected": "https://example.org/base?q=&:|+%2F%22#%2F/}%2e!x"
+ },
+ {
+  "input": "https://example.org/base?q=]%2e+?日本語á#|=😀:!x",
+  "expected": "https://example.org/base?q=]%2e+?%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1#|=%F0%9F%98%80:!x"
+ },
+ {
+  "input": "https://example.org/base?q=\"<>|á\"日本語#''&[@x",
+  "expected": "https://example.org/base?q=%22%3C%3E|%C3%A1%22%E6%97%A5%E6%9C%AC%E8%AA%9E#''&[@x"
+ },
+ {
+  "input": "https://example.org/base?q=#}\\%2e!&# ^\"]:x",
+  "expected": "https://example.org/base?q=#}\\%2e!&#%20^%22]:x"
+ },
+ {
+  "input": "https://example.org/base?q=😀@@}%41%x😀#|<>&`=x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80@@}%41%x%F0%9F%98%80#|%3C%3E&%60=x"
+ },
+ {
+  "input": "https://example.org/base?q=%2eá😀=&\"#/\\&日本語=x",
+  "expected": "https://example.org/base?q=%2e%C3%A1%F0%9F%98%80=&%22#/\\&%E6%97%A5%E6%9C%AC%E8%AA%9E=x"
+ },
+ {
+  "input": "https://example.org/base?q=}\"^ ['# ?!&]x",
+  "expected": "https://example.org/base?q=}%22^%20[%27#%20?!&]x"
+ },
+ {
+  "input": "https://example.org/base?q=<>[á@}'#?{'=%2ex",
+  "expected": "https://example.org/base?q=%3C%3E[%C3%A1@}%27#?{'=%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=@^^%2e+á#`[`@`x",
+  "expected": "https://example.org/base?q=@^^%2e+%C3%A1#%60[%60@%60x"
+ },
+ {
+  "input": "https://example.org/base?q=á]?+<>'#%41%x`!|'x",
+  "expected": "https://example.org/base?q=%C3%A1]?+%3C%3E%27#%41%x%60!|'x"
+ },
+ {
+  "input": "https://example.org/base?q=&%41%x/<>/😀#\\&😀á]x",
+  "expected": "https://example.org/base?q=&%41%x/%3C%3E/%F0%9F%98%80#\\&%F0%9F%98%80%C3%A1]x"
+ },
+ {
+  "input": "https://example.org/base?q=+}/\"/`#!日本語%41%x#%2ex",
+  "expected": "https://example.org/base?q=+}/%22/`#!%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#%2ex"
+ },
+ {
+  "input": "https://example.org/base?q='{^%41%x\" #%2e:%41%x|\"x",
+  "expected": "https://example.org/base?q=%27{^%41%x%22%20#%2e:%41%x|%22x"
+ },
+ {
+  "input": "https://example.org/base?q=&[&/&?#]={%2F{x",
+  "expected": "https://example.org/base?q=&[&/&?#]={%2F{x"
+ },
+ {
+  "input": "https://example.org/base?q= á}@}:#=`|\"^x",
+  "expected": "https://example.org/base?q=%20%C3%A1}@}:#=%60|%22^x"
+ },
+ {
+  "input": "https://example.org/base?q={!😀&\\}#:?}😀!x",
+  "expected": "https://example.org/base?q={!%F0%9F%98%80&\\}#:?}%F0%9F%98%80!x"
+ },
+ {
+  "input": "https://example.org/base?q==%2F&\\`日本語#}{|]`x",
+  "expected": "https://example.org/base?q==%2F&\\`%E6%97%A5%E6%9C%AC%E8%AA%9E#}{|]%60x"
+ },
+ {
+  "input": "https://example.org/base?q=`'[!%2F%2F#%41%x`日本語<>?x",
+  "expected": "https://example.org/base?q=`%27[!%2F%2F#%41%x%60%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E?x"
+ },
+ {
+  "input": "https://example.org/base?q=+#+{{}#/ ^!'x",
+  "expected": "https://example.org/base?q=+#+{{}#/%20^!'x"
+ },
+ {
+  "input": "https://example.org/base?q=<>😀:😀}{#:日本語+[&x",
+  "expected": "https://example.org/base?q=%3C%3E%F0%9F%98%80:%F0%9F%98%80}{#:%E6%97%A5%E6%9C%AC%E8%AA%9E+[&x"
+ },
+ {
+  "input": "https://example.org/base?q=''?!@'# +|^^x",
+  "expected": "https://example.org/base?q=%27%27?!@%27#%20+|^^x"
+ },
+ {
+  "input": "https://example.org/base?q='?  #%2F#{#+\"{x",
+  "expected": "https://example.org/base?q=%27?%20%20#%2F#{#+%22{x"
+ },
+ {
+  "input": "https://example.org/base?q=@[@{:!#%2F#\"日本語]x",
+  "expected": "https://example.org/base?q=@[@{:!#%2F#%22%E6%97%A5%E6%9C%AC%E8%AA%9E]x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%2e日本語{[\"#''%2e\"|x",
+  "expected": "https://example.org/base?q=\\%2e%E6%97%A5%E6%9C%AC%E8%AA%9E{[%22#''%2e%22|x"
+ },
+ {
+  "input": "https://example.org/base?q=😀{+?`!#á|{{%41%xx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80{+?`!#%C3%A1|{{%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=\\\\?`?|#á+😀%2e+x",
+  "expected": "https://example.org/base?q=\\\\?`?|#%C3%A1+%F0%9F%98%80%2e+x"
+ },
+ {
+  "input": "https://example.org/base?q=😀\\%41%x+😀!#%41%x`&|/x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80\\%41%x+%F0%9F%98%80!#%41%x%60&|/x"
+ },
+ {
+  "input": "https://example.org/base?q=} \"@&%2e#%41%x:<>日本語/x",
+  "expected": "https://example.org/base?q=}%20%22@&%2e#%41%x:%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E/x"
+ },
+ {
+  "input": "https://example.org/base?q='^#=%2F:#/日本語:\"%41%xx",
+  "expected": "https://example.org/base?q=%27^#=%2F:#/%E6%97%A5%E6%9C%AC%E8%AA%9E:%22%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=/|:`á]#}!`]%41%xx",
+  "expected": "https://example.org/base?q=/|:`%C3%A1]#}!%60]%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q= á<>/?\"#\\:\"]áx",
+  "expected": "https://example.org/base?q=%20%C3%A1%3C%3E/?%22#\\:%22]%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=`á%41%x]?=#{?<>/'x",
+  "expected": "https://example.org/base?q=`%C3%A1%41%x]?=#{?%3C%3E/'x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語/á]?😀#}á^%2F%41%xx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E/%C3%A1]?%F0%9F%98%80#}%C3%A1^%2F%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=%2F`=[@?# #%41%x`?x",
+  "expected": "https://example.org/base?q=%2F`=[@?#%20#%41%x%60?x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e @\\]##  [{!x",
+  "expected": "https://example.org/base?q=%2e%20@\\]##%20%20[{!x"
+ },
+ {
+  "input": "https://example.org/base?q=á%2F%2e=}%2F#}@日本語=&x",
+  "expected": "https://example.org/base?q=%C3%A1%2F%2e=}%2F#}@%E6%97%A5%E6%9C%AC%E8%AA%9E=&x"
+ },
+ {
+  "input": "https://example.org/base?q=[😀{'{%2F#\\{``!x",
+  "expected": "https://example.org/base?q=[%F0%9F%98%80{%27{%2F#\\{%60%60!x"
+ },
+ {
+  "input": "https://example.org/base?q=+á`😀%2eá#?#@|}x",
+  "expected": "https://example.org/base?q=+%C3%A1`%F0%9F%98%80%2e%C3%A1#?#@|}x"
+ },
+ {
+  "input": "https://example.org/base?q=\\\\?%2F+@#&/\\[&x",
+  "expected": "https://example.org/base?q=\\\\?%2F+@#&/\\[&x"
+ },
+ {
+  "input": "https://example.org/base?q=^=日本語\\]^#%2Fá%2e+{x",
+  "expected": "https://example.org/base?q=^=%E6%97%A5%E6%9C%AC%E8%AA%9E\\]^#%2F%C3%A1%2e+{x"
+ },
+ {
+  "input": "https://example.org/base?q={á'! 日本語#{^á\\\\x",
+  "expected": "https://example.org/base?q={%C3%A1%27!%20%E6%97%A5%E6%9C%AC%E8%AA%9E#{^%C3%A1\\\\x"
+ },
+ {
+  "input": "https://example.org/base?q==+'[[?#&😀`?}x",
+  "expected": "https://example.org/base?q==+%27[[?#&%F0%9F%98%80%60?}x"
+ },
+ {
+  "input": "https://example.org/base?q=[\"!}#|#: #@&x",
+  "expected": "https://example.org/base?q=[%22!}#|#:%20#@&x"
+ },
+ {
+  "input": "https://example.org/base?q=! 😀='##]&|/!x",
+  "expected": "https://example.org/base?q=!%20%F0%9F%98%80=%27##]&|/!x"
+ },
+ {
+  "input": "https://example.org/base?q=á%2e]@`%41%x#{<>[%41%x@x",
+  "expected": "https://example.org/base?q=%C3%A1%2e]@`%41%x#{%3C%3E[%41%x@x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x'{+:}#!&&!日本語x",
+  "expected": "https://example.org/base?q=%41%x%27{+:}#!&&!%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q={?<>%2F{]#%2F:{\":x",
+  "expected": "https://example.org/base?q={?%3C%3E%2F{]#%2F:{%22:x"
+ },
+ {
+  "input": "https://example.org/base?q={ +!`\\#]#%2F`'x",
+  "expected": "https://example.org/base?q={%20+!`\\#]#%2F%60'x"
+ },
+ {
+  "input": "https://example.org/base?q=[ :|+ #:[]%41%x%41%xx",
+  "expected": "https://example.org/base?q=[%20:|+%20#:[]%41%x%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=/%41%x @]日本語#/%2F/'|x",
+  "expected": "https://example.org/base?q=/%41%x%20@]%E6%97%A5%E6%9C%AC%E8%AA%9E#/%2F/'|x"
+ },
+ {
+  "input": "https://example.org/base?q=^|á #'#:|\"!%2ex",
+  "expected": "https://example.org/base?q=^|%C3%A1%20#'#:|%22!%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=/<>\"[<>[#/}@@😀x",
+  "expected": "https://example.org/base?q=/%3C%3E%22[%3C%3E[#/}@@%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=:á'日本語=/#`@|\"%2Fx",
+  "expected": "https://example.org/base?q=:%C3%A1%27%E6%97%A5%E6%9C%AC%E8%AA%9E=/#%60@|%22%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=&+\"{日本語?#[{😀%2e x",
+  "expected": "https://example.org/base?q=&+%22{%E6%97%A5%E6%9C%AC%E8%AA%9E?#[{%F0%9F%98%80%2e%20x"
+ },
+ {
+  "input": "https://example.org/base?q='%41%x`?\"[#😀%2e@''x",
+  "expected": "https://example.org/base?q=%27%41%x`?%22[#%F0%9F%98%80%2e@''x"
+ },
+ {
+  "input": "https://example.org/base?q=á\\:+@😀#+á?&#x",
+  "expected": "https://example.org/base?q=%C3%A1\\:+@%F0%9F%98%80#+%C3%A1?&#x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語^]<>%2F'#\\ %2e`%2Fx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E^]%3C%3E%2F%27#\\%20%2e%60%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=%2F|=!]+#]@#:!x",
+  "expected": "https://example.org/base?q=%2F|=!]+#]@#:!x"
+ },
+ {
+  "input": "https://example.org/base?q=++]&&?#'😀'😀:x",
+  "expected": "https://example.org/base?q=++]&&?#'%F0%9F%98%80'%F0%9F%98%80:x"
+ },
+ {
+  "input": "https://example.org/base?q===[[]á#[`%2e'@x",
+  "expected": "https://example.org/base?q===[[]%C3%A1#[%60%2e'@x"
+ },
+ {
+  "input": "https://example.org/base?q=[!<>😀} #:á&]😀x",
+  "expected": "https://example.org/base?q=[!%3C%3E%F0%9F%98%80}%20#:%C3%A1&]%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=}^:'?@#:%2F:á=x",
+  "expected": "https://example.org/base?q=}^:%27?@#:%2F:%C3%A1=x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語&|%2F+日本語#/:[`[x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E&|%2F+%E6%97%A5%E6%9C%AC%E8%AA%9E#/:[%60[x"
+ },
+ {
+  "input": "https://example.org/base?q=`'`😀%2e]#=!?]<>x",
+  "expected": "https://example.org/base?q=`%27`%F0%9F%98%80%2e]#=!?]%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=&%2e|[\\}#`'%2e{`x",
+  "expected": "https://example.org/base?q=&%2e|[\\}#%60'%2e{%60x"
+ },
+ {
+  "input": "https://example.org/base?q==@%41%x|]]#á%2F%2e^😀x",
+  "expected": "https://example.org/base?q==@%41%x|]]#%C3%A1%2F%2e^%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q==%41%x\\:'/#\\😀'@@x",
+  "expected": "https://example.org/base?q==%41%x\\:%27/#\\%F0%9F%98%80'@@x"
+ },
+ {
+  "input": "https://example.org/base?q=\\日本語}%2F= #\\<>日本語^@x",
+  "expected": "https://example.org/base?q=\\%E6%97%A5%E6%9C%AC%E8%AA%9E}%2F=%20#\\%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E^@x"
+ },
+ {
+  "input": "https://example.org/base?q={^😀/\" #!/!`^x",
+  "expected": "https://example.org/base?q={^%F0%9F%98%80/%22%20#!/!%60^x"
+ },
+ {
+  "input": "https://example.org/base?q='!/=  #&:|/+x",
+  "expected": "https://example.org/base?q=%27!/=%20%20#&:|/+x"
+ },
+ {
+  "input": "https://example.org/base?q=<>%41%x&:?]#?&\\^\"x",
+  "expected": "https://example.org/base?q=%3C%3E%41%x&:?]#?&\\^%22x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語日本語=\"\\+#&{/{%2ex",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E=%22\\+#&{/{%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=<>=? |<>#{%41%x:}@x",
+  "expected": "https://example.org/base?q=%3C%3E=?%20|%3C%3E#{%41%x:}@x"
+ },
+ {
+  "input": "https://example.org/base?q=#+/&!%2e#%41%x[]``x",
+  "expected": "https://example.org/base?q=#+/&!%2e#%41%x[]%60%60x"
+ },
+ {
+  "input": "https://example.org/base?q=\"|?\" ?#@ !%2e?x",
+  "expected": "https://example.org/base?q=%22|?%22%20?#@%20!%2e?x"
+ },
+ {
+  "input": "https://example.org/base?q=:日本語{!%2e\"#]`日本語 ]x",
+  "expected": "https://example.org/base?q=:%E6%97%A5%E6%9C%AC%E8%AA%9E{!%2e%22#]%60%E6%97%A5%E6%9C%AC%E8%AA%9E%20]x"
+ },
+ {
+  "input": "https://example.org/base?q=😀\\@]}%2e#`á |😀x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80\\@]}%2e#%60%C3%A1%20|%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=+日本語á%41%x:<>#`|#`|x",
+  "expected": "https://example.org/base?q=+%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%41%x:%3C%3E#%60|#%60|x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語|[ @:#%2e`@!|x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E|[%20@:#%2e%60@!|x"
+ },
+ {
+  "input": "https://example.org/base?q= \"?]\"'#?:|<>!x",
+  "expected": "https://example.org/base?q=%20%22?]%22%27#?:|%3C%3E!x"
+ },
+ {
+  "input": "https://example.org/base?q=!|#&'=#{\\\"[}x",
+  "expected": "https://example.org/base?q=!|#&'=#{\\%22[}x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語日本語日本語'^日本語# [\"\"#x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%27^%E6%97%A5%E6%9C%AC%E8%AA%9E#%20[%22%22#x"
+ },
+ {
+  "input": "https://example.org/base?q=|]%41%x😀^:#%41%x%41%x'=|x",
+  "expected": "https://example.org/base?q=|]%41%x%F0%9F%98%80^:#%41%x%41%x'=|x"
+ },
+ {
+  "input": "https://example.org/base?q= +á'/\"#^#%2F[/x",
+  "expected": "https://example.org/base?q=%20+%C3%A1%27/%22#^#%2F[/x"
+ },
+ {
+  "input": "https://example.org/base?q=&  []@#= \"\\\"x",
+  "expected": "https://example.org/base?q=&%20%20[]@#=%20%22\\%22x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e/!\\:á#@=|<>[x",
+  "expected": "https://example.org/base?q=%2e/!\\:%C3%A1#@=|%3C%3E[x"
+ },
+ {
+  "input": "https://example.org/base?q=& @+#:#@{?^:x",
+  "expected": "https://example.org/base?q=&%20@+#:#@{?^:x"
+ },
+ {
+  "input": "https://example.org/base?q=😀:]/`á#%2F!%2F:{x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80:]/`%C3%A1#%2F!%2F:{x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F&%41%x@@á#|日本語`[áx",
+  "expected": "https://example.org/base?q=%2F&%41%x@@%C3%A1#|%E6%97%A5%E6%9C%AC%E8%AA%9E%60[%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q='@}@<>\"#`\\<>\"+x",
+  "expected": "https://example.org/base?q=%27@}@%3C%3E%22#%60\\%3C%3E%22+x"
+ },
+ {
+  "input": "https://example.org/base?q=!{@:``#[!]?{x",
+  "expected": "https://example.org/base?q=!{@:``#[!]?{x"
+ },
+ {
+  "input": "https://example.org/base?q='|😀!@日本語#=+{%2e|x",
+  "expected": "https://example.org/base?q=%27|%F0%9F%98%80!@%E6%97%A5%E6%9C%AC%E8%AA%9E#=+{%2e|x"
+ },
+ {
+  "input": "https://example.org/base?q=😀`+'^[#😀<>:\\%41%xx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80`+%27^[#%F0%9F%98%80%3C%3E:\\%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=/%41%x/😀/&#'@#[\\x",
+  "expected": "https://example.org/base?q=/%41%x/%F0%9F%98%80/&#'@#[\\x"
+ },
+ {
+  "input": "https://example.org/base?q=@%2F!#?]#}]@?<>x",
+  "expected": "https://example.org/base?q=@%2F!#?]#}]@?%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=\"]:^?%41%x#`%2e日本語]%2ex",
+  "expected": "https://example.org/base?q=%22]:^?%41%x#%60%2e%E6%97%A5%E6%9C%AC%E8%AA%9E]%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=`%2F#%2F  #{ ^/}x",
+  "expected": "https://example.org/base?q=`%2F#%2F%20%20#{%20^/}x"
+ },
+ {
+  "input": "https://example.org/base?q=?@<>`?\"#@/%41%x%2F\"x",
+  "expected": "https://example.org/base?q=?@%3C%3E`?%22#@/%41%x%2F%22x"
+ },
+ {
+  "input": "https://example.org/base?q={|!日本語!|#@%41%x[#?x",
+  "expected": "https://example.org/base?q={|!%E6%97%A5%E6%9C%AC%E8%AA%9E!|#@%41%x[#?x"
+ },
+ {
+  "input": "https://example.org/base?q=^#^@\\:#?@%41%x\\`x",
+  "expected": "https://example.org/base?q=^#^@\\:#?@%41%x\\%60x"
+ },
+ {
+  "input": "https://example.org/base?q=á?!|#]#`:]=]x",
+  "expected": "https://example.org/base?q=%C3%A1?!|#]#%60:]=]x"
+ },
+ {
+  "input": "https://example.org/base?q=:日本語:` á#:\\! %2Fx",
+  "expected": "https://example.org/base?q=:%E6%97%A5%E6%9C%AC%E8%AA%9E:`%20%C3%A1#:\\!%20%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=?\"á{?[#[日本語日本語@}x",
+  "expected": "https://example.org/base?q=?%22%C3%A1{?[#[%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E@}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e&😀%2e[##!&%2F!?x",
+  "expected": "https://example.org/base?q=%2e&%F0%9F%98%80%2e[##!&%2F!?x"
+ },
+ {
+  "input": "https://example.org/base?q=á@%41%x'%2F:#@ '@áx",
+  "expected": "https://example.org/base?q=%C3%A1@%41%x%27%2F:#@%20'@%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=&'#|  #:😀[[#x",
+  "expected": "https://example.org/base?q=&%27#|%20%20#:%F0%9F%98%80[[#x"
+ },
+ {
+  "input": "https://example.org/base?q=<>=|!]%41%x#}!á]:x",
+  "expected": "https://example.org/base?q=%3C%3E=|!]%41%x#}!%C3%A1]:x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F}|{ &#|{:]|x",
+  "expected": "https://example.org/base?q=%2F}|{%20&#|{:]|x"
+ },
+ {
+  "input": "https://example.org/base?q='}{ =@#]日本語%2e\\%41%xx",
+  "expected": "https://example.org/base?q=%27}{%20=@#]%E6%97%A5%E6%9C%AC%E8%AA%9E%2e\\%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=?áá#?}#}@\"@日本語x",
+  "expected": "https://example.org/base?q=?%C3%A1%C3%A1#?}#}@%22@%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=/[<>}}:#日本語['{&x",
+  "expected": "https://example.org/base?q=/[%3C%3E}}:#%E6%97%A5%E6%9C%AC%E8%AA%9E['{&x"
+ },
+ {
+  "input": "https://example.org/base?q=^<>&%41%x😀`#!\\`!=x",
+  "expected": "https://example.org/base?q=^%3C%3E&%41%x%F0%9F%98%80`#!\\%60!=x"
+ },
+ {
+  "input": "https://example.org/base?q= @:\"\\}#==`:\\x",
+  "expected": "https://example.org/base?q=%20@:%22\\}#==%60:\\x"
+ },
+ {
+  "input": "https://example.org/base?q=}?%41%x][?#áá]日本語=x",
+  "expected": "https://example.org/base?q=}?%41%x][?#%C3%A1%C3%A1]%E6%97%A5%E6%9C%AC%E8%AA%9E=x"
+ },
+ {
+  "input": "https://example.org/base?q=\"?日本語{}%2e#^&[{ x",
+  "expected": "https://example.org/base?q=%22?%E6%97%A5%E6%9C%AC%E8%AA%9E{}%2e#^&[{%20x"
+ },
+ {
+  "input": "https://example.org/base?q=|#?{%2F #%41%x%41%x%41%x[\"x",
+  "expected": "https://example.org/base?q=|#?{%2F%20#%41%x%41%x%41%x[%22x"
+ },
+ {
+  "input": "https://example.org/base?q=}%2F%41%x}}\\#'[+|]x",
+  "expected": "https://example.org/base?q=}%2F%41%x}}\\#'[+|]x"
+ },
+ {
+  "input": "https://example.org/base?q=:{\\日本語:?#%2F{/%2F&x",
+  "expected": "https://example.org/base?q=:{\\%E6%97%A5%E6%9C%AC%E8%AA%9E:?#%2F{/%2F&x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F!=@<>á#/\"%2F\\\\x",
+  "expected": "https://example.org/base?q=%2F!=@%3C%3E%C3%A1#/%22%2F\\\\x"
+ },
+ {
+  "input": "https://example.org/base?q=!}|#%41%x^#][%41%x\\!x",
+  "expected": "https://example.org/base?q=!}|#%41%x^#][%41%x\\!x"
+ },
+ {
+  "input": "https://example.org/base?q=😀😀?[`😀#|\"|&=x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%F0%9F%98%80?[`%F0%9F%98%80#|%22|&=x"
+ },
+ {
+  "input": "https://example.org/base?q= |日本語]+[#%2e`}!😀x",
+  "expected": "https://example.org/base?q=%20|%E6%97%A5%E6%9C%AC%E8%AA%9E]+[#%2e%60}!%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=}#]`<> #日本語}=[}x",
+  "expected": "https://example.org/base?q=}#]%60%3C%3E%20#%E6%97%A5%E6%9C%AC%E8%AA%9E}=[}x"
+ },
+ {
+  "input": "https://example.org/base?q=#`%2e&!@##<>#日本語`x",
+  "expected": "https://example.org/base?q=#%60%2e&!@##%3C%3E#%E6%97%A5%E6%9C%AC%E8%AA%9E%60x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%41%x=😀'%41%x#\"á]日本語[x",
+  "expected": "https://example.org/base?q=\\%41%x=%F0%9F%98%80%27%41%x#%22%C3%A1]%E6%97%A5%E6%9C%AC%E8%AA%9E[x"
+ },
+ {
+  "input": "https://example.org/base?q= /{á+/#]/={=x",
+  "expected": "https://example.org/base?q=%20/{%C3%A1+/#]/={=x"
+ },
+ {
+  "input": "https://example.org/base?q=+\" %2F\\]#/^<>?日本語x",
+  "expected": "https://example.org/base?q=+%22%20%2F\\]#/^%3C%3E?%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=日本語}} ||#%41%x=%2F日本語😀x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E}}%20||#%41%x=%2F%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\@日本語%2F![#&😀`}{x",
+  "expected": "https://example.org/base?q=\\@%E6%97%A5%E6%9C%AC%E8%AA%9E%2F![#&%F0%9F%98%80%60}{x"
+ },
+ {
+  "input": "https://example.org/base?q=??!=/%2F#|?日本語|áx",
+  "expected": "https://example.org/base?q=??!=/%2F#|?%E6%97%A5%E6%9C%AC%E8%AA%9E|%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=😀[{|}+#<>!?``x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80[{|}+#%3C%3E!?%60%60x"
+ },
+ {
+  "input": "https://example.org/base?q=:日本語日本語%2F@\"#?%2e^ 😀x",
+  "expected": "https://example.org/base?q=:%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%2F@%22#?%2e^%20%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\"=::@ #áá😀[#x",
+  "expected": "https://example.org/base?q=%22=::@%20#%C3%A1%C3%A1%F0%9F%98%80[#x"
+ },
+ {
+  "input": "https://example.org/base?q=`? {%2F\\#'[%2e@{x",
+  "expected": "https://example.org/base?q=`?%20{%2F\\#'[%2e@{x"
+ },
+ {
+  "input": "https://example.org/base?q=/^日本語%41%x:😀##+日本語%41%x#x",
+  "expected": "https://example.org/base?q=/^%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x:%F0%9F%98%80##+%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#x"
+ },
+ {
+  "input": "https://example.org/base?q=á#?<>=á# `\"{ x",
+  "expected": "https://example.org/base?q=%C3%A1#?%3C%3E=%C3%A1#%20%60%22{%20x"
+ },
+ {
+  "input": "https://example.org/base?q=`%2e!😀#%2F#@<>]&\\x",
+  "expected": "https://example.org/base?q=`%2e!%F0%9F%98%80#%2F#@%3C%3E]&\\x"
+ },
+ {
+  "input": "https://example.org/base?q=+=!&/[#?日本語@/[x",
+  "expected": "https://example.org/base?q=+=!&/[#?%E6%97%A5%E6%9C%AC%E8%AA%9E@/[x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%41%x%2e%41%x&@#@@^:/x",
+  "expected": "https://example.org/base?q=\\%41%x%2e%41%x&@#@@^:/x"
+ },
+ {
+  "input": "https://example.org/base?q=`%41%x%2F`%2e{#%41%x%2F/`&x",
+  "expected": "https://example.org/base?q=`%41%x%2F`%2e{#%41%x%2F/%60&x"
+ },
+ {
+  "input": "https://example.org/base?q=&?' %2e%41%x#&#&}%41%xx",
+  "expected": "https://example.org/base?q=&?%27%20%2e%41%x#&#&}%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=^]:?'+#+á\"?@x",
+  "expected": "https://example.org/base?q=^]:?%27+#+%C3%A1%22?@x"
+ },
+ {
+  "input": "https://example.org/base?q=\"@=//=#[/?/?x",
+  "expected": "https://example.org/base?q=%22@=//=#[/?/?x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e{\"[^'#\\ %2e\\&x",
+  "expected": "https://example.org/base?q=%2e{%22[^%27#\\%20%2e\\&x"
+ },
+ {
+  "input": "https://example.org/base?q=+&@@😀?#:+/?|x",
+  "expected": "https://example.org/base?q=+&@@%F0%9F%98%80?#:+/?|x"
+ },
+ {
+  "input": "https://example.org/base?q=^&+日本語 @#/%41%x+<>\\x",
+  "expected": "https://example.org/base?q=^&+%E6%97%A5%E6%9C%AC%E8%AA%9E%20@#/%41%x+%3C%3E\\x"
+ },
+ {
+  "input": "https://example.org/base?q=@}] \"/#:|á[}x",
+  "expected": "https://example.org/base?q=@}]%20%22/#:|%C3%A1[}x"
+ },
+ {
+  "input": "https://example.org/base?q= |%41%x?:]#日本語[日本語`]x",
+  "expected": "https://example.org/base?q=%20|%41%x?:]#%E6%97%A5%E6%9C%AC%E8%AA%9E[%E6%97%A5%E6%9C%AC%E8%AA%9E%60]x"
+ },
+ {
+  "input": "https://example.org/base?q=!`''/@#日本語\"á%2e<>x",
+  "expected": "https://example.org/base?q=!`%27%27/@#%E6%97%A5%E6%9C%AC%E8%AA%9E%22%C3%A1%2e%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=<> ?%41%x[\\#%41%x}'<>[x",
+  "expected": "https://example.org/base?q=%3C%3E%20?%41%x[\\#%41%x}'%3C%3E[x"
+ },
+ {
+  "input": "https://example.org/base?q=\"\\%2F[[`#{[%2e&=x",
+  "expected": "https://example.org/base?q=%22\\%2F[[`#{[%2e&=x"
+ },
+ {
+  "input": "https://example.org/base?q==%2e%2F=😀+#%2e@<>:+x",
+  "expected": "https://example.org/base?q==%2e%2F=%F0%9F%98%80+#%2e@%3C%3E:+x"
+ },
+ {
+  "input": "https://example.org/base?q=|?\\/😀á#]!=?:x",
+  "expected": "https://example.org/base?q=|?\\/%F0%9F%98%80%C3%A1#]!=?:x"
+ },
+ {
+  "input": "https://example.org/base?q=<>😀[+\\[#\\}+]@x",
+  "expected": "https://example.org/base?q=%3C%3E%F0%9F%98%80[+\\[#\\}+]@x"
+ },
+ {
+  "input": "https://example.org/base?q={+=%2F:😀#😀日本語}\\áx",
+  "expected": "https://example.org/base?q={+=%2F:%F0%9F%98%80#%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E}\\%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=[?#<># #á%41%x%2e+%41%xx",
+  "expected": "https://example.org/base?q=[?#%3C%3E#%20#%C3%A1%41%x%2e+%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=[`%41%x`+}#%2F\\%41%x#😀x",
+  "expected": "https://example.org/base?q=[`%41%x`+}#%2F\\%41%x#%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\}\\:=日本語#%2F`{={x",
+  "expected": "https://example.org/base?q=\\}\\:=%E6%97%A5%E6%9C%AC%E8%AA%9E#%2F%60{={x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F=:|日本語<>#|😀==😀x",
+  "expected": "https://example.org/base?q=%2F=:|%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E#|%F0%9F%98%80==%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=#=?#日本語日本語#[&##^x",
+  "expected": "https://example.org/base?q=#=?#%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E#[&##^x"
+ },
+ {
+  "input": "https://example.org/base?q=+ %41%x%2e@'##%41%x:\\#x",
+  "expected": "https://example.org/base?q=+%20%41%x%2e@%27##%41%x:\\#x"
+ },
+ {
+  "input": "https://example.org/base?q=\"#<>[/^#|&&]|x",
+  "expected": "https://example.org/base?q=%22#%3C%3E[/^#|&&]|x"
+ },
+ {
+  "input": "https://example.org/base?q=\\}%41%x`%41%x😀#á&/!\\x",
+  "expected": "https://example.org/base?q=\\}%41%x`%41%x%F0%9F%98%80#%C3%A1&/!\\x"
+ },
+ {
+  "input": "https://example.org/base?q={á😀<><>^# `#😀\"x",
+  "expected": "https://example.org/base?q={%C3%A1%F0%9F%98%80%3C%3E%3C%3E^#%20%60#%F0%9F%98%80%22x"
+ },
+ {
+  "input": "https://example.org/base?q=!%2e%2F!]+#\"á#+}x",
+  "expected": "https://example.org/base?q=!%2e%2F!]+#%22%C3%A1#+}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e!日本語[{<>#}%41%x'+:x",
+  "expected": "https://example.org/base?q=%2e!%E6%97%A5%E6%9C%AC%E8%AA%9E[{%3C%3E#}%41%x'+:x"
+ },
+ {
+  "input": "https://example.org/base?q=+{á{|?#á}}##x",
+  "expected": "https://example.org/base?q=+{%C3%A1{|?#%C3%A1}}##x"
+ },
+ {
+  "input": "https://example.org/base?q={\\\"=\\%2F#á%2e}]{x",
+  "expected": "https://example.org/base?q={\\%22=\\%2F#%C3%A1%2e}]{x"
+ },
+ {
+  "input": "https://example.org/base?q=!}日本語|á%2F#?%2e'%2F[x",
+  "expected": "https://example.org/base?q=!}%E6%97%A5%E6%9C%AC%E8%AA%9E|%C3%A1%2F#?%2e'%2F[x"
+ },
+ {
+  "input": "https://example.org/base?q=!}%2eá@=#@`^#@x",
+  "expected": "https://example.org/base?q=!}%2e%C3%A1@=#@%60^#@x"
+ },
+ {
+  "input": "https://example.org/base?q=^@%41%x<>😀{#!|'😀}x",
+  "expected": "https://example.org/base?q=^@%41%x%3C%3E%F0%9F%98%80{#!|'%F0%9F%98%80}x"
+ },
+ {
+  "input": "https://example.org/base?q=]#+\"&=#^\"@%41%x%41%xx",
+  "expected": "https://example.org/base?q=]#+%22&=#^%22@%41%x%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=]!'/`@#/%2F#%2e|x",
+  "expected": "https://example.org/base?q=]!%27/`@#/%2F#%2e|x"
+ },
+ {
+  "input": "https://example.org/base?q=]😀á='\\#+'á<>}x",
+  "expected": "https://example.org/base?q=]%F0%9F%98%80%C3%A1=%27\\#+'%C3%A1%3C%3E}x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語]'//{#+|\" áx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E]%27//{#+|%22%20%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=#\"{+?:##+\\@!x",
+  "expected": "https://example.org/base?q=#%22{+?:##+\\@!x"
+ },
+ {
+  "input": "https://example.org/base?q=<>?#++😀#:``}\\x",
+  "expected": "https://example.org/base?q=%3C%3E?#++%F0%9F%98%80#:%60%60}\\x"
+ },
+ {
+  "input": "https://example.org/base?q=<>['á&=#:#!@[x",
+  "expected": "https://example.org/base?q=%3C%3E[%27%C3%A1&=#:#!@[x"
+ },
+ {
+  "input": "https://example.org/base?q=@|^^\\|#&  😀:x",
+  "expected": "https://example.org/base?q=@|^^\\|#&%20%20%F0%9F%98%80:x"
+ },
+ {
+  "input": "https://example.org/base?q=|`{=%2e=#\\+=]😀x",
+  "expected": "https://example.org/base?q=|`{=%2e=#\\+=]%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=|&😀|/|#^\"#<>%41%xx",
+  "expected": "https://example.org/base?q=|&%F0%9F%98%80|/|#^%22#%3C%3E%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=#\"!%2F%2F=#?]%2F%2F=x",
+  "expected": "https://example.org/base?q=#%22!%2F%2F=#?]%2F%2F=x"
+ },
+ {
+  "input": "https://example.org/base?q=&@\\/'@#/ 😀日本語!x",
+  "expected": "https://example.org/base?q=&@\\/%27@#/%20%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E!x"
+ },
+ {
+  "input": "https://example.org/base?q=!\\:😀{'#:\\/}/x",
+  "expected": "https://example.org/base?q=!\\:%F0%9F%98%80{%27#:\\/}/x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語^]:/|##! /+x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E^]:/|##!%20/+x"
+ },
+ {
+  "input": "https://example.org/base?q=/\\:|!\\#' %41%x#[x",
+  "expected": "https://example.org/base?q=/\\:|!\\#'%20%41%x#[x"
+ },
+ {
+  "input": "https://example.org/base?q=} ?😀@á# %41%x日本語:/x",
+  "expected": "https://example.org/base?q=}%20?%F0%9F%98%80@%C3%A1#%20%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E:/x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F+^%2e<>á#日本語%41%x}:`x",
+  "expected": "https://example.org/base?q=%2F+^%2e%3C%3E%C3%A1#%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x}:%60x"
+ },
+ {
+  "input": "https://example.org/base?q=\\!`%2F:]#<>'<>%2F:x",
+  "expected": "https://example.org/base?q=\\!`%2F:]#%3C%3E'%3C%3E%2F:x"
+ },
+ {
+  "input": "https://example.org/base?q=@\\日本語😀!%41%x#😀]& !x",
+  "expected": "https://example.org/base?q=@\\%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80!%41%x#%F0%9F%98%80]&%20!x"
+ },
+ {
+  "input": "https://example.org/base?q=&`😀[}<>#%41%x{:%2e<>x",
+  "expected": "https://example.org/base?q=&`%F0%9F%98%80[}%3C%3E#%41%x{:%2e%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2F😀 ]%41%x'#%2F?[á!x",
+  "expected": "https://example.org/base?q=%2F%F0%9F%98%80%20]%41%x%27#%2F?[%C3%A1!x"
+ },
+ {
+  "input": "https://example.org/base?q=@!?'!`#:'\\\"@x",
+  "expected": "https://example.org/base?q=@!?%27!`#:'\\%22@x"
+ },
+ {
+  "input": "https://example.org/base?q=&{ /<>á#\\#<>[}x",
+  "expected": "https://example.org/base?q=&{%20/%3C%3E%C3%A1#\\#%3C%3E[}x"
+ },
+ {
+  "input": "https://example.org/base?q=|%41%x<>\\\\'#<>[&=]x",
+  "expected": "https://example.org/base?q=|%41%x%3C%3E\\\\%27#%3C%3E[&=]x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語\"[<>|[#+==/%2Fx",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%22[%3C%3E|[#+==/%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=^&\\+<>}#}%41%x@<> x",
+  "expected": "https://example.org/base?q=^&\\+%3C%3E}#}%41%x@%3C%3E%20x"
+ },
+ {
+  "input": "https://example.org/base?q=\" /\"\"{#/#`á=x",
+  "expected": "https://example.org/base?q=%22%20/%22%22{#/#%60%C3%A1=x"
+ },
+ {
+  "input": "https://example.org/base?q=:?@?][#{+^ %2Fx",
+  "expected": "https://example.org/base?q=:?@?][#{+^%20%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=^{`日本語日本語😀#\\😀/:/x",
+  "expected": "https://example.org/base?q=^{`%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80#\\%F0%9F%98%80/:/x"
+ },
+ {
+  "input": "https://example.org/base?q=!:\\+日本語!#\\á[|[x",
+  "expected": "https://example.org/base?q=!:\\+%E6%97%A5%E6%9C%AC%E8%AA%9E!#\\%C3%A1[|[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e'\"+?[#}á'=/x",
+  "expected": "https://example.org/base?q=%2e%27%22+?[#}%C3%A1'=/x"
+ },
+ {
+  "input": "https://example.org/base?q=}`\"' '#&%41%x\"%2F%41%xx",
+  "expected": "https://example.org/base?q=}`%22%27%20%27#&%41%x%22%2F%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q==^<>%41%x ?# [😀!@x",
+  "expected": "https://example.org/base?q==^%3C%3E%41%x%20?#%20[%F0%9F%98%80!@x"
+ },
+ {
+  "input": "https://example.org/base?q=&!&á:<>#?\\ :[x",
+  "expected": "https://example.org/base?q=&!&%C3%A1:%3C%3E#?\\%20:[x"
+ },
+ {
+  "input": "https://example.org/base?q=|\"%2e%2F'}#/^/`/x",
+  "expected": "https://example.org/base?q=|%22%2e%2F%27}#/^/%60/x"
+ },
+ {
+  "input": "https://example.org/base?q=??#日本語&]#}|/%41%x`x",
+  "expected": "https://example.org/base?q=??#%E6%97%A5%E6%9C%AC%E8%AA%9E&]#}|/%41%x%60x"
+ },
+ {
+  "input": "https://example.org/base?q=/!\"日本語=%2F#]:á\"`x",
+  "expected": "https://example.org/base?q=/!%22%E6%97%A5%E6%9C%AC%E8%AA%9E=%2F#]:%C3%A1%22%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F\"@%2e😀!#á[<>日本語áx",
+  "expected": "https://example.org/base?q=%2F%22@%2e%F0%9F%98%80!#%C3%A1[%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q={'!{}!#á/!%41%x x",
+  "expected": "https://example.org/base?q={%27!{}!#%C3%A1/!%41%x%20x"
+ },
+ {
+  "input": "https://example.org/base?q=#'{日本語日本語%2F#'@%2e%41%x?x",
+  "expected": "https://example.org/base?q=#'{%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%2F#'@%2e%41%x?x"
+ },
+ {
+  "input": "https://example.org/base?q=!@!^ =#`[{<>%41%xx",
+  "expected": "https://example.org/base?q=!@!^%20=#%60[{%3C%3E%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=á +!/}#@|}#[x",
+  "expected": "https://example.org/base?q=%C3%A1%20+!/}#@|}#[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e%41%x'&%2F|#++]\\&x",
+  "expected": "https://example.org/base?q=%2e%41%x%27&%2F|#++]\\&x"
+ },
+ {
+  "input": "https://example.org/base?q=@%41%x^`?\"#^&日本語\\ x",
+  "expected": "https://example.org/base?q=@%41%x^`?%22#^&%E6%97%A5%E6%9C%AC%E8%AA%9E\\%20x"
+ },
+ {
+  "input": "https://example.org/base?q=@?\\^@/#\\?日本語:<>x",
+  "expected": "https://example.org/base?q=@?\\^@/#\\?%E6%97%A5%E6%9C%AC%E8%AA%9E:%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@%2F\\#`'#日本語\\%2e|%2Fx",
+  "expected": "https://example.org/base?q=@%2F\\#%60'#%E6%97%A5%E6%9C%AC%E8%AA%9E\\%2e|%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=:'\\\\=^#\"%2e?/%2Fx",
+  "expected": "https://example.org/base?q=:%27\\\\=^#%22%2e?/%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q==^%2F?日本語[#%2e}\\'{x",
+  "expected": "https://example.org/base?q==^%2F?%E6%97%A5%E6%9C%AC%E8%AA%9E[#%2e}\\'{x"
+ },
+ {
+  "input": "https://example.org/base?q=}%41%x=&%2e&#]#{{%2ex",
+  "expected": "https://example.org/base?q=}%41%x=&%2e&#]#{{%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=:?<>'<>'#+?{😀\"x",
+  "expected": "https://example.org/base?q=:?%3C%3E%27%3C%3E%27#+?{%F0%9F%98%80%22x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e\"'{^\\#\" %2e日本語\"x",
+  "expected": "https://example.org/base?q=%2e%22%27{^\\#%22%20%2e%E6%97%A5%E6%9C%AC%E8%AA%9E%22x"
+ },
+ {
+  "input": "https://example.org/base?q= #/\\日本語]#%2e|`&\"x",
+  "expected": "https://example.org/base?q=%20#/\\%E6%97%A5%E6%9C%AC%E8%AA%9E]#%2e|%60&%22x"
+ },
+ {
+  "input": "https://example.org/base?q=!^<>@/?#%2e}/<>:x",
+  "expected": "https://example.org/base?q=!^%3C%3E@/?#%2e}/%3C%3E:x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語^`=日本語/#?'} <>x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E^`=%E6%97%A5%E6%9C%AC%E8%AA%9E/#?'}%20%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=+%2e\"/!!#!@ /áx",
+  "expected": "https://example.org/base?q=+%2e%22/!!#!@%20/%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q= !\\+\\##%2F<>#^#x",
+  "expected": "https://example.org/base?q=%20!\\+\\##%2F%3C%3E#^#x"
+ },
+ {
+  "input": "https://example.org/base?q= %2F+[=%2e#&日本語\\%2e{x",
+  "expected": "https://example.org/base?q=%20%2F+[=%2e#&%E6%97%A5%E6%9C%AC%E8%AA%9E\\%2e{x"
+ },
+ {
+  "input": "https://example.org/base?q=&`[}\\&#+\"?`/x",
+  "expected": "https://example.org/base?q=&`[}\\&#+%22?%60/x"
+ },
+ {
+  "input": "https://example.org/base?q=/^]|^[#😀+&\\?x",
+  "expected": "https://example.org/base?q=/^]|^[#%F0%9F%98%80+&\\?x"
+ },
+ {
+  "input": "https://example.org/base?q==}^á\\:#=`%2e 😀x",
+  "expected": "https://example.org/base?q==}^%C3%A1\\:#=%60%2e%20%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=}%2F=@^:#}:##+x",
+  "expected": "https://example.org/base?q=}%2F=@^:#}:##+x"
+ },
+ {
+  "input": "https://example.org/base?q=!!%2e`={#%2e\\&😀}x",
+  "expected": "https://example.org/base?q=!!%2e`={#%2e\\&%F0%9F%98%80}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F{<> #`#@😀<>#!x",
+  "expected": "https://example.org/base?q=%2F{%3C%3E%20#%60#@%F0%9F%98%80%3C%3E#!x"
+ },
+ {
+  "input": "https://example.org/base?q=:='+[|# !][\"x",
+  "expected": "https://example.org/base?q=:=%27+[|#%20!][%22x"
+ },
+ {
+  "input": "https://example.org/base?q=]^日本語%2F]@#{á}\\^x",
+  "expected": "https://example.org/base?q=]^%E6%97%A5%E6%9C%AC%E8%AA%9E%2F]@#{%C3%A1}\\^x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F日本語日本語[#\"#\"%2e#|😀x",
+  "expected": "https://example.org/base?q=%2F%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E[#%22#%22%2e#|%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e?%2F<>{\"#<>!!:+x",
+  "expected": "https://example.org/base?q=%2e?%2F%3C%3E{%22#%3C%3E!!:+x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F\"áá '#%41%x@?|<>x",
+  "expected": "https://example.org/base?q=%2F%22%C3%A1%C3%A1%20%27#%41%x@?|%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@日本語日本語{@+# ]\\^=x",
+  "expected": "https://example.org/base?q=@%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E{@+#%20]\\^=x"
+ },
+ {
+  "input": "https://example.org/base?q=^<>}]\\}#@^`日本語%2ex",
+  "expected": "https://example.org/base?q=^%3C%3E}]\\}#@^%60%E6%97%A5%E6%9C%AC%E8%AA%9E%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=' =#|^#+%41%x#😀]x",
+  "expected": "https://example.org/base?q=%27%20=#|^#+%41%x#%F0%9F%98%80]x"
+ },
+ {
+  "input": "https://example.org/base?q=`<>]<>@{#}😀+%2F^x",
+  "expected": "https://example.org/base?q=`%3C%3E]%3C%3E@{#}%F0%9F%98%80+%2F^x"
+ },
+ {
+  "input": "https://example.org/base?q=😀:=\\?##`@^😀:x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80:=\\?##%60@^%F0%9F%98%80:x"
+ },
+ {
+  "input": "https://example.org/base?q=[!:/|##]{+`{x",
+  "expected": "https://example.org/base?q=[!:/|##]{+%60{x"
+ },
+ {
+  "input": "https://example.org/base?q=[=%41%x\"+`#{#?@]x",
+  "expected": "https://example.org/base?q=[=%41%x%22+`#{#?@]x"
+ },
+ {
+  "input": "https://example.org/base?q=+!}}[\\#] %41%x%41%x`x",
+  "expected": "https://example.org/base?q=+!}}[\\#]%20%41%x%41%x%60x"
+ },
+ {
+  "input": "https://example.org/base?q=':|^^@#@%41%xá+|x",
+  "expected": "https://example.org/base?q=%27:|^^@#@%41%x%C3%A1+|x"
+ },
+ {
+  "input": "https://example.org/base?q={[😀😀\"^#%41%x:[^[x",
+  "expected": "https://example.org/base?q={[%F0%9F%98%80%F0%9F%98%80%22^#%41%x:[^[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e`#=}@#:'# #x",
+  "expected": "https://example.org/base?q=%2e`#=}@#:'#%20#x"
+ },
+ {
+  "input": "https://example.org/base?q=|@á#' ##%41%x日本語|&x",
+  "expected": "https://example.org/base?q=|@%C3%A1#'%20##%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E|&x"
+ },
+ {
+  "input": "https://example.org/base?q=<>#%2e{^\\#\\}^=^x",
+  "expected": "https://example.org/base?q=%3C%3E#%2e{^\\#\\}^=^x"
+ },
+ {
+  "input": "https://example.org/base?q=`=}^\\á# '\\:#x",
+  "expected": "https://example.org/base?q=`=}^\\%C3%A1#%20'\\:#x"
+ },
+ {
+  "input": "https://example.org/base?q===:<>\"\\#😀%2F&\"'x",
+  "expected": "https://example.org/base?q===:%3C%3E%22\\#%F0%9F%98%80%2F&%22'x"
+ },
+ {
+  "input": "https://example.org/base?q=^\\^:[<>#}}}|]x",
+  "expected": "https://example.org/base?q=^\\^:[%3C%3E#}}}|]x"
+ },
+ {
+  "input": "https://example.org/base?q=/&<>{á<>#:%2F@%41%x\\x",
+  "expected": "https://example.org/base?q=/&%3C%3E{%C3%A1%3C%3E#:%2F@%41%x\\x"
+ },
+ {
+  "input": "https://example.org/base?q=] {😀%2F{#| |😀[x",
+  "expected": "https://example.org/base?q=]%20{%F0%9F%98%80%2F{#|%20|%F0%9F%98%80[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e<>%2e] ?#%2F?😀 \\x",
+  "expected": "https://example.org/base?q=%2e%3C%3E%2e]%20?#%2F?%F0%9F%98%80%20\\x"
+ },
+ {
+  "input": "https://example.org/base?q=//|?#`#= +%41%x=x",
+  "expected": "https://example.org/base?q=//|?#%60#=%20+%41%x=x"
+ },
+ {
+  "input": "https://example.org/base?q=??{}日本語日本語#?}[ {x",
+  "expected": "https://example.org/base?q=??{}%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E#?}[%20{x"
+ },
+ {
+  "input": "https://example.org/base?q=&'}:\\|#&&{\\%41%xx",
+  "expected": "https://example.org/base?q=&%27}:\\|#&&{\\%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=? \"\\%2F/#\":&日本語\"x",
+  "expected": "https://example.org/base?q=?%20%22\\%2F/#%22:&%E6%97%A5%E6%9C%AC%E8%AA%9E%22x"
+ },
+ {
+  "input": "https://example.org/base?q=}<>:''?#'日本語=%2e%2Fx",
+  "expected": "https://example.org/base?q=}%3C%3E:%27%27?#'%E6%97%A5%E6%9C%AC%E8%AA%9E=%2e%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=:+%2e%41%x\"=#\\日本語\\ %2ex",
+  "expected": "https://example.org/base?q=:+%2e%41%x%22=#\\%E6%97%A5%E6%9C%AC%E8%AA%9E\\%20%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=`?á{]=#😀 \"=%41%xx",
+  "expected": "https://example.org/base?q=`?%C3%A1{]=#%F0%9F%98%80%20%22=%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=日本語%2eá[+'#á'^ /x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%2e%C3%A1[+%27#%C3%A1'^%20/x"
+ },
+ {
+  "input": "https://example.org/base?q=?!á@日本語?#+`\"}!x",
+  "expected": "https://example.org/base?q=?!%C3%A1@%E6%97%A5%E6%9C%AC%E8%AA%9E?#+%60%22}!x"
+ },
+ {
+  "input": "https://example.org/base?q=+^😀\\=`#]^=]|x",
+  "expected": "https://example.org/base?q=+^%F0%9F%98%80\\=`#]^=]|x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F%2e:+}\\#<>!#]}x",
+  "expected": "https://example.org/base?q=%2F%2e:+}\\#%3C%3E!#]}x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%2e]&]=#\\?%2e|]x",
+  "expected": "https://example.org/base?q=\\%2e]&]=#\\?%2e|]x"
+ },
+ {
+  "input": "https://example.org/base?q=😀&]|/<>#'!%2F?:x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80&]|/%3C%3E#'!%2F?:x"
+ },
+ {
+  "input": "https://example.org/base?q=^&@ \"%41%x#%2F\"/#&x",
+  "expected": "https://example.org/base?q=^&@%20%22%41%x#%2F%22/#&x"
+ },
+ {
+  "input": "https://example.org/base?q=]!%2F``<>#}%2e|%2e=x",
+  "expected": "https://example.org/base?q=]!%2F``%3C%3E#}%2e|%2e=x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F日本語??&<>#@^^&{x",
+  "expected": "https://example.org/base?q=%2F%E6%97%A5%E6%9C%AC%E8%AA%9E??&%3C%3E#@^^&{x"
+ },
+ {
+  "input": "https://example.org/base?q=:\\日本語%2F%2F #\\/+|'x",
+  "expected": "https://example.org/base?q=:\\%E6%97%A5%E6%9C%AC%E8%AA%9E%2F%2F%20#\\/+|'x"
+ },
+ {
+  "input": "https://example.org/base?q=[|@=[<>#?'=😀}x",
+  "expected": "https://example.org/base?q=[|@=[%3C%3E#?'=%F0%9F%98%80}x"
+ },
+ {
+  "input": "https://example.org/base?q=|:😀=%2e}#?日本語\"á@x",
+  "expected": "https://example.org/base?q=|:%F0%9F%98%80=%2e}#?%E6%97%A5%E6%9C%AC%E8%AA%9E%22%C3%A1@x"
+ },
+ {
+  "input": "https://example.org/base?q=}& :}日本語#=%41%x 😀}x",
+  "expected": "https://example.org/base?q=}&%20:}%E6%97%A5%E6%9C%AC%E8%AA%9E#=%41%x%20%F0%9F%98%80}x"
+ },
+ {
+  "input": "https://example.org/base?q=á%2F `!^#!`😀]%41%xx",
+  "expected": "https://example.org/base?q=%C3%A1%2F%20`!^#!%60%F0%9F%98%80]%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q= /{=<>😀#[%2F?%41%x@x",
+  "expected": "https://example.org/base?q=%20/{=%3C%3E%F0%9F%98%80#[%2F?%41%x@x"
+ },
+ {
+  "input": "https://example.org/base?q=+?%41%x'日本語%2e#%2e[%2e\\ x",
+  "expected": "https://example.org/base?q=+?%41%x%27%E6%97%A5%E6%9C%AC%E8%AA%9E%2e#%2e[%2e\\%20x"
+ },
+ {
+  "input": "https://example.org/base?q=!\":%41%x &#|:<>}[x",
+  "expected": "https://example.org/base?q=!%22:%41%x%20&#|:%3C%3E}[x"
+ },
+ {
+  "input": "https://example.org/base?q==\"á[%41%x[#=|^<>{x",
+  "expected": "https://example.org/base?q==%22%C3%A1[%41%x[#=|^%3C%3E{x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F日本語| `/#`!%41%x?!x",
+  "expected": "https://example.org/base?q=%2F%E6%97%A5%E6%9C%AC%E8%AA%9E|%20`/#%60!%41%x?!x"
+ },
+ {
+  "input": "https://example.org/base?q=#'á[%2F%41%x#<>\"\\+\\x",
+  "expected": "https://example.org/base?q=#'%C3%A1[%2F%41%x#%3C%3E%22\\+\\x"
+ },
+ {
+  "input": "https://example.org/base?q=@=+^#%41%x#:^😀^]x",
+  "expected": "https://example.org/base?q=@=+^#%41%x#:^%F0%9F%98%80^]x"
+ },
+ {
+  "input": "https://example.org/base?q=]\"日本語日本語['#\\?|&日本語x",
+  "expected": "https://example.org/base?q=]%22%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E[%27#\\?|&%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=&%2F#]\"+#%2F'\\|%41%xx",
+  "expected": "https://example.org/base?q=&%2F#]%22+#%2F'\\|%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=??á}&%2F#日本語á##%41%xx",
+  "expected": "https://example.org/base?q=??%C3%A1}&%2F#%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1##%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=^]\"{{/#}{`%41%x@x",
+  "expected": "https://example.org/base?q=^]%22{{/#}{%60%41%x@x"
+ },
+ {
+  "input": "https://example.org/base?q=!?:+á]#😀&+%2F日本語x",
+  "expected": "https://example.org/base?q=!?:+%C3%A1]#%F0%9F%98%80&+%2F%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=<>]'|?|#'@á{%2ex",
+  "expected": "https://example.org/base?q=%3C%3E]%27|?|#'@%C3%A1{%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=#áá! <>#{{`😀/x",
+  "expected": "https://example.org/base?q=#%C3%A1%C3%A1!%20%3C%3E#{{%60%F0%9F%98%80/x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語`:||😀#😀:`^`x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E`:||%F0%9F%98%80#%F0%9F%98%80:%60^%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%2eá:<> %2F##'<>'\\x",
+  "expected": "https://example.org/base?q=%2e%C3%A1:%3C%3E%20%2F##'%3C%3E'\\x"
+ },
+ {
+  "input": "https://example.org/base?q=\"%2F\"%2e ]#日本語#&!]x",
+  "expected": "https://example.org/base?q=%22%2F%22%2e%20]#%E6%97%A5%E6%9C%AC%E8%AA%9E#&!]x"
+ },
+ {
+  "input": "https://example.org/base?q=^]<>\"\\:#'=^:&x",
+  "expected": "https://example.org/base?q=^]%3C%3E%22\\:#'=^:&x"
+ },
+ {
+  "input": "https://example.org/base?q=\"|`:<>=#%2F😀{!áx",
+  "expected": "https://example.org/base?q=%22|`:%3C%3E=#%2F%F0%9F%98%80{!%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=@?😀%2e#!#日本語á\"\"%2Fx",
+  "expected": "https://example.org/base?q=@?%F0%9F%98%80%2e#!#%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%22%22%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=}%2e&%2F{&#%2e日本語|[:x",
+  "expected": "https://example.org/base?q=}%2e&%2F{&#%2e%E6%97%A5%E6%9C%AC%E8%AA%9E|[:x"
+ },
+ {
+  "input": "https://example.org/base?q=:++@%2e<>#á]/<>?x",
+  "expected": "https://example.org/base?q=:++@%2e%3C%3E#%C3%A1]/%3C%3E?x"
+ },
+ {
+  "input": "https://example.org/base?q=/'\\&^@#%2e|/!%2Fx",
+  "expected": "https://example.org/base?q=/%27\\&^@#%2e|/!%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=` @\"[=#%2F&|😀 x",
+  "expected": "https://example.org/base?q=`%20@%22[=#%2F&|%F0%9F%98%80%20x"
+ },
+ {
+  "input": "https://example.org/base?q=?#á%2F!+##\\+]😀x",
+  "expected": "https://example.org/base?q=?#%C3%A1%2F!+##\\+]%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q== á`\"?#^\"`<>}x",
+  "expected": "https://example.org/base?q==%20%C3%A1`%22?#^%22%60%3C%3E}x"
+ },
+ {
+  "input": "https://example.org/base?q=/:=`[日本語#%2F\" #日本語x",
+  "expected": "https://example.org/base?q=/:=`[%E6%97%A5%E6%9C%AC%E8%AA%9E#%2F%22%20#%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=\\{|}]%2e#!%2F日本語日本語#x",
+  "expected": "https://example.org/base?q=\\{|}]%2e#!%2F%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E#x"
+ },
+ {
+  "input": "https://example.org/base?q=|]\"😀@%2F#<>日本語|{/x",
+  "expected": "https://example.org/base?q=|]%22%F0%9F%98%80@%2F#%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E|{/x"
+ },
+ {
+  "input": "https://example.org/base?q= %2e]%2e]@#+ :%41%x!x",
+  "expected": "https://example.org/base?q=%20%2e]%2e]@#+%20:%41%x!x"
+ },
+ {
+  "input": "https://example.org/base?q= ]%2e|`/#++😀%2F%2ex",
+  "expected": "https://example.org/base?q=%20]%2e|`/#++%F0%9F%98%80%2F%2ex"
+ },
+ {
+  "input": "https://example.org/base?q='@\\+#!#%2e}\"\"!x",
+  "expected": "https://example.org/base?q=%27@\\+#!#%2e}%22%22!x"
+ },
+ {
+  "input": "https://example.org/base?q=]`!}' #& `á x",
+  "expected": "https://example.org/base?q=]`!}%27%20#&%20%60%C3%A1%20x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e|^😀+=#!:\"&:x",
+  "expected": "https://example.org/base?q=%2e|^%F0%9F%98%80+=#!:%22&:x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e@ ?`=#%41%x?😀/ x",
+  "expected": "https://example.org/base?q=%2e@%20?`=#%41%x?%F0%9F%98%80/%20x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F: ]\"?#^} /:x",
+  "expected": "https://example.org/base?q=%2F:%20]%22?#^}%20/:x"
+ },
+ {
+  "input": "https://example.org/base?q=/#😀/+<>#%2e😀'%2F\\x",
+  "expected": "https://example.org/base?q=/#%F0%9F%98%80/+%3C%3E#%2e%F0%9F%98%80'%2F\\x"
+ },
+ {
+  "input": "https://example.org/base?q=#%2e[```#\\&+😀/x",
+  "expected": "https://example.org/base?q=#%2e[%60%60%60#\\&+%F0%9F%98%80/x"
+ },
+ {
+  "input": "https://example.org/base?q=/'+\"}/#}\\%41%x!#x",
+  "expected": "https://example.org/base?q=/%27+%22}/#}\\%41%x!#x"
+ },
+ {
+  "input": "https://example.org/base?q=\\&😀?!%2e#{日本語&\\]x",
+  "expected": "https://example.org/base?q=\\&%F0%9F%98%80?!%2e#{%E6%97%A5%E6%9C%AC%E8%AA%9E&\\]x"
+ },
+ {
+  "input": "https://example.org/base?q=!&=😀`日本語#[:{日本語 x",
+  "expected": "https://example.org/base?q=!&=%F0%9F%98%80`%E6%97%A5%E6%9C%AC%E8%AA%9E#[:{%E6%97%A5%E6%9C%AC%E8%AA%9E%20x"
+ },
+ {
+  "input": "https://example.org/base?q=\" %41%x=:\"#!/+日本語:x",
+  "expected": "https://example.org/base?q=%22%20%41%x=:%22#!/+%E6%97%A5%E6%9C%AC%E8%AA%9E:x"
+ },
+ {
+  "input": "https://example.org/base?q==á\"?+=#%2F\\=!\"x",
+  "expected": "https://example.org/base?q==%C3%A1%22?+=#%2F\\=!%22x"
+ },
+ {
+  "input": "https://example.org/base?q=++@^@%2F#\"]%2F<>\"x",
+  "expected": "https://example.org/base?q=++@^@%2F#%22]%2F%3C%3E%22x"
+ },
+ {
+  "input": "https://example.org/base?q=}!\"!#!#%41%x='%41%x`x",
+  "expected": "https://example.org/base?q=}!%22!#!#%41%x='%41%x%60x"
+ },
+ {
+  "input": "https://example.org/base?q=á?&`\"{#{['`:x",
+  "expected": "https://example.org/base?q=%C3%A1?&`%22{#{['%60:x"
+ },
+ {
+  "input": "https://example.org/base?q=:\\%41%x|+\\#{`á`日本語x",
+  "expected": "https://example.org/base?q=:\\%41%x|+\\#{%60%C3%A1%60%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=^\\%2F%2F😀\\#}|+{!x",
+  "expected": "https://example.org/base?q=^\\%2F%2F%F0%9F%98%80\\#}|+{!x"
+ },
+ {
+  "input": "https://example.org/base?q=[?!%2Fá😀#^=}^:x",
+  "expected": "https://example.org/base?q=[?!%2F%C3%A1%F0%9F%98%80#^=}^:x"
+ },
+ {
+  "input": "https://example.org/base?q=|?=+%2F:#\"%2eá日本語<>x",
+  "expected": "https://example.org/base?q=|?=+%2F:#%22%2e%C3%A1%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x<>á`<>[#+]@? x",
+  "expected": "https://example.org/base?q=%41%x%3C%3E%C3%A1`%3C%3E[#+]@?%20x"
+ },
+ {
+  "input": "https://example.org/base?q=@\"'%2e😀 #😀}%2F&]x",
+  "expected": "https://example.org/base?q=@%22%27%2e%F0%9F%98%80%20#%F0%9F%98%80}%2F&]x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x/]+^á#:?`日本語/x",
+  "expected": "https://example.org/base?q=%41%x/]+^%C3%A1#:?%60%E6%97%A5%E6%9C%AC%E8%AA%9E/x"
+ },
+ {
+  "input": "https://example.org/base?q=`|}=%2e[#日本語<>á\"&x",
+  "expected": "https://example.org/base?q=`|}=%2e[#%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E%C3%A1%22&x"
+ },
+ {
+  "input": "https://example.org/base?q=/%2e'日本語|^#]!%41%x%2e%41%xx",
+  "expected": "https://example.org/base?q=/%2e%27%E6%97%A5%E6%9C%AC%E8%AA%9E|^#]!%41%x%2e%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=😀}%2F<>]}#@|日本語=}x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80}%2F%3C%3E]}#@|%E6%97%A5%E6%9C%AC%E8%AA%9E=}x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F=&:#%2e#日本語+%2F%41%x+x",
+  "expected": "https://example.org/base?q=%2F=&:#%2e#%E6%97%A5%E6%9C%AC%E8%AA%9E+%2F%41%x+x"
+ },
+ {
+  "input": "https://example.org/base?q=/#á^ \"#@/?@%2ex",
+  "expected": "https://example.org/base?q=/#%C3%A1^%20%22#@/?@%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=?^&日本語日本語=#`#]'^x",
+  "expected": "https://example.org/base?q=?^&%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E=#%60#]'^x"
+ },
+ {
+  "input": "https://example.org/base?q= \"%2e'#/#<>+<>|`x",
+  "expected": "https://example.org/base?q=%20%22%2e%27#/#%3C%3E+%3C%3E|%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x#<>|%41%x<>#??:&<>x",
+  "expected": "https://example.org/base?q=%41%x#%3C%3E|%41%x%3C%3E#??:&%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=^\\]][^#&+<>`#x",
+  "expected": "https://example.org/base?q=^\\]][^#&+%3C%3E%60#x"
+ },
+ {
+  "input": "https://example.org/base?q=`:|`?@#=á^=]x",
+  "expected": "https://example.org/base?q=`:|`?@#=%C3%A1^=]x"
+ },
+ {
+  "input": "https://example.org/base?q=[`\"}/^#}%2F=?\"x",
+  "expected": "https://example.org/base?q=[`%22}/^#}%2F=?%22x"
+ },
+ {
+  "input": "https://example.org/base?q=:á!^?<>#日本語[}'\\x",
+  "expected": "https://example.org/base?q=:%C3%A1!^?%3C%3E#%E6%97%A5%E6%9C%AC%E8%AA%9E[}'\\x"
+ },
+ {
+  "input": "https://example.org/base?q=}%41%x#}^&#[#+`\\x",
+  "expected": "https://example.org/base?q=}%41%x#}^&#[#+%60\\x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語/{{#@#' #}@x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E/{{#@#'%20#}@x"
+ },
+ {
+  "input": "https://example.org/base?q='[%2F[+=# 😀\"!}x",
+  "expected": "https://example.org/base?q=%27[%2F[+=#%20%F0%9F%98%80%22!}x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x{]|/^#%41%x[`#%2Fx",
+  "expected": "https://example.org/base?q=%41%x{]|/^#%41%x[%60#%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=<>|\"%41%x{\\#[:<>!%2Fx",
+  "expected": "https://example.org/base?q=%3C%3E|%22%41%x{\\#[:%3C%3E!%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q={'<>[+:#%2F}\\#+x",
+  "expected": "https://example.org/base?q={%27%3C%3E[+:#%2F}\\#+x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語á+%2e=###'@{/x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1+%2e=###'@{/x"
+ },
+ {
+  "input": "https://example.org/base?q={%2e|\"<>]#=&=\\+x",
+  "expected": "https://example.org/base?q={%2e|%22%3C%3E]#=&=\\+x"
+ },
+ {
+  "input": "https://example.org/base?q=^%2F|%41%x&|# %2F[ %2ex",
+  "expected": "https://example.org/base?q=^%2F|%41%x&|#%20%2F[%20%2ex"
+ },
+ {
+  "input": "https://example.org/base?q='}@[ \"#{😀%41%x&|x",
+  "expected": "https://example.org/base?q=%27}@[%20%22#{%F0%9F%98%80%41%x&|x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語á %2e !#^ 日本語]{x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%20%2e%20!#^%20%E6%97%A5%E6%9C%AC%E8%AA%9E]{x"
+ },
+ {
+  "input": "https://example.org/base?q=:%2F日本語+/<># `&[日本語x",
+  "expected": "https://example.org/base?q=:%2F%E6%97%A5%E6%9C%AC%E8%AA%9E+/%3C%3E#%20%60&[%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=?😀%41%x!^##:&日本語[/x",
+  "expected": "https://example.org/base?q=?%F0%9F%98%80%41%x!^##:&%E6%97%A5%E6%9C%AC%E8%AA%9E[/x"
+ },
+ {
+  "input": "https://example.org/base?q=^<>=\\[@#<>%2e@<>#x",
+  "expected": "https://example.org/base?q=^%3C%3E=\\[@#%3C%3E%2e@%3C%3E#x"
+ },
+ {
+  "input": "https://example.org/base?q=#`}%2F ^#%2F![@&x",
+  "expected": "https://example.org/base?q=#%60}%2F%20^#%2F![@&x"
+ },
+ {
+  "input": "https://example.org/base?q=/ }\\'😀#!@'^?x",
+  "expected": "https://example.org/base?q=/%20}\\%27%F0%9F%98%80#!@'^?x"
+ },
+ {
+  "input": "https://example.org/base?q={+/=á]#[:😀%41%x日本語x",
+  "expected": "https://example.org/base?q={+/=%C3%A1]#[:%F0%9F%98%80%41%x%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=|á?日本語[ #&|`=`x",
+  "expected": "https://example.org/base?q=|%C3%A1?%E6%97%A5%E6%9C%AC%E8%AA%9E[%20#&|%60=%60x"
+ },
+ {
+  "input": "https://example.org/base?q=! ^%2F<>%2e#':%41%x😀'x",
+  "expected": "https://example.org/base?q=!%20^%2F%3C%3E%2e#':%41%x%F0%9F%98%80'x"
+ },
+ {
+  "input": "https://example.org/base?q=\\ %2F|`<>#😀&^\"áx",
+  "expected": "https://example.org/base?q=\\%20%2F|`%3C%3E#%F0%9F%98%80&^%22%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=:@^%2F}+#!日本語%2F @x",
+  "expected": "https://example.org/base?q=:@^%2F}+#!%E6%97%A5%E6%9C%AC%E8%AA%9E%2F%20@x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語@`=😀😀#:|[%41%x=x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E@`=%F0%9F%98%80%F0%9F%98%80#:|[%41%x=x"
+ },
+ {
+  "input": "https://example.org/base?q=<>![/\"}#?'[+日本語x",
+  "expected": "https://example.org/base?q=%3C%3E![/%22}#?'[+%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q= =!%2F]\\#&%2F'//x",
+  "expected": "https://example.org/base?q=%20=!%2F]\\#&%2F'//x"
+ },
+ {
+  "input": "https://example.org/base?q=[?`\\#`#`|<>^?x",
+  "expected": "https://example.org/base?q=[?`\\#%60#%60|%3C%3E^?x"
+ },
+ {
+  "input": "https://example.org/base?q=`/]á😀!#{+^\\^x",
+  "expected": "https://example.org/base?q=`/]%C3%A1%F0%9F%98%80!#{+^\\^x"
+ },
+ {
+  "input": "https://example.org/base?q=\":[%2F!@#\"^]%2e#x",
+  "expected": "https://example.org/base?q=%22:[%2F!@#%22^]%2e#x"
+ },
+ {
+  "input": "https://example.org/base?q={[=日本語@`#日本語 [%41%x`x",
+  "expected": "https://example.org/base?q={[=%E6%97%A5%E6%9C%AC%E8%AA%9E@`#%E6%97%A5%E6%9C%AC%E8%AA%9E%20[%41%x%60x"
+ },
+ {
+  "input": "https://example.org/base?q= '=日本語?á#/日本語:[}x",
+  "expected": "https://example.org/base?q=%20%27=%E6%97%A5%E6%9C%AC%E8%AA%9E?%C3%A1#/%E6%97%A5%E6%9C%AC%E8%AA%9E:[}x"
+ },
+ {
+  "input": "https://example.org/base?q=<>/`|%41%x😀#|日本語|á:x",
+  "expected": "https://example.org/base?q=%3C%3E/`|%41%x%F0%9F%98%80#|%E6%97%A5%E6%9C%AC%E8%AA%9E|%C3%A1:x"
+ },
+ {
+  "input": "https://example.org/base?q=`]<>?=%2F#]|&/😀x",
+  "expected": "https://example.org/base?q=`]%3C%3E?=%2F#]|&/%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\&+ }😀#=^]=]x",
+  "expected": "https://example.org/base?q=\\&+%20}%F0%9F%98%80#=^]=]x"
+ },
+ {
+  "input": "https://example.org/base?q=?日本語| %2F #!!+:/x",
+  "expected": "https://example.org/base?q=?%E6%97%A5%E6%9C%AC%E8%AA%9E|%20%2F%20#!!+:/x"
+ },
+ {
+  "input": "https://example.org/base?q=<>?#|á'#:' +?x",
+  "expected": "https://example.org/base?q=%3C%3E?#|%C3%A1'#:'%20+?x"
+ },
+ {
+  "input": "https://example.org/base?q=]`%2e日本語%41%x^#^{@:áx",
+  "expected": "https://example.org/base?q=]`%2e%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x^#^{@:%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=😀??]%2e日本語#%41%x/😀/áx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80??]%2e%E6%97%A5%E6%9C%AC%E8%AA%9E#%41%x/%F0%9F%98%80/%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=|日本語+%2F`%2F#\"á\"%2F!x",
+  "expected": "https://example.org/base?q=|%E6%97%A5%E6%9C%AC%E8%AA%9E+%2F`%2F#%22%C3%A1%22%2F!x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x@á😀!😀#'==%41%xáx",
+  "expected": "https://example.org/base?q=%41%x@%C3%A1%F0%9F%98%80!%F0%9F%98%80#'==%41%x%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=|#|=[/#'}]+日本語x",
+  "expected": "https://example.org/base?q=|#|=[/#'}]+%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=\"%41%xá<>%2F^#}?:^%2Fx",
+  "expected": "https://example.org/base?q=%22%41%x%C3%A1%3C%3E%2F^#}?:^%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q= &  #?#`|á\"áx",
+  "expected": "https://example.org/base?q=%20&%20%20#?#%60|%C3%A1%22%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=^`!!á{#]?\\`+x",
+  "expected": "https://example.org/base?q=^`!!%C3%A1{#]?\\%60+x"
+ },
+ {
+  "input": "https://example.org/base?q=#[日本語😀😀##/á}:/x",
+  "expected": "https://example.org/base?q=#[%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80%F0%9F%98%80##/%C3%A1}:/x"
+ },
+ {
+  "input": "https://example.org/base?q=/+]?:`#\\!:|#x",
+  "expected": "https://example.org/base?q=/+]?:`#\\!:|#x"
+ },
+ {
+  "input": "https://example.org/base?q=/!{='/#|{<>'áx",
+  "expected": "https://example.org/base?q=/!{=%27/#|{%3C%3E'%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q= {日本語😀|^#\\}日本語%2e#x",
+  "expected": "https://example.org/base?q=%20{%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80|^#\\}%E6%97%A5%E6%9C%AC%E8%AA%9E%2e#x"
+ },
+ {
+  "input": "https://example.org/base?q=}%2F=/|{#<>á😀{/x",
+  "expected": "https://example.org/base?q=}%2F=/|{#%3C%3E%C3%A1%F0%9F%98%80{/x"
+ },
+ {
+  "input": "https://example.org/base?q=#á`/\"%2F#😀}@<>=x",
+  "expected": "https://example.org/base?q=#%C3%A1%60/%22%2F#%F0%9F%98%80}@%3C%3E=x"
+ },
+ {
+  "input": "https://example.org/base?q=<>%2e#`=?#{^'á<>x",
+  "expected": "https://example.org/base?q=%3C%3E%2e#%60=?#{^'%C3%A1%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2e%2e^@}/#|#?`😀x",
+  "expected": "https://example.org/base?q=%2e%2e^@}/#|#?%60%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=/'+:[ #<>`]á@x",
+  "expected": "https://example.org/base?q=/%27+:[%20#%3C%3E%60]%C3%A1@x"
+ },
+ {
+  "input": "https://example.org/base?q=á á\\@%41%x#%2e^{|:x",
+  "expected": "https://example.org/base?q=%C3%A1%20%C3%A1\\@%41%x#%2e^{|:x"
+ },
+ {
+  "input": "https://example.org/base?q=']?%41%x&á#!={`/x",
+  "expected": "https://example.org/base?q=%27]?%41%x&%C3%A1#!={%60/x"
+ },
+ {
+  "input": "https://example.org/base?q=<>!}á\"<>#]<>'/%2ex",
+  "expected": "https://example.org/base?q=%3C%3E!}%C3%A1%22%3C%3E#]%3C%3E'/%2ex"
+ },
+ {
+  "input": "https://example.org/base?q==[[😀]@#%2F]`#+x",
+  "expected": "https://example.org/base?q==[[%F0%9F%98%80]@#%2F]%60#+x"
+ },
+ {
+  "input": "https://example.org/base?q=á\\%2F!%2F@#&/日本語%41%x%2ex",
+  "expected": "https://example.org/base?q=%C3%A1\\%2F!%2F@#&/%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=@`@\\|%2F#'\\&{^x",
+  "expected": "https://example.org/base?q=@`@\\|%2F#'\\&{^x"
+ },
+ {
+  "input": "https://example.org/base?q=😀#{=:=#'%2F?!]x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80#{=:=#'%2F?!]x"
+ },
+ {
+  "input": "https://example.org/base?q=!}?^日本語!# +á:+x",
+  "expected": "https://example.org/base?q=!}?^%E6%97%A5%E6%9C%AC%E8%AA%9E!#%20+%C3%A1:+x"
+ },
+ {
+  "input": "https://example.org/base?q=|%41%x<>/@á#:`:]/x",
+  "expected": "https://example.org/base?q=|%41%x%3C%3E/@%C3%A1#:%60:]/x"
+ },
+ {
+  "input": "https://example.org/base?q={%2F日本語]{😀#|}@/'x",
+  "expected": "https://example.org/base?q={%2F%E6%97%A5%E6%9C%AC%E8%AA%9E]{%F0%9F%98%80#|}@/'x"
+ },
+ {
+  "input": "https://example.org/base?q=😀%41%x&|{+#+\"%41%x\\%41%xx",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%41%x&|{+#+%22%41%x\\%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=@%2F//%2F #!:|{áx",
+  "expected": "https://example.org/base?q=@%2F//%2F%20#!:|{%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=😀@=\":<>#??😀|}x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80@=%22:%3C%3E#??%F0%9F%98%80|}x"
+ },
+ {
+  "input": "https://example.org/base?q=#}{%2F:[#@!😀& x",
+  "expected": "https://example.org/base?q=#}{%2F:[#@!%F0%9F%98%80&%20x"
+ },
+ {
+  "input": "https://example.org/base?q=<>/#=%2F'#+á%41%xá:x",
+  "expected": "https://example.org/base?q=%3C%3E/#=%2F'#+%C3%A1%41%x%C3%A1:x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F<>%2e/{\\#@:%2e日本語<>x",
+  "expected": "https://example.org/base?q=%2F%3C%3E%2e/{\\#@:%2e%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=}'+&`|#}日本語日本語{ x",
+  "expected": "https://example.org/base?q=}%27+&`|#}%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E{%20x"
+ },
+ {
+  "input": "https://example.org/base?q=[日本語%2F\\日本語=#/^#á=x",
+  "expected": "https://example.org/base?q=[%E6%97%A5%E6%9C%AC%E8%AA%9E%2F\\%E6%97%A5%E6%9C%AC%E8%AA%9E=#/^#%C3%A1=x"
+ },
+ {
+  "input": "https://example.org/base?q=#`|{! #á%2e@&[x",
+  "expected": "https://example.org/base?q=#%60|{!%20#%C3%A1%2e@&[x"
+ },
+ {
+  "input": "https://example.org/base?q=@😀+`/&#=!😀%41%x%2ex",
+  "expected": "https://example.org/base?q=@%F0%9F%98%80+`/&#=!%F0%9F%98%80%41%x%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=[[[`&`#@='%2F`x",
+  "expected": "https://example.org/base?q=[[[`&`#@='%2F%60x"
+ },
+ {
+  "input": "https://example.org/base?q=[^{^%2e+#}!^[=x",
+  "expected": "https://example.org/base?q=[^{^%2e+#}!^[=x"
+ },
+ {
+  "input": "https://example.org/base?q=|@[}}`##}\\\\<>x",
+  "expected": "https://example.org/base?q=|@[}}`##}\\\\%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=&{'\\!:#^<>\\& x",
+  "expected": "https://example.org/base?q=&{%27\\!:#^%3C%3E\\&%20x"
+ },
+ {
+  "input": "https://example.org/base?q=]á[/%2F\"#? \\|[x",
+  "expected": "https://example.org/base?q=]%C3%A1[/%2F%22#?%20\\|[x"
+ },
+ {
+  "input": "https://example.org/base?q=😀日本語%2e?\\%41%x#=%2e:+<>x",
+  "expected": "https://example.org/base?q=%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E%2e?\\%41%x#=%2e:+%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=!==[\"{#/[| 日本語x",
+  "expected": "https://example.org/base?q=!==[%22{#/[|%20%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=á{<>]%2F:#日本語]:=&x",
+  "expected": "https://example.org/base?q=%C3%A1{%3C%3E]%2F:#%E6%97%A5%E6%9C%AC%E8%AA%9E]:=&x"
+ },
+ {
+  "input": "https://example.org/base?q=^%2F%2e{]日本語#[`日本語:^x",
+  "expected": "https://example.org/base?q=^%2F%2e{]%E6%97%A5%E6%9C%AC%E8%AA%9E#[%60%E6%97%A5%E6%9C%AC%E8%AA%9E:^x"
+ },
+ {
+  "input": "https://example.org/base?q=+}::\\## |@á]x",
+  "expected": "https://example.org/base?q=+}::\\##%20|@%C3%A1]x"
+ },
+ {
+  "input": "https://example.org/base?q=|{%2e😀}!#/<>+[\"x",
+  "expected": "https://example.org/base?q=|{%2e%F0%9F%98%80}!#/%3C%3E+[%22x"
+ },
+ {
+  "input": "https://example.org/base?q=/|\"`?!#`^ 日本語%2Fx",
+  "expected": "https://example.org/base?q=/|%22`?!#%60^%20%E6%97%A5%E6%9C%AC%E8%AA%9E%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=\"&[\\%2F<>#%2F@á日本語{x",
+  "expected": "https://example.org/base?q=%22&[\\%2F%3C%3E#%2F@%C3%A1%E6%97%A5%E6%9C%AC%E8%AA%9E{x"
+ },
+ {
+  "input": "https://example.org/base?q=/'=@ }#&😀á\\#x",
+  "expected": "https://example.org/base?q=/%27=@%20}#&%F0%9F%98%80%C3%A1\\#x"
+ },
+ {
+  "input": "https://example.org/base?q=}<>`+%2F`#^!?|=x",
+  "expected": "https://example.org/base?q=}%3C%3E`+%2F`#^!?|=x"
+ },
+ {
+  "input": "https://example.org/base?q=\\+\"+?<>#&:日本語&%2ex",
+  "expected": "https://example.org/base?q=\\+%22+?%3C%3E#&:%E6%97%A5%E6%9C%AC%E8%AA%9E&%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=+#'😀@%41%x#&\\+++x",
+  "expected": "https://example.org/base?q=+#'%F0%9F%98%80@%41%x#&\\+++x"
+ },
+ {
+  "input": "https://example.org/base?q=:`]&+?#+|+[]x",
+  "expected": "https://example.org/base?q=:`]&+?#+|+[]x"
+ },
+ {
+  "input": "https://example.org/base?q=+&\"=%41%x<>#+%2e\\/<>x",
+  "expected": "https://example.org/base?q=+&%22=%41%x%3C%3E#+%2e\\/%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=:%2F#@/:#á!\\+<>x",
+  "expected": "https://example.org/base?q=:%2F#@/:#%C3%A1!\\+%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=&}^%41%x<>##|@]`%2Fx",
+  "expected": "https://example.org/base?q=&}^%41%x%3C%3E##|@]%60%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=!😀日本語日本語|]#|%2F\"%2e<>x",
+  "expected": "https://example.org/base?q=!%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E|]#|%2F%22%2e%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=日本語%2F<>😀' ##/+😀`x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%2F%3C%3E%F0%9F%98%80%27%20##/+%F0%9F%98%80%60x"
+ },
+ {
+  "input": "https://example.org/base?q=#}%2F日本語日本語`#+<>]'%2Fx",
+  "expected": "https://example.org/base?q=#}%2F%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%97%A5%E6%9C%AC%E8%AA%9E%60#+%3C%3E]'%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=&%41%x日本語]/`#=<>日本語\"]x",
+  "expected": "https://example.org/base?q=&%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E]/`#=%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E%22]x"
+ },
+ {
+  "input": "https://example.org/base?q=?/😀%2e\\{#[=+'?x",
+  "expected": "https://example.org/base?q=?/%F0%9F%98%80%2e\\{#[=+'?x"
+ },
+ {
+  "input": "https://example.org/base?q=]%2e\\/{[#}#😀['x",
+  "expected": "https://example.org/base?q=]%2e\\/{[#}#%F0%9F%98%80['x"
+ },
+ {
+  "input": "https://example.org/base?q={%2F%2e`日本語:#[日本語á  x",
+  "expected": "https://example.org/base?q={%2F%2e`%E6%97%A5%E6%9C%AC%E8%AA%9E:#[%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%20%20x"
+ },
+ {
+  "input": "https://example.org/base?q=[<>/\"=?#:^}^%41%xx",
+  "expected": "https://example.org/base?q=[%3C%3E/%22=?#:^}^%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=]&{[@+#\"%2e日本語\\\\x",
+  "expected": "https://example.org/base?q=]&{[@+#%22%2e%E6%97%A5%E6%9C%AC%E8%AA%9E\\\\x"
+ },
+ {
+  "input": "https://example.org/base?q=&\\@}%2e?#`日本語\"|=x",
+  "expected": "https://example.org/base?q=&\\@}%2e?#%60%E6%97%A5%E6%9C%AC%E8%AA%9E%22|=x"
+ },
+ {
+  "input": "https://example.org/base?q=[#@[ @#!{ {&x",
+  "expected": "https://example.org/base?q=[#@[%20@#!{%20{&x"
+ },
+ {
+  "input": "https://example.org/base?q=!<>}:%2e|#+}=日本語😀x",
+  "expected": "https://example.org/base?q=!%3C%3E}:%2e|#+}=%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=:#@' `#日本語^#??x",
+  "expected": "https://example.org/base?q=:#@'%20%60#%E6%97%A5%E6%9C%AC%E8%AA%9E^#??x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語:\" [&#^@日本語[/x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E:%22%20[&#^@%E6%97%A5%E6%9C%AC%E8%AA%9E[/x"
+ },
+ {
+  "input": "https://example.org/base?q=&😀 日本語=\"#'{:😀{x",
+  "expected": "https://example.org/base?q=&%F0%9F%98%80%20%E6%97%A5%E6%9C%AC%E8%AA%9E=%22#'{:%F0%9F%98%80{x"
+ },
+ {
+  "input": "https://example.org/base?q=='+=😀'#!|%41%x😀%2ex",
+  "expected": "https://example.org/base?q==%27+=%F0%9F%98%80%27#!|%41%x%F0%9F%98%80%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=`@+{{##`\"!á\\x",
+  "expected": "https://example.org/base?q=`@+{{##%60%22!%C3%A1\\x"
+ },
+ {
+  "input": "https://example.org/base?q=\"😀\\`}^#%41%x{[@#x",
+  "expected": "https://example.org/base?q=%22%F0%9F%98%80\\`}^#%41%x{[@#x"
+ },
+ {
+  "input": "https://example.org/base?q=#:%41%x|á+#日本語+%2F\\%2ex",
+  "expected": "https://example.org/base?q=#:%41%x|%C3%A1+#%E6%97%A5%E6%9C%AC%E8%AA%9E+%2F\\%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=@^{\\@<>#@]&'<>x",
+  "expected": "https://example.org/base?q=@^{\\@%3C%3E#@]&'%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=+/]%2F@=#{^%41%x`😀x",
+  "expected": "https://example.org/base?q=+/]%2F@=#{^%41%x%60%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q==]<><>#%2e#\\日本語 {/x",
+  "expected": "https://example.org/base?q==]%3C%3E%3C%3E#%2e#\\%E6%97%A5%E6%9C%AC%E8%AA%9E%20{/x"
+ },
+ {
+  "input": "https://example.org/base?q=\"/=@?%41%x#:á%41%x&#x",
+  "expected": "https://example.org/base?q=%22/=@?%41%x#:%C3%A1%41%x&#x"
+ },
+ {
+  "input": "https://example.org/base?q=+😀`]😀|#!%41%xá^]x",
+  "expected": "https://example.org/base?q=+%F0%9F%98%80`]%F0%9F%98%80|#!%41%x%C3%A1^]x"
+ },
+ {
+  "input": "https://example.org/base?q==[&#á&#😀<>\\%41%x[x",
+  "expected": "https://example.org/base?q==[&#%C3%A1&#%F0%9F%98%80%3C%3E\\%41%x[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e\\!'@ # @`^]x",
+  "expected": "https://example.org/base?q=%2e\\!%27@%20#%20@%60^]x"
+ },
+ {
+  "input": "https://example.org/base?q=]'á\\'`#'?:/日本語x",
+  "expected": "https://example.org/base?q=]%27%C3%A1\\%27`#'?:/%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x %2e[😀##{|%2F@+x",
+  "expected": "https://example.org/base?q=%41%x%20%2e[%F0%9F%98%80##{|%2F@+x"
+ },
+ {
+  "input": "https://example.org/base?q=+?#^%2F%41%x#|&[<>%41%xx",
+  "expected": "https://example.org/base?q=+?#^%2F%41%x#|&[%3C%3E%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=? @&`[#{[&日本語!x",
+  "expected": "https://example.org/base?q=?%20@&`[#{[&%E6%97%A5%E6%9C%AC%E8%AA%9E!x"
+ },
+ {
+  "input": "https://example.org/base?q=^^# |/#`😀<>}@x",
+  "expected": "https://example.org/base?q=^^#%20|/#%60%F0%9F%98%80%3C%3E}@x"
+ },
+ {
+  "input": "https://example.org/base?q='\\ á ##\"日本語:\\%41%xx",
+  "expected": "https://example.org/base?q=%27\\%20%C3%A1%20##%22%E6%97%A5%E6%9C%AC%E8%AA%9E:\\%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=!:![+á#&/=^%2Fx",
+  "expected": "https://example.org/base?q=!:![+%C3%A1#&/=^%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=&=@#<>:#{ !/'x",
+  "expected": "https://example.org/base?q=&=@#%3C%3E:#{%20!/'x"
+ },
+ {
+  "input": "https://example.org/base?q= :?}{á#%2e{&&日本語x",
+  "expected": "https://example.org/base?q=%20:?}{%C3%A1#%2e{&&%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=<>#`=\\<>#?@'``x",
+  "expected": "https://example.org/base?q=%3C%3E#%60=\\%3C%3E#?@'%60%60x"
+ },
+ {
+  "input": "https://example.org/base?q=+%2F]`]&##<>@`<>x",
+  "expected": "https://example.org/base?q=+%2F]`]&##%3C%3E@%60%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q={}#:%2e&#日本語& '😀x",
+  "expected": "https://example.org/base?q={}#:%2e&#%E6%97%A5%E6%9C%AC%E8%AA%9E&%20'%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=?'+%2e\\+#='=|?x",
+  "expected": "https://example.org/base?q=?%27+%2e\\+#='=|?x"
+ },
+ {
+  "input": "https://example.org/base?q=?[%41%x|`=#'@#@<>x",
+  "expected": "https://example.org/base?q=?[%41%x|`=#'@#@%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=[&日本語:%2F##%41%xá%2e+`x",
+  "expected": "https://example.org/base?q=[&%E6%97%A5%E6%9C%AC%E8%AA%9E:%2F##%41%x%C3%A1%2e+%60x"
+ },
+ {
+  "input": "https://example.org/base?q={'%2e<>#+#á]á\\%2Fx",
+  "expected": "https://example.org/base?q={%27%2e%3C%3E#+#%C3%A1]%C3%A1\\%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=|&`^?]#<> 日本語\"!x",
+  "expected": "https://example.org/base?q=|&`^?]#%3C%3E%20%E6%97%A5%E6%9C%AC%E8%AA%9E%22!x"
+ },
+ {
+  "input": "https://example.org/base?q=?+:^á'#|=@&@x",
+  "expected": "https://example.org/base?q=?+:^%C3%A1%27#|=@&@x"
+ },
+ {
+  "input": "https://example.org/base?q=<>\"+\"{{#á[#<>\\x",
+  "expected": "https://example.org/base?q=%3C%3E%22+%22{{#%C3%A1[#%3C%3E\\x"
+ },
+ {
+  "input": "https://example.org/base?q=|#+'{}#}@%2e?&x",
+  "expected": "https://example.org/base?q=|#+'{}#}@%2e?&x"
+ },
+ {
+  "input": "https://example.org/base?q=\"#^%41%xá&#😀á%2e] x",
+  "expected": "https://example.org/base?q=%22#^%41%x%C3%A1&#%F0%9F%98%80%C3%A1%2e]%20x"
+ },
+ {
+  "input": "https://example.org/base?q=^%2F}\\ %41%x#|':<>=x",
+  "expected": "https://example.org/base?q=^%2F}\\%20%41%x#|':%3C%3E=x"
+ },
+ {
+  "input": "https://example.org/base?q=^]/'={#`!['日本語x",
+  "expected": "https://example.org/base?q=^]/%27={#%60!['%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=|{á%41%x%2e{#\\??+#x",
+  "expected": "https://example.org/base?q=|{%C3%A1%41%x%2e{#\\??+#x"
+ },
+ {
+  "input": "https://example.org/base?q=]%2eá+= #<>{'?`x",
+  "expected": "https://example.org/base?q=]%2e%C3%A1+=%20#%3C%3E{'?%60x"
+ },
+ {
+  "input": "https://example.org/base?q=\\ / ]á#á!\"\\]x",
+  "expected": "https://example.org/base?q=\\%20/%20]%C3%A1#%C3%A1!%22\\]x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e|{{&%2e#]}/%2eáx",
+  "expected": "https://example.org/base?q=%2e|{{&%2e#]}/%2e%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=??|%41%x@^#+'[^=x",
+  "expected": "https://example.org/base?q=??|%41%x@^#+'[^=x"
+ },
+ {
+  "input": "https://example.org/base?q=á^ {日本語+#^\"{{ x",
+  "expected": "https://example.org/base?q=%C3%A1^%20{%E6%97%A5%E6%9C%AC%E8%AA%9E+#^%22{{%20x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e%2e%2F!\"%41%x#'&á\\\\x",
+  "expected": "https://example.org/base?q=%2e%2e%2F!%22%41%x#'&%C3%A1\\\\x"
+ },
+ {
+  "input": "https://example.org/base?q= }=:\\##^%41%x%41%x `x",
+  "expected": "https://example.org/base?q=%20}=:\\##^%41%x%41%x%20%60x"
+ },
+ {
+  "input": "https://example.org/base?q= /|?\"`#/@%41%x+!x",
+  "expected": "https://example.org/base?q=%20/|?%22`#/@%41%x+!x"
+ },
+ {
+  "input": "https://example.org/base?q=}`/':á#|`%2F^]x",
+  "expected": "https://example.org/base?q=}`/%27:%C3%A1#|%60%2F^]x"
+ },
+ {
+  "input": "https://example.org/base?q=\"]\\%41%x\\日本語#\"\\:\"]x",
+  "expected": "https://example.org/base?q=%22]\\%41%x\\%E6%97%A5%E6%9C%AC%E8%AA%9E#%22\\:%22]x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x 日本語á+:#%2F`\\{]x",
+  "expected": "https://example.org/base?q=%41%x%20%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1+:#%2F%60\\{]x"
+ },
+ {
+  "input": "https://example.org/base?q=[`=]!\\#😀{[\"=x",
+  "expected": "https://example.org/base?q=[`=]!\\#%F0%9F%98%80{[%22=x"
+ },
+ {
+  "input": "https://example.org/base?q=\"<>^[?á#%2e^\\^\\x",
+  "expected": "https://example.org/base?q=%22%3C%3E^[?%C3%A1#%2e^\\^\\x"
+ },
+ {
+  "input": "https://example.org/base?q=={%2e=%41%x?#/+&😀日本語x",
+  "expected": "https://example.org/base?q=={%2e=%41%x?#/+&%F0%9F%98%80%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=@%2e@!á😀#?|\\}}x",
+  "expected": "https://example.org/base?q=@%2e@!%C3%A1%F0%9F%98%80#?|\\}}x"
+ },
+ {
+  "input": "https://example.org/base?q=&!?:@%2e#`^:日本語^x",
+  "expected": "https://example.org/base?q=&!?:@%2e#%60^:%E6%97%A5%E6%9C%AC%E8%AA%9E^x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F:#//+#%41%x=@{\\x",
+  "expected": "https://example.org/base?q=%2F:#//+#%41%x=@{\\x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x日本語=[日本語]#`\\ +`x",
+  "expected": "https://example.org/base?q=%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E=[%E6%97%A5%E6%9C%AC%E8%AA%9E]#%60\\%20+%60x"
+ },
+ {
+  "input": "https://example.org/base?q=[!:@!<>#[^@<>\\x",
+  "expected": "https://example.org/base?q=[!:@!%3C%3E#[^@%3C%3E\\x"
+ },
+ {
+  "input": "https://example.org/base?q='\\|日本語%2e@#?:á  x",
+  "expected": "https://example.org/base?q=%27\\|%E6%97%A5%E6%9C%AC%E8%AA%9E%2e@#?:%C3%A1%20%20x"
+ },
+ {
+  "input": "https://example.org/base?q==/@@&=#日本語|'':x",
+  "expected": "https://example.org/base?q==/@@&=#%E6%97%A5%E6%9C%AC%E8%AA%9E|'':x"
+ },
+ {
+  "input": "https://example.org/base?q=#&{#'\"#[&😀#%2ex",
+  "expected": "https://example.org/base?q=#&{#'%22#[&%F0%9F%98%80#%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=^\\%2F]\\/#á/%41%x?=x",
+  "expected": "https://example.org/base?q=^\\%2F]\\/#%C3%A1/%41%x?=x"
+ },
+ {
+  "input": "https://example.org/base?q=\"@?|😀]#?}\\@😀x",
+  "expected": "https://example.org/base?q=%22@?|%F0%9F%98%80]#?}\\@%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=&á||%2e]#日本語!{!\\x",
+  "expected": "https://example.org/base?q=&%C3%A1||%2e]#%E6%97%A5%E6%9C%AC%E8%AA%9E!{!\\x"
+ },
+ {
+  "input": "https://example.org/base?q=<>&]?^&#%2F:😀\"^x",
+  "expected": "https://example.org/base?q=%3C%3E&]?^&#%2F:%F0%9F%98%80%22^x"
+ },
+ {
+  "input": "https://example.org/base?q=]/%41%x!:%2e#:|[`&x",
+  "expected": "https://example.org/base?q=]/%41%x!:%2e#:|[%60&x"
+ },
+ {
+  "input": "https://example.org/base?q='日本語:`'##{?á!:x",
+  "expected": "https://example.org/base?q=%27%E6%97%A5%E6%9C%AC%E8%AA%9E:`%27##{?%C3%A1!:x"
+ },
+ {
+  "input": "https://example.org/base?q=^`]`%2F@##}😀\\&x",
+  "expected": "https://example.org/base?q=^`]`%2F@##}%F0%9F%98%80\\&x"
+ },
+ {
+  "input": "https://example.org/base?q==+|]|]#{=:!<>x",
+  "expected": "https://example.org/base?q==+|]|]#{=:!%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q=á:=`\":#😀:#\\|x",
+  "expected": "https://example.org/base?q=%C3%A1:=`%22:#%F0%9F%98%80:#\\|x"
+ },
+ {
+  "input": "https://example.org/base?q=\"`^\"\"<>#\"?#\"+x",
+  "expected": "https://example.org/base?q=%22`^%22%22%3C%3E#%22?#%22+x"
+ },
+ {
+  "input": "https://example.org/base?q=@:^日本語|=#\"?{'&x",
+  "expected": "https://example.org/base?q=@:^%E6%97%A5%E6%9C%AC%E8%AA%9E|=#%22?{'&x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F:\\?%41%x|#^{á😀+x",
+  "expected": "https://example.org/base?q=%2F:\\?%41%x|#^{%C3%A1%F0%9F%98%80+x"
+ },
+ {
+  "input": "https://example.org/base?q=/&]\\ [# ?\"{@x",
+  "expected": "https://example.org/base?q=/&]\\%20[#%20?%22{@x"
+ },
+ {
+  "input": "https://example.org/base?q=#^😀@%41%xá#]}%2e\"áx",
+  "expected": "https://example.org/base?q=#^%F0%9F%98%80@%41%x%C3%A1#]}%2e%22%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=]]/=%2e}#/@=\"?x",
+  "expected": "https://example.org/base?q=]]/=%2e}#/@=%22?x"
+ },
+ {
+  "input": "https://example.org/base?q=\\%2F''😀]#`@?`[x",
+  "expected": "https://example.org/base?q=\\%2F%27%27%F0%9F%98%80]#%60@?%60[x"
+ },
+ {
+  "input": "https://example.org/base?q=<><>^/+😀#%2e^^'@x",
+  "expected": "https://example.org/base?q=%3C%3E%3C%3E^/+%F0%9F%98%80#%2e^^'@x"
+ },
+ {
+  "input": "https://example.org/base?q={]日本語<>/=#}/%2F\":x",
+  "expected": "https://example.org/base?q={]%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E/=#}/%2F%22:x"
+ },
+ {
+  "input": "https://example.org/base?q=^+'+😀##=?<>@\\x",
+  "expected": "https://example.org/base?q=^+%27+%F0%9F%98%80##=?%3C%3E@\\x"
+ },
+ {
+  "input": "https://example.org/base?q=<>`/|'%2e#'&\\}+x",
+  "expected": "https://example.org/base?q=%3C%3E`/|%27%2e#'&\\}+x"
+ },
+ {
+  "input": "https://example.org/base?q=@ [ %2e&#!\\😀?=x",
+  "expected": "https://example.org/base?q=@%20[%20%2e&#!\\%F0%9F%98%80?=x"
+ },
+ {
+  "input": "https://example.org/base?q=:日本語😀&#@#😀<>&+=x",
+  "expected": "https://example.org/base?q=:%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80&#@#%F0%9F%98%80%3C%3E&+=x"
+ },
+ {
+  "input": "https://example.org/base?q=?##:[<>#á?{[[x",
+  "expected": "https://example.org/base?q=?##:[%3C%3E#%C3%A1?{[[x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語|😀+|`# &+<>}x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E|%F0%9F%98%80+|`#%20&+%3C%3E}x"
+ },
+ {
+  "input": "https://example.org/base?q=<>/^/|/#<>:!{^x",
+  "expected": "https://example.org/base?q=%3C%3E/^/|/#%3C%3E:!{^x"
+ },
+ {
+  "input": "https://example.org/base?q=`😀%2e]á%2e#/日本語':%2ex",
+  "expected": "https://example.org/base?q=`%F0%9F%98%80%2e]%C3%A1%2e#/%E6%97%A5%E6%9C%AC%E8%AA%9E':%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=[@[á /#|+=}?x",
+  "expected": "https://example.org/base?q=[@[%C3%A1%20/#|+=}?x"
+ },
+ {
+  "input": "https://example.org/base?q=:^^%2e|^#?]{日本語😀x",
+  "expected": "https://example.org/base?q=:^^%2e|^#?]{%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q='日本語^%41%x}!#<>%41%x&[😀x",
+  "expected": "https://example.org/base?q=%27%E6%97%A5%E6%9C%AC%E8%AA%9E^%41%x}!#%3C%3E%41%x&[%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=\\!:{}{#😀|\\á`x",
+  "expected": "https://example.org/base?q=\\!:{}{#%F0%9F%98%80|\\%C3%A1%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x日本語%41%x`'!#\\'=#日本語x",
+  "expected": "https://example.org/base?q=%41%x%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x`%27!#\\'=#%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x#{\"|á#/{'%2F x",
+  "expected": "https://example.org/base?q=%41%x#{%22|%C3%A1#/{'%2F%20x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F@%41%x\"[%41%x#?{日本語%41%x#x",
+  "expected": "https://example.org/base?q=%2F@%41%x%22[%41%x#?{%E6%97%A5%E6%9C%AC%E8%AA%9E%41%x#x"
+ },
+ {
+  "input": "https://example.org/base?q=/%2e日本語&日本語@#`[]日本語\\x",
+  "expected": "https://example.org/base?q=/%2e%E6%97%A5%E6%9C%AC%E8%AA%9E&%E6%97%A5%E6%9C%AC%E8%AA%9E@#%60[]%E6%97%A5%E6%9C%AC%E8%AA%9E\\x"
+ },
+ {
+  "input": "https://example.org/base?q=^日本語😀{/😀#日本語#/?{x",
+  "expected": "https://example.org/base?q=^%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80{/%F0%9F%98%80#%E6%97%A5%E6%9C%AC%E8%AA%9E#/?{x"
+ },
+ {
+  "input": "https://example.org/base?q= '<>]<>{#'<>日本語||x",
+  "expected": "https://example.org/base?q=%20%27%3C%3E]%3C%3E{#'%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E||x"
+ },
+ {
+  "input": "https://example.org/base?q=]%2e日本語?]}#@&<>=@x",
+  "expected": "https://example.org/base?q=]%2e%E6%97%A5%E6%9C%AC%E8%AA%9E?]}#@&%3C%3E=@x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語?':<>}#]á<>%2F?x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E?%27:%3C%3E}#]%C3%A1%3C%3E%2F?x"
+ },
+ {
+  "input": "https://example.org/base?q=<>%41%x!'^%2F#\\😀!+]x",
+  "expected": "https://example.org/base?q=%3C%3E%41%x!%27^%2F#\\%F0%9F%98%80!+]x"
+ },
+ {
+  "input": "https://example.org/base?q=:'@%2F#]#😀<>'` x",
+  "expected": "https://example.org/base?q=:%27@%2F#]#%F0%9F%98%80%3C%3E'%60%20x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x+`` %2F#?😀&#%41%xx",
+  "expected": "https://example.org/base?q=%41%x+``%20%2F#?%F0%9F%98%80&#%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=|#!@á]#@😀=`'x",
+  "expected": "https://example.org/base?q=|#!@%C3%A1]#@%F0%9F%98%80=%60'x"
+ },
+ {
+  "input": "https://example.org/base?q=#%2e!%2e+%41%x#=+{]%2ex",
+  "expected": "https://example.org/base?q=#%2e!%2e+%41%x#=+{]%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=%2e[?{%2F'#%41%x#@%41%x😀x",
+  "expected": "https://example.org/base?q=%2e[?{%2F%27#%41%x#@%41%x%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=|%2e^@%2F`#<>@日本語á%2Fx",
+  "expected": "https://example.org/base?q=|%2e^@%2F`#%3C%3E@%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1%2Fx"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x%41%x/%41%x\\##/%41%x{á\\x",
+  "expected": "https://example.org/base?q=%41%x%41%x/%41%x\\##/%41%x{%C3%A1\\x"
+ },
+ {
+  "input": "https://example.org/base?q=%2e%41%x'😀%2e}#%2e^={{x",
+  "expected": "https://example.org/base?q=%2e%41%x%27%F0%9F%98%80%2e}#%2e^={{x"
+ },
+ {
+  "input": "https://example.org/base?q=?:@]日本語[#\"@=#{x",
+  "expected": "https://example.org/base?q=?:@]%E6%97%A5%E6%9C%AC%E8%AA%9E[#%22@=#{x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語<>%2F#@@#\\|<>  x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E%2F#@@#\\|%3C%3E%20%20x"
+ },
+ {
+  "input": "https://example.org/base?q=&'#\"=/#|=`!@x",
+  "expected": "https://example.org/base?q=&%27#%22=/#|=%60!@x"
+ },
+ {
+  "input": "https://example.org/base?q=#[\"{@+#='á'`x",
+  "expected": "https://example.org/base?q=#[%22{@+#='%C3%A1'%60x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F+<>!]\\#!^'{@x",
+  "expected": "https://example.org/base?q=%2F+%3C%3E!]\\#!^'{@x"
+ },
+ {
+  "input": "https://example.org/base?q=?':<>%2F+#:\"?'😀x",
+  "expected": "https://example.org/base?q=?%27:%3C%3E%2F+#:%22?'%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=á:+&%2F%41%x#\\!=%2e=x",
+  "expected": "https://example.org/base?q=%C3%A1:+&%2F%41%x#\\!=%2e=x"
+ },
+ {
+  "input": "https://example.org/base?q=%41%x|%2F}{##]{#=%2ex",
+  "expected": "https://example.org/base?q=%41%x|%2F}{##]{#=%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=/=&+日本語\\#^:@[=x",
+  "expected": "https://example.org/base?q=/=&+%E6%97%A5%E6%9C%AC%E8%AA%9E\\#^:@[=x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F{\"|日本語\"#]{日本語{?x",
+  "expected": "https://example.org/base?q=%2F{%22|%E6%97%A5%E6%9C%AC%E8%AA%9E%22#]{%E6%97%A5%E6%9C%AC%E8%AA%9E{?x"
+ },
+ {
+  "input": "https://example.org/base?q=@}#%2Fá@# ^\\'😀x",
+  "expected": "https://example.org/base?q=@}#%2F%C3%A1@#%20^\\'%F0%9F%98%80x"
+ },
+ {
+  "input": "https://example.org/base?q=[%2e{[['#á\\%41%x[}x",
+  "expected": "https://example.org/base?q=[%2e{[[%27#%C3%A1\\%41%x[}x"
+ },
+ {
+  "input": "https://example.org/base?q=á%2e日本語á&}#<>:{+%2ex",
+  "expected": "https://example.org/base?q=%C3%A1%2e%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1&}#%3C%3E:{+%2ex"
+ },
+ {
+  "input": "https://example.org/base?q=! #@<>á#{:] %41%xx",
+  "expected": "https://example.org/base?q=!%20#@%3C%3E%C3%A1#{:]%20%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q==``/\\}#á<>\"[%41%xx",
+  "expected": "https://example.org/base?q==``/\\}#%C3%A1%3C%3E%22[%41%xx"
+ },
+ {
+  "input": "https://example.org/base?q=[`@}[]#/{á`[x",
+  "expected": "https://example.org/base?q=[`@}[]#/{%C3%A1%60[x"
+ },
+ {
+  "input": "https://example.org/base?q=+'&}/?#日本語á[<> x",
+  "expected": "https://example.org/base?q=+%27&}/?#%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1[%3C%3E%20x"
+ },
+ {
+  "input": "https://example.org/base?q=[! =/+#á:`\"@x",
+  "expected": "https://example.org/base?q=[!%20=/+#%C3%A1:%60%22@x"
+ },
+ {
+  "input": "https://example.org/base?q=}`!'日本語/#/\"{\"{x",
+  "expected": "https://example.org/base?q=}`!%27%E6%97%A5%E6%9C%AC%E8%AA%9E/#/%22{%22{x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F#%2e<>\"!#^%41%x\"/!x",
+  "expected": "https://example.org/base?q=%2F#%2e%3C%3E%22!#^%41%x%22/!x"
+ },
+ {
+  "input": "https://example.org/base?q=&<>[!<>[#<><>&[<>x",
+  "expected": "https://example.org/base?q=&%3C%3E[!%3C%3E[#%3C%3E%3C%3E&[%3C%3Ex"
+ },
+ {
+  "input": "https://example.org/base?q={日本語|日本語=/#\\\\\\#\\x",
+  "expected": "https://example.org/base?q={%E6%97%A5%E6%9C%AC%E8%AA%9E|%E6%97%A5%E6%9C%AC%E8%AA%9E=/#\\\\\\#\\x"
+ },
+ {
+  "input": "https://example.org/base?q=}\\\\😀/[#á]\\|^x",
+  "expected": "https://example.org/base?q=}\\\\%F0%9F%98%80/[#%C3%A1]\\|^x"
+ },
+ {
+  "input": "https://example.org/base?q=+<>日本語#=%2e#|'&#\"x",
+  "expected": "https://example.org/base?q=+%3C%3E%E6%97%A5%E6%9C%AC%E8%AA%9E#=%2e#|'&#%22x"
+ },
+ {
+  "input": "https://example.org/base?q=!\"á{<>/#/^}%41%x]x",
+  "expected": "https://example.org/base?q=!%22%C3%A1{%3C%3E/#/^}%41%x]x"
+ },
+ {
+  "input": "https://example.org/base?q=]\"/!&?#^á{`áx",
+  "expected": "https://example.org/base?q=]%22/!&?#^%C3%A1{%60%C3%A1x"
+ },
+ {
+  "input": "https://example.org/base?q=日本語á}`#/#@}%2e<>[x",
+  "expected": "https://example.org/base?q=%E6%97%A5%E6%9C%AC%E8%AA%9E%C3%A1}`#/#@}%2e%3C%3E[x"
+ },
+ {
+  "input": "https://example.org/base?q=%2F{日本語<>+:#\\='!日本語x",
+  "expected": "https://example.org/base?q=%2F{%E6%97%A5%E6%9C%AC%E8%AA%9E%3C%3E+:#\\='!%E6%97%A5%E6%9C%AC%E8%AA%9Ex"
+ },
+ {
+  "input": "https://example.org/base?q=//!}'[#%2F/]+|x",
+  "expected": "https://example.org/base?q=//!}%27[#%2F/]+|x"
+ },
+ {
+  "input": "https://example.org/base?q=:{<>%41%x{}#%2F?^}&x",
+  "expected": "https://example.org/base?q=:{%3C%3E%41%x{}#%2F?^}&x"
+ },
+ {
+  "input": "https://example.org/base?q=[%2e%41%x^!\\#á%41%x=:%2ex",
+  "expected": "https://example.org/base?q=[%2e%41%x^!\\#%C3%A1%41%x=:%2ex"
+ }
+]

@@ -1,0 +1,193 @@
+ORBE CHRUST 0.8   |   Navegador experimental em Rust   |   Windows x64
+
+COMO ABRIR
+
+1. Extraia a pasta Orbe-Chrust inteira do ZIP no Windows 10 ou 11 x64. Mantenha
+   Orbe-Chrust.exe e orbe-chrust-script.exe juntos. Abra somente Orbe-Chrust.exe.
+   A interface usa OpenGL. Os executáveis não têm assinatura digital.
+   Não é necessário instalar Rust, Chrome ou WebView2.
+2. Na nova guia, clique em Guia local. A demonstração também está disponível
+   pelo endereço orbe://demo e no menu de três pontos em Primeiros passos.
+3. Confira se o resultado inicial é 42. Clique em Somar 1. A página deve
+   exibir 43. A demonstração usa JavaScript, uma função WebAssembly e uma
+   atualização de texto. Funciona sem internet e não requer permissão extra.
+4. Para testar a rede, pressione Ctrl+L, digite https://example.org e
+   pressione Enter. Ctrl+F abre a pesquisa no texto exibido.
+
+Este é um protótipo independente. Não é o Google Chrome, uma distribuição
+do Chromium ou um porte integral do projeto. Não use para acessar contas,
+informar senhas, efetuar pagamentos ou lidar com dados sensíveis.
+
+NOVIDADES DA VERSÃO 0.8
+
+• classList permite consultar e alterar classes CSS de elementos existentes. Veja TESTES-0.8.md.
+
+NOVIDADES DA VERSÃO 0.7
+
+• O interpretador resolve importações por URL na mesma origem. Veja TESTES-0.7.md.
+
+NOVIDADES DA VERSÃO 0.5
+
+• Código próprio sob a licença Apache 2.0. Veja LICENSE.
+• Módulos JavaScript embutidos sem importações podem usar await no nível superior.
+• Consulte TESTES-0.5.md para as novas verificações.
+
+NOVIDADES DA VERSÃO 0.4
+
+• Consulte TESTES-REAIS.md para as 14 páginas desta rodada.
+• Imagens, fontes e estilos de outras origens podem carregar por HTTPS.
+  Sites podem fazer solicitações a terceiros. A filtragem de conteúdo é
+  parcial e a resolução remota de nomes depende do proxy configurado.
+• Leitura de codificações internacionais e segunda tentativa simplificada
+  em caso de falha de layout. A guia mantém o HTML para essa tentativa.
+• Em resultados do Google ou Bing, clique na lupa ao lado da estrela para
+  repetir a busca pelo DuckDuckGo. No DuckDuckGo HTML, a lupa usa Bing.
+• O auxiliar de scripts foi mantido na versão 0.3, sem mudanças.
+
+NOVIDADES DA VERSÃO 0.3
+
+• O nome agora é Orbe Chrust. A pasta do perfil foi mantida para que
+  os favoritos e o histórico locais das versões anteriores continuem acessíveis.
+• A página mostra um indicador durante a espera por estilos essenciais.
+  A navegação até um fragmento aguarda os recursos críticos de layout.
+• Consulte TESTES-0.3.md para os resultados de 20 páginas e as instruções
+  para repetir os testes. A pasta tests/capturas inclui exemplos reais de
+  páginas que abriram e de funções que falharam.
+
+RECURSOS DA VERSÃO 0.2
+
+• Processo auxiliar Rust com Boa para JavaScript e wasmi para WebAssembly.
+• Comunicação por mensagens entre o documento e o interpretador.
+• Suporte parcial a seletores, alterações de texto, classe, cores,
+  visibilidade, título, promessas e eventos de carregamento e clique.
+• Busca de texto com Ctrl+F. Enter avança e Shift+Enter volta.
+• Reabrir uma guia fechada recupera sua posição, o histórico de navegação
+  da guia e o zoom. Scripts e dados de formulário não são restaurados.
+• Mais algoritmos do Chromium para consultas e fragmentos de URLs, dados
+  embutidos e intervalos HTTP. Detalhes em PORTES.md.
+
+COMO TESTAR SCRIPTS EM UM SITE
+
+Por padrão os sites externos abrem com o interpretador desligado. Use
+somente páginas de teste confiáveis. Após o carregamento, clique nos três
+pontos, abra JavaScript e página e selecione Executar JavaScript nesta
+página. O painel também permite encerrar o processo e consultar erros.
+Recarregar restaura a página e revoga a permissão. O guia local incluído
+executa seu próprio exemplo automaticamente.
+
+O modo é limitado a HTML em HTTPS, localhost e ao guia local. Documentos
+com política CSP não recebem execução. O navegador tenta até 32 scripts
+clássicos na ordem encontrada, com até 3 arquivos externos de mesma origem,
+de até 512 KiB cada. Executa módulos ES embutidos ou externos e resolve dependências por URL na mesma origem. Não carrega recursos com integridade
+declarada. O interpretador recebe uma representação parcial do documento,
+com até 800 elementos examinados. Não executa todas as fases de carregamento
+de um navegador moderno. Não fornece fetch, módulos de disco ou API de rede
+ao JavaScript. As respostas podem ser incompletas ou incompatíveis.
+
+O suporte WebAssembly cobre módulos sem importações, criados com Uint8Array,
+Module e Instance, e funções simples com números i32, f32 e f64. Não há
+WASI, memória compartilhada nem API completa. A soma da demonstração usa a
+mesma função do módulo a cada clique.
+
+LIMITES E SEGURANÇA
+
+Os processos auxiliares têm limites de execução e um prazo de três segundos
+por resposta após a entrega do trabalho. No Windows, o Orbe Chrust tenta associar
+cada interpretador a um Job Object com limite de 256 MiB e um processo.
+Se isso falhar, ele interrompe a inicialização do interpretador. Essa parte
+foi compilada para Windows e ainda precisa de teste nesse sistema.
+
+Os processos não oferecem a sandbox do Chromium. O layout e a renderização
+continuam no processo principal. A aplicação não foi auditada para uso diário.
+Páginas complexas ou malformadas podem causar travamentos. O provedor TLS
+rustls-rustcrypto está em versão preliminar.
+
+Não há Blink, V8, extensões do Chrome, Chrome Sync, cookies de sessão, DRM,
+reprodução de áudio e vídeo, PDF, gerenciador de downloads, envio de
+formulários por POST ou atualizador automático. Há suporte parcial para HTML,
+CSS e alguns formulários GET. A busca do Google e sites que exigem APIs web
+modernas podem não funcionar. Nas configurações, experimente o DuckDuckGo
+em HTML para pesquisa com menos dependência de scripts.
+
+O navegador bloqueia redirecionamentos de HTTPS para HTTP.
+O documento principal tem limite de 5 MiB e cada subrecurso de rede, 8 MiB.
+O botão Parar descarta a resposta pendente. A tarefa de rede pode continuar
+em segundo plano até terminar ou atingir seu limite.
+
+PERFIL E PRIVACIDADE
+
+A pasta %LOCALAPPDATA%\OrbeRust contém o perfil desta e da versão anterior.
+Favoritos, configurações, atalhos e até 1.500 endereços recentes ficam em
+texto simples. A restauração opcional de até 20 endereços é feita pela janela
+principal. Se quiser preservar o perfil da versão 0.1, faça uma cópia dele
+com o navegador fechado antes de iniciar esta versão.
+
+A janela privada lê preferências e favoritos, não salva histórico no perfil e
+descarta as alterações dessa janela ao fechar. Ela não anonimiza a conexão.
+
+ATALHOS
+
+Ctrl+T             Nova guia
+Ctrl+W             Fechar guia
+Ctrl+Shift+T       Reabrir uma guia
+Ctrl+Tab           Próxima guia
+Ctrl+Shift+Tab     Guia anterior
+Ctrl+1 a Ctrl+9    Selecionar guia (9 seleciona a última)
+Ctrl+N             Nova janela
+Ctrl+Shift+N       Janela privada
+Ctrl+L             Selecionar endereço
+Alt+← ou Alt+→     Voltar ou avançar
+F5 ou Ctrl+R       Recarregar
+Ctrl+F             Localizar na página
+Ctrl+D             Adicionar ou remover favorito
+Ctrl+Shift+B       Alternar barra de favoritos
+Ctrl+Shift+O       Abrir favoritos
+Ctrl+H             Histórico
+Ctrl++ / Ctrl+-    Zoom da página
+Ctrl+0             Zoom de 100%
+F11                Alternar tela cheia
+Esc                Fechar painel, sair da tela cheia ou parar carregamento
+
+Arraste uma guia para reordenar. Clique com o botão do meio para fechá-la.
+Na página inicial, o clique direito remove um atalho.
+
+CÓDIGO, TESTES E LICENÇAS
+
+O pacote inclui os dois projetos Cargo, seus arquivos de dependências,
+os resultados dos testes e o exemplo HTML. Os dois executáveis foram
+compilados em Linux para x86_64-pc-windows-gnu com rustc 1.101.0 e MinGW.
+Os testes rodaram em Linux. A execução em Windows não foi verificada.
+
+Para recompilar com Rust e as ferramentas nativas do Windows instaladas,
+abra o PowerShell na pasta Orbe-Chrust e execute
+
+    cargo build --locked --release --manifest-path script/Cargo.toml
+    cargo build --locked --release
+    Copy-Item script/target/release/orbe-chrust-script.exe target/release/
+    ./target/release/orbe-chrust.exe
+
+Para executar os testes na mesma pasta, com acesso a https://example.org
+
+    cargo test --locked --manifest-path script/Cargo.toml
+    $env:ORBE_TEST_WORKER = (Resolve-Path script/target/release/orbe-chrust-script.exe).Path
+    cargo test --locked -- --include-ignored
+
+Os testes que precisam do executável auxiliar ou da internet são opcionais
+na execução padrão de cargo test. Em rede com proxy, o teste de integração
+HTTPS foi executado com a autoridade da rede configurada via ORBE_TEST_CA.
+Somente a compilação de testes consulta essa variável. O executável entregue
+usa as raízes públicas WebPKI e não inclui certificados privados do ambiente.
+
+Os 106 testes do navegador passaram, incluindo um
+clique simulado no botão da demonstração e o carregamento do Example.org.
+Os dois conjuntos de 1.000 entradas comparam aspectos de URLs com o Chromium.
+Não são testes de 2.000 sites. Consulte tests/resultado.txt e
+tests/resultado-script.txt para os resultados e PORTES.md para as fontes.
+INVENTARIO.csv traz uma amostra de diretórios do projeto original. O índice
+das bibliotecas e os textos de licença disponíveis estão na pasta avisos.
+
+LICENÇA
+
+A licença Apache 2.0 em LICENSE se aplica ao código próprio do Orbe Chrust.
+O código adaptado e as dependências continuam sob suas licenças originais.
+Veja LICENSE-Chromium, LICENSE-Phosphor e avisos/INDICE.txt.

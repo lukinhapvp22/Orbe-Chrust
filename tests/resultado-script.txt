@@ -1,0 +1,10 @@
+running 6 tests
+test tests::no_host_bindings ... ok
+test tests::script_errors ... ok
+test tests::js_and_events ... ok
+test tests::dom_ready ... ok
+test tests::wasm ... ok
+test tests::promises ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
