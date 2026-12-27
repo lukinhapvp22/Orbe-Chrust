@@ -3,7 +3,7 @@ use super::*;
 fn tokens(element: &Obj, context: &mut Ctx) -> JsResult<Vec<String>> {
     let class = prop(element, "className", context)?;
     let mut result = Vec::new();
-    for token in class.split_ascii_whitespace() {
+    for token in class.split(html_space).filter(|token| !token.is_empty()) {
         if !result.iter().any(|item| item == token) {
             result.push(token.to_owned());
         }
@@ -33,8 +33,25 @@ enum Operation {
     Item,
 }
 
-pub(super) fn install(element: &Obj, context: &mut Ctx) -> JsResult<()> {
+pub(super) fn install(element: &Obj, factory: &V, context: &mut Ctx) -> JsResult<()> {
     let list = obj(context);
+    let length = NativeFunction::from_copy_closure_with_captures(|_, _, element: &Obj, c| {
+        Ok((tokens(element, c)?.len() as u32).into())
+    }, element.clone());
+    list.define_property_or_throw(JsString::from("length"), PropertyDescriptor::builder()
+        .get(native(context, "get length", length, false)).configurable(true).build(), context)?;
+    let value_get = NativeFunction::from_copy_closure_with_captures(|_, _, element: &Obj, c| {
+        val(element, "className", c)
+    }, element.clone());
+    let value_set = NativeFunction::from_copy_closure_with_captures(|_, args, element: &Obj, c| {
+        let value = text(args.first().unwrap_or(&V::undefined()), c)?;
+        put(element, "className", js(&value), c)?;
+        Ok(V::undefined())
+    }, element.clone());
+    list.define_property_or_throw(JsString::from("value"), PropertyDescriptor::builder()
+        .get(native(context, "get value", value_get.clone(), false))
+        .set(native(context, "set value", value_set, false)).configurable(true).build(), context)?;
+    put(&list, "toString", native(context, "toString", value_get, false), context)?;
     for (name, operation) in [
         ("contains", Operation::Contains),
         ("add", Operation::Add),
@@ -46,6 +63,12 @@ pub(super) fn install(element: &Obj, context: &mut Ctx) -> JsResult<()> {
         let function = NativeFunction::from_copy_closure_with_captures(
             move |_, args, element: &Obj, context| {
                 let mut items = tokens(element, context)?;
+                let required = match operation {
+                    Operation::Item | Operation::Contains | Operation::Toggle => 1,
+                    Operation::Replace => 2,
+                    _ => 0,
+                };
+                if args.len() < required { return Err(error("Not enough arguments")); }
                 if let Operation::Item = operation {
                     let index = args.first().unwrap_or(&V::undefined()).to_u32(context)? as usize;
                     return Ok(items.get(index).map_or_else(V::null, |item| js(item)));
@@ -58,7 +81,7 @@ pub(super) fn install(element: &Obj, context: &mut Ctx) -> JsResult<()> {
                         match operation {
                             Operation::Contains => return Ok(index.is_some().into()),
                             Operation::Toggle => {
-                                let enabled = args.get(1).map_or(index.is_none(), V::to_boolean);
+                                let enabled = args.get(1).filter(|value| !value.is_undefined()).map_or(index.is_none(), V::to_boolean);
                                 match (enabled, index) {
                                     (true, None) => items.push(old),
                                     (false, Some(index)) => {
@@ -112,5 +135,9 @@ pub(super) fn install(element: &Obj, context: &mut Ctx) -> JsResult<()> {
         );
         put(&list, name, native(context, name, function, false), context)?;
     }
-    put(element, "classList", list, context)
+    let proxy = factory.as_callable().ok_or_else(|| error("Token list unavailable"))?
+        .call(&V::undefined(), &[list.into()], context)?;
+    element.define_property_or_throw(JsString::from("classList"), PropertyDescriptor::builder()
+        .value(proxy).writable(false).enumerable(true).configurable(true).build(), context)?;
+    Ok(())
 }

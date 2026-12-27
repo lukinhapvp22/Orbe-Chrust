@@ -24,6 +24,7 @@ base64 = "0.23"
 encoding_rs="0.8"
 percent-encoding="2.3"
 markup5ever="0.40"
+stylo_dom="=0.26.0"
 
 [profile.dev]
 debug=0
