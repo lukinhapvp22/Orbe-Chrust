@@ -170,6 +170,33 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
     }
     Ok(())
 }
+fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
+    for (property, attribute, applies) in [
+        ("title", "title", true),
+        ("lang", "lang", true),
+        ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
+        ("placeholder", "placeholder", matches!(tag, "input" | "textarea")),
+        ("htmlFor", "for", tag == "label"),
+    ] {
+        if !applies { continue; }
+        let attribute = attribute.to_owned();
+        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, attribute, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            Ok(js(&read_attribute(&element, attribute, c)?.unwrap_or_default()))
+        }, attribute.clone());
+        let setter = NativeFunction::from_copy_closure_with_captures(|this, args, attribute, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            let value = text(args.first().unwrap_or(&V::undefined()), c)?;
+            mutate_attribute(&element, attribute, Some(&value), c)?;
+            Ok(V::undefined())
+        }, attribute);
+        let descriptor = PropertyDescriptor::builder()
+            .get(native(c, property, getter, false)).set(native(c, property, setter, false))
+            .enumerable(true).configurable(true).build();
+        element.define_property_or_throw(JsString::from(property), descriptor, c)?;
+    }
+    Ok(())
+}
 fn install_checked_property(element: &Obj, checked: bool, c: &mut Ctx) -> JsResult<()> {
     put(element, "__orbe_checked", checked, c)?;
     put(element, "__orbe_checked_dirty", false, c)?;
@@ -875,6 +902,7 @@ impl Dom {
             if let Some(checked) = data.checked { install_checked_property(&e, checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
             install_form_booleans(&e, &data.tag, c)?;
+            install_reflected_strings(&e, &data.tag, c)?;
             let style = obj(c);
             for k in ["backgroundColor", "color"] {
                 put(&style, k, js(""), c)?
@@ -1414,6 +1442,37 @@ mod tests {
         assert!(patch.attributes.contains(&("class".into(), Some("active".into()))));
         assert!(patch.attributes.contains(&("disabled".into(), None)));
         assert!(patch.attributes.contains(&("id".into(), None)));
+    }
+    #[test]
+    fn common_string_properties_reflect_attributes() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "field".into(), attributes: vec![("name".into(), "email".into()), ("title".into(), "Old".into())], ..Default::default() },
+                Element { tag: "label".into(), id: "label".into(), ..Default::default() },
+                Element { tag: "div".into(), id: "other".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const e = document.getElementById('field');
+                const label = document.getElementById('label');
+                const other = document.getElementById('other');
+                if (e.name !== 'email' || e.title !== 'Old' || e.placeholder !== '' || e.lang !== '') throw Error('initial');
+                e.name = 'contact'; e.placeholder = 'Your email'; e.title = 42; e.lang = 'pt-BR';
+                label.htmlFor = 'field';
+                if (e.getAttribute('name') !== 'contact' || e.getAttribute('placeholder') !== 'Your email' ||
+                    e.getAttribute('title') !== '42' || e.getAttribute('lang') !== 'pt-BR' ||
+                    label.getAttribute('for') !== 'field' || !e.matches('[name=contact]')) throw Error('writes');
+                e.setAttribute('name', 'updated'); e.removeAttribute('placeholder'); label.removeAttribute('for');
+                if (e.name !== 'updated' || e.placeholder !== '' || label.htmlFor !== '' ||
+                    other.name !== undefined || other.placeholder !== undefined) throw Error('reads');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let patch = &reply.patches[0];
+        assert!(patch.attributes.contains(&("name".into(), Some("updated".into()))));
+        assert!(patch.attributes.contains(&("placeholder".into(), None)));
+        assert!(patch.attributes.contains(&("title".into(), Some("42".into()))));
+        assert!(patch.attributes.contains(&("lang".into(), Some("pt-BR".into()))));
     }
     #[test]
     fn hidden_reflects_attribute_and_property() {

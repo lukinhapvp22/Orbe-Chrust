@@ -623,6 +623,35 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn reflected_string_properties_reach_renderer() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<input id=field name=old><label id=label></label><script>
+            const field = document.getElementById('field');
+            field.name = 'contact'; field.placeholder = 'Email'; field.title = 'Address';
+            document.getElementById('label').htmlFor = 'field';
+            document.title = 'updated';
+        </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("updated") {
+                let field = v.doc.get_node(v.doc.query_selector("#field").unwrap().unwrap()).unwrap();
+                assert_eq!(field.attr("name".into()), Some("contact"));
+                assert_eq!(field.attr("placeholder".into()), Some("Email"));
+                assert_eq!(field.attr("title".into()), Some("Address"));
+                let label = v.doc.get_node(v.doc.query_selector("#label").unwrap().unwrap()).unwrap();
+                assert_eq!(label.attr("for".into()), Some("field"));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Atributos não sincronizados: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn default_checked_changes_preserve_dirty_live_state() {
         let ctx = Context::default();
         let net = Network::new();
