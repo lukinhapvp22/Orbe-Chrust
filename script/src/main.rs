@@ -1107,7 +1107,23 @@ impl Dom {
     }
     fn click_with_values(&mut self, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<Reply> {
         let changed_target = path.first().is_some_and(|target| checks.iter().any(|(index, _)| index == target));
+        let restore_checkbox = if changed_target {
+            if let Some(&index) = path.first() {
+                if let Some(element) = self.els.get(index) {
+                    let is_checkbox = self.previous[index].tag == "input"
+                        && read_attribute(element, "type", &mut self.c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("checkbox"));
+                    if is_checkbox { Some((index, val(element, "checked", &mut self.c)?.to_boolean())) } else { None }
+                } else { None }
+            } else { None }
+        } else { None };
         let mut reply = self.event_with_values("click", path.clone(), values, checks, None)?;
+        if reply.default_prevented {
+            if let Some((index, checked)) = restore_checkbox {
+                put(&self.els[index], "checked", checked, &mut self.c)?;
+                let restored = self.changes(0)?;
+                reply.patches.extend(restored.patches);
+            }
+        }
         if changed_target && !reply.default_prevented {
             for kind in ["input", "change"] {
                 let next = self.event(kind, path.clone())?;
@@ -1650,7 +1666,7 @@ mod tests {
     fn checkbox_activation_dispatches_events_in_order_unless_canceled() {
         let (mut dom, _) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
-            elements: vec![Element { tag: "input".into(), id: "box".into(), checked: Some(false), ..Default::default() }],
+            elements: vec![Element { tag: "input".into(), id: "box".into(), checked: Some(false), attributes: vec![("type".into(), "checkbox".into())], ..Default::default() }],
             scripts: vec![r#"
                 const box = document.getElementById('box');
                 let events = [];
@@ -1666,6 +1682,8 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert!(reply.default_prevented);
         assert!(reply.title.is_none());
+        assert!(reply.patches.iter().any(|patch| patch.index == 0 && patch.checked == Some(true)));
+        assert!(val(&dom.els[0], "checked", &mut dom.c).unwrap().to_boolean());
     }
     #[test]
     fn default_checked_does_not_overwrite_dirty_checked_state() {
