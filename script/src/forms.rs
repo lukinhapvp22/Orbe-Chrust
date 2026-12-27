@@ -46,7 +46,30 @@ pub(super) fn install(doc: &Obj, items: &[Obj], parents: &[Option<usize>], tags:
         Ok(JsArray::from_iter(hits, c).into())
     }, (items.to_vec(), parents.to_vec(), tags.to_vec()));
     let collect = native(c, "form elements", collect, false).as_object().ok_or_else(|| error("Collection unavailable"))?;
+    let select_radio = NativeFunction::from_copy_closure_with_captures(|this, _, tree: &Tree, c| {
+        let (items, parents, tags) = tree;
+        let Some(index) = items.iter().position(|element| this.strict_equals(&V::from(element.clone()))) else { return Ok(V::undefined()); };
+        if tags[index] != "input" || !read_attribute(&items[index], "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {
+            return Ok(V::undefined());
+        }
+        let Some(name) = read_attribute(&items[index], "name", c)?.filter(|name| !name.is_empty()) else { return Ok(V::undefined()); };
+        let form = owner(items, parents, tags, index, c)?;
+        for (other, element) in items.iter().enumerate() {
+            if other == index || tags[other] != "input" || !val(element, "__orbe_checked", c)?.to_boolean() { continue; }
+            if read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio"))
+                && read_attribute(element, "name", c)?.is_some_and(|other_name| other_name == name)
+                && owner(items, parents, tags, other, c)? == form {
+                // The group algorithm changes checkedness without dirtying the other control.
+                put(element, "__orbe_checked", false, c)?;
+            }
+        }
+        Ok(V::undefined())
+    }, (items.to_vec(), parents.to_vec(), tags.to_vec()));
+    let select_radio = native(c, "select radio", select_radio, false);
     for (index, element) in items.iter().enumerate() {
+        if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
+            put(element, "__orbe_radio_select", select_radio.clone(), c)?;
+        }
         if matches!(tags[index].as_str(), "button" | "fieldset" | "input" | "output" | "select" | "textarea") {
             let getter = NativeFunction::from_copy_closure_with_captures(|_, _, capture: &(Obj, u32), c| {
                 capture.0.call(&V::undefined(), &[capture.1.into()], c)

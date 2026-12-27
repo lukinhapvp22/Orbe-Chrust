@@ -67,6 +67,11 @@ fn validate_attribute_name(name: &str) -> JsResult<()> {
     }
     Ok(())
 }
+fn sync_radio_group(element: &Obj, c: &mut Ctx) -> JsResult<()> {
+    let update = val(element, "__orbe_radio_select", c)?;
+    if let Some(update) = update.as_callable() { update.call(&element.clone().into(), &[], c)?; }
+    Ok(())
+}
 fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx) -> JsResult<()> {
     let stored = val(element, "__orbe_attributes", c)?.as_object()
         .ok_or_else(|| error("Invalid element receiver"))?;
@@ -98,6 +103,9 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
     if name == "checked" && !val(element, "__orbe_checked", c)?.is_undefined()
         && !val(element, "__orbe_checked_dirty", c)?.to_boolean() {
         put(element, "__orbe_checked", value.is_some(), c)?;
+    }
+    if matches!(name, "checked" | "name" | "type" | "form") && val(element, "__orbe_checked", c)?.to_boolean() {
+        sync_radio_group(element, c)?;
     }
     changes.push(js(name), c)?;
     Ok(())
@@ -257,8 +265,10 @@ fn install_checked_property(element: &Obj, checked: bool, c: &mut Ctx) -> JsResu
     });
     let setter = NativeFunction::from_copy_closure(|this, args, c| {
         let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
-        put(&element, "__orbe_checked", args.first().is_some_and(V::to_boolean), c)?;
+        let checked = args.first().is_some_and(V::to_boolean);
+        put(&element, "__orbe_checked", checked, c)?;
         put(&element, "__orbe_checked_dirty", true, c)?;
+        if checked { sync_radio_group(&element, c)?; }
         Ok(V::undefined())
     });
     let descriptor = PropertyDescriptor::builder()
@@ -1852,6 +1862,38 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert!(reply.patches.iter().any(|p| p.index == 1 && p.checked == Some(false)));
         assert!(reply.patches.iter().any(|p| p.index == 2 && p.checked == Some(true)));
+    }
+    #[test]
+    fn checked_radio_updates_group_without_dirtying_other_radios() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "a".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "one".into(), parent: Some(0), checked: Some(true), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "two".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into())], ..Default::default() },
+                Element { tag: "form".into(), id: "b".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "other".into(), parent: Some(3), checked: Some(true), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), checked: Some(false), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into()), ("form".into(), "a".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "unnamed1".into(), checked: Some(false), attributes: vec![("type".into(), "radio".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "unnamed2".into(), checked: Some(false), attributes: vec![("type".into(), "radio".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const one = document.getElementById('one'), two = document.getElementById('two');
+                const other = document.getElementById('other'), external = document.getElementById('external');
+                two.checked = true;
+                if (one.checked || !two.checked || !other.checked) throw Error('same owner');
+                external.checked = true;
+                if (two.checked || !external.checked || !other.checked) throw Error('external');
+                other.setAttribute('form', 'a');
+                if (external.checked || !other.checked || other.form !== document.getElementById('a')) throw Error('regroup');
+                one.defaultChecked = false; one.defaultChecked = true;
+                if (!one.checked || other.checked) throw Error('clean default');
+                const u1 = document.getElementById('unnamed1'), u2 = document.getElementById('unnamed2');
+                u1.checked = true; u2.checked = true;
+                if (!u1.checked || !u2.checked) throw Error('unnamed');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn checked_state_reaches_click_handler_and_script_changes_are_reported() {

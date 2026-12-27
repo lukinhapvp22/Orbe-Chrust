@@ -1,4 +1,4 @@
-(function makeCollection(find, htmlCollection, formControls = false, radioList = false, allControls = null) {
+(function makeCollection(find, htmlCollection, formControls = false, radioList = false) {
     const target = {};
     const indexKey = key => typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key) && Number(key) < 4294967295;
     let proxy;
@@ -13,7 +13,7 @@
         const matches = () => find().filter(element => element.id === name || element.getAttribute('name') === name);
         const found = matches();
         if (!formControls || found.length < 2) return found[0] ?? null;
-        return makeCollection(matches, false, false, true, find);
+        return makeCollection(matches, false, false, true);
     };
     const values = function* () {
         for (let i = 0; i < proxy.length; i++) yield proxy.item(i);
@@ -47,12 +47,6 @@
                 value = '' + value;
                 const selected = find().find(element => isRadio(element) && element.value === value);
                 if (!selected) return;
-                const name = selected.getAttribute('name');
-                if (name) {
-                    for (const element of allControls()) {
-                        if (element !== selected && isRadio(element) && element.checked && element.getAttribute('name') === name) element.checked = false;
-                    }
-                }
                 selected.checked = true;
             },
         });

@@ -685,6 +685,38 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn direct_checked_assignment_updates_radio_group_in_renderer() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=main>
+            <input type=radio id=red name=color value=red checked>
+            <input type=radio id=blue name=color value=blue>
+            </form><script>
+            const red = document.getElementById('red'), blue = document.getElementById('blue');
+            blue.checked = true;
+            if (red.checked || !blue.checked) throw Error('group');
+            document.title = 'done';
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("done") {
+                let red = v.doc.query_selector("#red").unwrap().unwrap();
+                let blue = v.doc.query_selector("#blue").unwrap().unwrap();
+                assert_eq!(v.doc.get_node(red).unwrap().element_data().unwrap().checkbox_input_checked(), Some(false));
+                assert_eq!(v.doc.get_node(blue).unwrap().element_data().unwrap().checkbox_input_checked(), Some(true));
+                assert_eq!(v.doc.query_selector("#red:checked").unwrap(), None);
+                assert_eq!(v.doc.query_selector("#blue:checked").unwrap(), Some(blue));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Grupo de rádio não sincronizado: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn radio_node_list_selection_updates_rendered_controls() {
         let ctx = Context::default();
         let net = Network::new();
