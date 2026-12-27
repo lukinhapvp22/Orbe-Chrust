@@ -704,6 +704,9 @@ mod ipc_tests {
             if (item.dataset.old !== 'before' || item.getAttributeNames().join(',') !== 'id,data-old') throw Error('initial dataset');
             delete item.dataset.old; item.dataset.userId = '42';
             if (!item.hasAttributes() || item.getAttributeNames().join(',') !== 'id,data-user-id') throw Error('attributes');
+            item.classList.value = 'ready pending';
+            if (item.classList.length !== 2 || [...item.classList].join(',') !== 'ready,pending') throw Error('classList');
+            item.classList.replace('pending', 'active');
             document.title = 'updated';
         </script>"#;
         let mut v = View::new(&ctx, &net, "https://example.org/", html);
@@ -712,7 +715,7 @@ mod ipc_tests {
         v.toggle_script(&ctx, &net).unwrap();
         for _ in 0..250 {
             if v.poll_script().as_deref() == Some("updated") {
-                let id = v.doc.query_selector("#item[data-user-id='42']").unwrap().unwrap();
+                let id = v.doc.query_selector("#item.ready.active[data-user-id='42']").unwrap().unwrap();
                 let item = v.doc.get_node(id).unwrap();
                 assert_eq!(item.attr("data-user-id".into()), Some("42"));
                 assert_eq!(item.attr("data-old".into()), None);

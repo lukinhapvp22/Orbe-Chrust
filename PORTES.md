@@ -43,6 +43,8 @@ Essas funcionalidades não representam um DOM completo: a árvore transmitida te
 
 O carregador reconhece os tipos MIME JavaScript legados e ignora scripts clássicos marcados com `nomodule`. As restrições de origem, quantidade e políticas de conteúdo continuam em vigor.
 
+`classList` oferece operações básicas, valor, tamanho, acesso por índice e iteração sobre os tokens disponíveis. A implementação do DOM continua parcial.
+
 ## Identificação dos arquivos de referência
 
 Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.

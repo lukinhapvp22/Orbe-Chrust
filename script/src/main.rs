@@ -969,6 +969,7 @@ impl Dom {
         let search_params_api = search_params::install(c, &global)?;
         web_url::install(c, &global, search_params_api)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
+        let token_list_factory = c.eval(Source::from_bytes(include_str!("token_list.js")))?;
         let mut els = Vec::new();
         for data in &page.elements {
             let e = obj(c);
@@ -996,7 +997,7 @@ impl Dom {
             }
             put(&e, "style", style, c)?;
             attach(&e, c)?;
-            token_list::install(&e, c)?;
+            token_list::install(&e, &token_list_factory, c)?;
             if data.tag == "body" {
                 put(&doc, "body", e.clone(), c)?
             }
@@ -1480,6 +1481,29 @@ mod tests {
         "#);
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.patches[0].class.as_deref(), Some("active"));
+    }
+    #[test]
+    fn class_list_exposes_live_tokens_and_raw_value() {
+        let (_, reply) = run(r#"
+            const b = document.getElementById('btn'), list = b.classList;
+            b.className = 'one  one\ttwo';
+            if (list !== b.classList || list.value !== 'one  one\ttwo' || String(list) !== list.value ||
+                list.length !== 2 || list[0] !== 'one' || list[1] !== 'two' || list[2] !== undefined || !(1 in list)) throw Error('initial');
+            let seen = [];
+            list.forEach((value, index, owner) => { if (owner !== list) throw Error('owner'); seen.push(index + ':' + value); if (index === 0) list.add('three'); });
+            if (seen.join(',') !== '0:one,1:two,2:three' || [...list].join('|') !== 'one|two|three' ||
+                [...list.keys()].join(',') !== '0,1,2' || [...list.entries()][1].join(':') !== '1:two') throw Error('iteration');
+            list.value = 'alpha  beta';
+            if (b.getAttribute('class') !== 'alpha  beta' || list.length !== 2 || list.item(0) !== 'alpha') throw Error('value');
+            list.toggle('beta', undefined);
+            if (list.contains('beta')) throw Error('toggle undefined');
+            b.className = 'one\u000btwo';
+            if (list.length !== 1 || !list.contains('one\u000btwo')) throw Error('vertical tab');
+            let threw = false; try { list.contains(); } catch { threw = true; }
+            if (!threw) throw Error('arguments');
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.patches[0].class.as_deref(), Some("one\u{b}two"));
     }
 
     #[test]
