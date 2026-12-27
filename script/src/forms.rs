@@ -20,6 +20,27 @@ fn owner(items: &[Obj], parents: &[Option<usize>], tags: &[String], index: usize
     Ok(None)
 }
 
+pub(super) fn radio_group(items: &[Obj], elements: &[Element], index: usize, c: &mut Ctx) -> JsResult<Vec<usize>> {
+    if index >= items.len() || elements[index].tag != "input"
+        || !read_attribute(&items[index], "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {
+        return Ok(Vec::new());
+    }
+    let Some(name) = read_attribute(&items[index], "name", c)?.filter(|name| !name.is_empty()) else { return Ok(vec![index]); };
+    let parents: Vec<_> = elements.iter().enumerate().map(|(i, element)| element.parent.filter(|parent| *parent < i)).collect();
+    let tags: Vec<_> = elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
+    let form = owner(items, &parents, &tags, index, c)?;
+    let mut group = Vec::new();
+    for (other, element) in items.iter().enumerate() {
+        if tags[other] == "input"
+            && read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio"))
+            && read_attribute(element, "name", c)?.is_some_and(|other_name| other_name == name)
+            && owner(items, &parents, &tags, other, c)? == form {
+            group.push(other);
+        }
+    }
+    Ok(group)
+}
+
 pub(super) fn install(doc: &Obj, items: &[Obj], parents: &[Option<usize>], tags: &[String], c: &mut Ctx) -> JsResult<()> {
     let get_by_tag = val(doc, "getElementsByTagName", c)?;
     let forms = get_by_tag.as_callable().ok_or_else(|| error("Collection unavailable"))?

@@ -1167,6 +1167,17 @@ impl Dom {
     }
     fn click_with_values(&mut self, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<Reply> {
         let changed_target = path.first().is_some_and(|target| checks.iter().any(|(index, _)| index == target));
+        let restore_radio = if changed_target {
+            if let Some(&index) = path.first() {
+                let group = forms::radio_group(&self.els, &self.previous, index, &mut self.c)?;
+                let mut states = Vec::new();
+                for &member in &group {
+                    let checked = val(&self.els[member], "__orbe_checked", &mut self.c)?;
+                    if !checked.is_undefined() { states.push((member, checked.to_boolean())); }
+                }
+                (!group.is_empty()).then_some((index, group, states))
+            } else { None }
+        } else { None };
         let restore_checkbox = if changed_target {
             if let Some(&index) = path.first() {
                 if let Some(element) = self.els.get(index) {
@@ -1182,6 +1193,14 @@ impl Dom {
                 put(&self.els[index], "checked", checked, &mut self.c)?;
                 let restored = self.changes(0)?;
                 reply.patches.extend(restored.patches);
+            } else if let Some((index, group, states)) = restore_radio {
+                if forms::radio_group(&self.els, &self.previous, index, &mut self.c)? == group {
+                    for (member, checked) in states {
+                        put(&self.els[member], "__orbe_checked", checked, &mut self.c)?;
+                    }
+                    let restored = self.changes(0)?;
+                    reply.patches.extend(restored.patches);
+                }
             }
         }
         if changed_target && !reply.default_prevented {
@@ -1894,6 +1913,37 @@ mod tests {
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn canceled_radio_click_restores_group_and_preserves_other_changes() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "red".into(), parent: Some(0), checked: Some(true), attributes: vec![("type".into(), "radio".into()), ("name".into(), "color".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "blue".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "radio".into()), ("name".into(), "color".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "extra".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "checkbox".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "alone".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "radio".into()), ("name".into(), "other".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const blue = document.getElementById('blue'), alone = document.getElementById('alone');
+                blue.onclick = e => { if (!blue.checked) throw Error('activation'); document.getElementById('extra').checked = true; e.preventDefault(); };
+                blue.oninput = () => { throw Error('unexpected input'); };
+                blue.onchange = () => { throw Error('unexpected change'); };
+                alone.onclick = e => e.preventDefault();
+            "#.into()],
+        }).unwrap();
+        let reply = dom.click_with_values(vec![2, 0], vec![], vec![(1, false), (2, true)]).unwrap();
+        assert!(reply.default_prevented);
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches.iter().any(|p| p.index == 1 && p.checked == Some(true)));
+        assert!(reply.patches.iter().any(|p| p.index == 2 && p.checked == Some(false)));
+        assert!(reply.patches.iter().any(|p| p.index == 3 && p.checked == Some(true)));
+        assert!(val(&dom.els[1], "checked", &mut dom.c).unwrap().to_boolean());
+        assert!(!val(&dom.els[2], "checked", &mut dom.c).unwrap().to_boolean());
+        let reply = dom.click_with_values(vec![4, 0], vec![], vec![(4, true)]).unwrap();
+        assert!(reply.default_prevented);
+        assert!(reply.patches.iter().any(|p| p.index == 4 && p.checked == Some(false)));
     }
     #[test]
     fn checked_state_reaches_click_handler_and_script_changes_are_reported() {
