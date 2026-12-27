@@ -674,6 +674,33 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn dataset_changes_reach_renderer_and_selectors() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<div id=item data-old=before></div><script>
+            const item = document.getElementById('item');
+            if (item.dataset.old !== 'before') throw Error('initial dataset');
+            delete item.dataset.old; item.dataset.userId = '42';
+            document.title = 'updated';
+        </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("updated") {
+                let id = v.doc.query_selector("#item[data-user-id='42']").unwrap().unwrap();
+                let item = v.doc.get_node(id).unwrap();
+                assert_eq!(item.attr("data-user-id".into()), Some("42"));
+                assert_eq!(item.attr("data-old".into()), None);
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Dataset não sincronizado: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn empty_id_and_class_properties_create_rendered_attributes() {
         let ctx = Context::default();
         let net = Network::new();

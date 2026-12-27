@@ -930,6 +930,7 @@ impl Dom {
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
+        let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let mut els = Vec::new();
         for data in &page.elements {
             let e = obj(c);
@@ -947,6 +948,10 @@ impl Dom {
             install_attributes(&e, &data.attributes, c)?;
             install_form_booleans(&e, &data.tag, c)?;
             install_reflected_strings(&e, &data.tag, c)?;
+            let dataset = dataset_factory.as_callable().ok_or_else(|| error("Dataset factory unavailable"))?
+                .call(&V::undefined(), &[e.clone().into()], c)?;
+            e.define_property_or_throw(JsString::from("dataset"), PropertyDescriptor::builder()
+                .value(dataset).writable(false).enumerable(true).configurable(true).build(), c)?;
             let style = obj(c);
             for k in ["backgroundColor", "color"] {
                 put(&style, k, js(""), c)?
@@ -1591,6 +1596,31 @@ mod tests {
         assert!(patch.attributes.contains(&("placeholder".into(), None)));
         assert!(patch.attributes.contains(&("title".into(), Some("42".into()))));
         assert!(patch.attributes.contains(&("lang".into(), Some("pt-BR".into()))));
+    }
+    #[test]
+    fn dataset_reflects_data_attributes_and_enumerates_names() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "div".into(), id: "item".into(),
+                attributes: vec![("data-user-id".into(), "7".into()), ("data-empty".into(), "".into())], ..Default::default() }],
+            scripts: vec![r#"
+                const e = document.getElementById('item'), data = e.dataset;
+                if (data !== e.dataset || data.userId !== '7' || data.empty !== '' || data.missing !== undefined || !('userId' in data)) throw Error('initial');
+                if (Object.keys(data).sort().join(',') !== 'empty,userId') throw Error('keys');
+                data.userId = 42; data.readyNow = true;
+                if (e.getAttribute('data-user-id') !== '42' || e.getAttribute('data-ready-now') !== 'true' || !e.matches('[data-ready-now=true]')) throw Error('write');
+                e.setAttribute('data-user-id', '9'); e.removeAttribute('data-empty');
+                if (data.userId !== '9' || 'empty' in data || data['user-id'] !== undefined) throw Error('attribute');
+                delete data.readyNow;
+                if (e.hasAttribute('data-ready-now') || 'readyNow' in data) throw Error('delete');
+                try { data['bad-name'] = 1; throw Error('accepted'); } catch (e) { if (e.message === 'accepted') throw e; }
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let attributes = &reply.patches[0].attributes;
+        assert!(attributes.contains(&("data-user-id".into(), Some("9".into()))));
+        assert!(attributes.contains(&("data-empty".into(), None)));
+        assert!(attributes.contains(&("data-ready-now".into(), None)));
     }
     #[test]
     fn get_elements_by_name_matches_attribute_and_document_order() {
