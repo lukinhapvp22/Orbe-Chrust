@@ -704,9 +704,12 @@ mod ipc_tests {
             if (item.dataset.old !== 'before' || item.getAttributeNames().join(',') !== 'id,data-old') throw Error('initial dataset');
             delete item.dataset.old; item.dataset.userId = '42';
             if (!item.hasAttributes() || item.getAttributeNames().join(',') !== 'id,data-user-id') throw Error('attributes');
+            const active = document.getElementsByClassName('active');
+            if (active.length !== 0) throw Error('initial collection');
             item.classList.value = 'ready pending';
             if (item.classList.length !== 2 || [...item.classList].join(',') !== 'ready,pending') throw Error('classList');
             item.classList.replace('pending', 'active');
+            if (active.length !== 1 || active[0] !== item || active.item(0) !== item) throw Error('live collection');
             document.title = 'updated';
         </script>"#;
         let mut v = View::new(&ctx, &net, "https://example.org/", html);

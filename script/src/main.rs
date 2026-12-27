@@ -786,6 +786,8 @@ fn element_selector_methods(els: &[Obj], parents: &[Option<usize>], previous: &[
     Ok(())
 }
 fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Option<usize>], adjacent: &[bool], c: &mut Ctx) -> JsResult<()> {
+    let factory = c.eval(Source::from_bytes(include_str!("live_collection.js")))?.as_object()
+        .ok_or_else(|| error("Collection factory unavailable"))?;
     for (name, mode) in [
         ("getElementById", 0),
         ("querySelector", 1),
@@ -795,8 +797,8 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
         ("getElementsByName", 5),
     ] {
         let f = NativeFunction::from_copy_closure_with_captures(
-            move |this, args, captures: &(SelectorTree, Obj), c| {
-                let ((items, parents, previous, adjacent), document) = captures;
+            move |this, args, captures: &(SelectorTree, Obj, Obj), c| {
+                let ((items, parents, previous, adjacent), document, factory) = captures;
                 let scope = if this.strict_equals(&V::from(document.clone())) {
                     None
                 } else {
@@ -805,6 +807,38 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                         .ok_or_else(|| error("Invalid element receiver"))?)
                 };
                 let q = text(args.first().unwrap_or(&V::undefined()), c)?;
+                if mode >= 3 {
+                    let find = NativeFunction::from_copy_closure_with_captures(
+                        move |_, _, captures: &(Vec<Obj>, Vec<Option<usize>>, String, Option<usize>), c| {
+                            let (items, parents, query, scope) = captures;
+                            let requested: Vec<_> = query.split(html_space).filter(|s| !s.is_empty()).collect();
+                            let mut hits = Vec::new();
+                            for (index, el) in items.iter().enumerate() {
+                                if let Some(scope) = scope {
+                                    let mut ancestor = parents[index];
+                                    let mut in_scope = false;
+                                    while let Some(parent) = ancestor {
+                                        if parent == *scope { in_scope = true; break; }
+                                        ancestor = parents[parent];
+                                    }
+                                    if !in_scope { continue; }
+                                }
+                                let found = match mode {
+                                    3 => query == "*" || prop(el, "tagName", c)?.eq_ignore_ascii_case(query),
+                                    4 => {
+                                        let classes = prop(el, "className", c)?;
+                                        !requested.is_empty() && requested.iter().all(|name| classes.split(html_space).any(|class| class == *name))
+                                    }
+                                    _ => read_attribute(el, "name", c)?.is_some_and(|name| name == *query),
+                                };
+                                if found { hits.push(V::from(el.clone())); }
+                            }
+                            Ok(JsArray::from_iter(hits, c).into())
+                        },
+                        (items.clone(), parents.clone(), q.clone(), scope),
+                    );
+                    return factory.call(&V::undefined(), &[native(c, "find", find, false), (mode != 5).into()], c);
+                }
                 let parsed = if mode == 1 || mode == 2 {
                     parse_selector_list(&q)
                 } else { None };
@@ -821,17 +855,6 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                     }
                     let found = if mode == 0 {
                         prop(el, "id", c)? == q && !q.is_empty()
-                    } else if mode == 3 {
-                        q == "*" || prop(el, "tagName", c)?.eq_ignore_ascii_case(&q)
-                    } else if mode == 4 {
-                        let classes = prop(el, "className", c)?;
-                        let requested: Vec<_> = q.split(html_space).filter(|s| !s.is_empty()).collect();
-                        !requested.is_empty()
-                            && requested.iter().all(|name| {
-                                classes.split(html_space).any(|class| class == *name)
-                            })
-                    } else if mode == 5 {
-                        read_attribute(el, "name", c)?.is_some_and(|name| name == q)
                     } else {
                         let mut matched = false;
                         if let Some(selectors) = &parsed {
@@ -860,28 +883,10 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                     });
                     collection.define_property_or_throw(JsString::from("item"), PropertyDescriptor::builder()
                         .value(native(c, "item", item, false)).writable(true).configurable(true).build(), c)?;
-                    if mode == 3 || mode == 4 {
-                        let named_item = NativeFunction::from_copy_closure(|this, args, c| {
-                            let collection = this.as_object().ok_or_else(|| error("Invalid collection receiver"))?;
-                            let name = text(args.first().ok_or_else(|| error("Missing name"))?, c)?;
-                            if name.is_empty() { return Ok(V::null()); }
-                            let count = val(&collection, "length", c)?.to_length(c)?;
-                            for index in 0..count.min(u32::MAX as u64) {
-                                if let Some(element) = collection.get(index as u32, c)?.as_object() {
-                                    if prop(&element, "id", c)? == name || read_attribute(&element, "name", c)?.is_some_and(|value| value == name) {
-                                        return Ok(element.into());
-                                    }
-                                }
-                            }
-                            Ok(V::null())
-                        });
-                        collection.define_property_or_throw(JsString::from("namedItem"), PropertyDescriptor::builder()
-                            .value(native(c, "namedItem", named_item, false)).writable(true).configurable(true).build(), c)?;
-                    }
                     Ok(collection.into())
                 }
             },
-            ((els.to_vec(), parents.to_vec(), previous.to_vec(), adjacent.to_vec()), doc.clone()),
+            ((els.to_vec(), parents.to_vec(), previous.to_vec(), adjacent.to_vec()), doc.clone(), factory.clone()),
         );
         let method = native(c, name, f, false);
         put(doc, name, method.clone(), c)?;
@@ -1932,6 +1937,31 @@ mod tests {
                 if (root.querySelectorAll('button, div').length !== 3 ||
                     root.getElementsByTagName('button').length !== 1 ||
                     root.getElementsByClassName('active').length !== 1) throw Error('scoped collections');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn live_collections_follow_attribute_changes_but_query_selector_all_is_static() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "section".into(), id: "root".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), class: "chosen".into(), parent: Some(0), attributes: vec![("name".into(), "q".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "second".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "input".into(), id: "outside".into(), class: "chosen".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const root = document.getElementById('root'), first = document.getElementById('first'), second = document.getElementById('second');
+                const classes = root.getElementsByClassName('chosen'), names = document.getElementsByName('q');
+                const inputs = root.getElementsByTagName('input'), fixed = root.querySelectorAll('.chosen');
+                if (classes.length !== 1 || classes[0] !== first || classes.first !== first || names.item(0) !== first || inputs.namedItem('second') !== second) throw Error('initial');
+                first.className = ''; second.className = 'chosen'; first.name = 'other'; second.name = 'q'; second.id = 'renamed';
+                if (classes.length !== 1 || classes[0] !== second || classes.renamed !== second || classes.first !== undefined ||
+                    names.length !== 1 || names[0] !== second || inputs.namedItem('renamed') !== second || inputs.namedItem('second') !== null) throw Error('live');
+                if (fixed.length !== 1 || fixed[0] !== first || [...classes][0] !== second || [...names.values()][0] !== second) throw Error('snapshot');
+                let seen = ''; names.forEach((e, i, list) => { if (i !== 0 || list !== names) throw Error('callback'); seen = e.id; });
+                if (seen !== 'renamed') throw Error('foreach');
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
