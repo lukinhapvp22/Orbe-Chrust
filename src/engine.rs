@@ -156,6 +156,12 @@ impl View {
     pub fn poll_script(&mut self) -> Option<String> {
         let script = self.script.as_ref()?;
         let update = script.poll(&mut self.doc)?;
+        if let Some((id, initial, false)) = &mut self.focused_edit {
+            if let Some(input) = self.doc.get_node(*id).and_then(|node| node.element_data())
+                .and_then(|element| element.text_input_data()) {
+                *initial = input.editor.raw_text().to_owned();
+            }
+        }
         if let Some((sequence, prevented)) = script.take_outcome() {
             if let Some(action) = self.pending_navigation.remove(&sequence) {
                 if !prevented {
@@ -210,6 +216,21 @@ impl View {
         let id = self.doc.get_focussed_node_id()?;
         let input = self.doc.get_node(id)?.element_data()?.text_input_data()?;
         Some((id, input.editor.raw_text().to_owned()))
+    }
+    fn commit_focused_input(&mut self) {
+        let Some((id, value)) = self.focused_text() else { return };
+        let is_input = self.doc.get_node(id).and_then(|node| node.element_data())
+            .is_some_and(|element| &*element.name.local == "input");
+        if !is_input { return; }
+        if let Some((tracked, initial, dirty)) = &mut self.focused_edit {
+            if *tracked == id && *dirty {
+                if *initial != value {
+                    if let Some(script) = &self.script { script.change(&self.doc, id); }
+                }
+                *initial = value;
+                *dirty = false;
+            }
+        }
     }
     fn emit(&mut self, data: UiEventData) {
         if self.script.is_some() && self.focused_edit.is_none() {
@@ -365,6 +386,7 @@ impl View {
                         EKey::PageUp => NamedKey::PageUp,
                         _ => continue,
                     };
+                    if key == EKey::Enter { self.commit_focused_input(); }
                     self.key(K::Named(k), None, m.shift)
                 }
                 _ => {}
@@ -1071,6 +1093,58 @@ mod ipc_tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         panic!("Eventos não foram todos entregues: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn enter_commits_text_before_form_submit() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<style>body{margin:0}input,button{display:block;width:160px;height:35px}</style>
+            <form id=form><input id=field name=q><button id=send>Send</button></form><input id=other><div id=counter>waiting</div>
+            <script>
+                const field = document.getElementById('field'); let changes = 0;
+                field.onchange = () => { changes++; field.value = 'committed'; };
+                document.getElementById('form').onsubmit = e => {
+                    e.preventDefault(); document.getElementById('counter').textContent = changes + ':' + field.value;
+                };
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        frame(&ctx, &mut v, vec![]);
+        let id = v.doc.query_selector("#field").unwrap().unwrap();
+        let r = v.doc.get_client_bounding_rect(id).unwrap();
+        let pos = pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32);
+        for pressed in [true, false] {
+            frame(&ctx, &mut v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            }]);
+        }
+        frame(&ctx, &mut v, vec![Event::Text("hello".into())]);
+        frame(&ctx, &mut v, vec![Event::Key {
+            key: EKey::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE,
+        }]);
+        wait(&mut v, "1:committed");
+        let other = v.doc.query_selector("#other").unwrap().unwrap();
+        let other_rect = v.doc.get_client_bounding_rect(other).unwrap();
+        let other_pos = pos2((other_rect.x + other_rect.width * 0.5) as f32, (other_rect.y + other_rect.height * 0.5) as f32);
+        for point in [other_pos, pos] {
+            for pressed in [true, false] {
+                frame(&ctx, &mut v, vec![Event::PointerMoved(point), Event::PointerButton {
+                    pos: point, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+                }]);
+            }
+        }
+        frame(&ctx, &mut v, vec![Event::Key {
+            key: EKey::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE,
+        }]);
+        for _ in 0..250 {
+            v.poll_script();
+            if v.pending_navigation.is_empty() { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let counter = v.doc.query_selector("#counter").unwrap().unwrap();
+        assert_eq!(v.doc.get_node(counter).unwrap().text_content(), "1:committed");
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
