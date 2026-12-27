@@ -3,6 +3,7 @@
 mod protocol;
 mod token_list;
 mod wasm;
+mod search_params;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -964,6 +965,7 @@ impl Dom {
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
+        search_params::install(c, &global)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let mut els = Vec::new();
         for data in &page.elements {
@@ -2319,6 +2321,39 @@ mod tests {
         }).unwrap();
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("https:|[2001:db8::1]|8443|[2001:db8::1]:8443|/a%20b|?q=x|#top|https://[2001:db8::1]:8443"));
+    }
+    #[test]
+    fn url_search_params_parse_mutate_and_serialize() {
+        let (_, reply) = run(r#"
+            const p = new URLSearchParams('?a=1&a=2&x=hello+world&unicode=%E2%9C%93&bad=%FF&flag');
+            if (p.size !== 6 || p.get('a') !== '1' || p.getAll('a').join('|') !== '1|2' ||
+                p.get('x') !== 'hello world' || p.get('unicode') !== '✓' || p.get('bad') !== '�' || p.get('flag') !== '') throw Error('parse');
+            if (!p.has('a', '2') || p.has('a', '3') || p.get('missing') !== null) throw Error('lookup');
+            p.set('a', 'two words'); p.append('a', '~'); p.delete('a', '~'); p.append('b', '✓');
+            if (p.toString() !== 'a=two+words&x=hello+world&unicode=%E2%9C%93&bad=%EF%BF%BD&flag=&b=%E2%9C%93') throw Error('encode');
+            p.sort();
+            if ([...p.keys()].join(',') !== 'a,b,bad,flag,unicode,x' || [...p.values()][0] !== 'two words') throw Error('sort');
+            let count = 0; p.forEach((value, key, self) => { if (self !== p) throw Error('self'); count++; });
+            if (count !== p.size || [...p][0].join('=') !== 'a=two words') throw Error('iteration');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn url_search_params_initializers_and_scalar_values() {
+        let (_, reply) = run(r#"
+            const a = new URLSearchParams([['x', 1], ['x', 2]]), b = new URLSearchParams(a);
+            a.delete('x', 1);
+            if (String(a) !== 'x=2' || String(b) !== 'x=1&x=2') throw Error('copy');
+            const record = new URLSearchParams({q: 'a b', value: null});
+            if (String(record) !== 'q=a+b&value=null' || String(new URLSearchParams(null)) !== 'null=') throw Error('init');
+            record.set('surrogate', '\uD800');
+            if (record.get('surrogate') !== '�' || !String(record).includes('%EF%BF%BD')) throw Error('usv');
+            let threw = false; try { new URLSearchParams(['ab']); } catch { threw = true; }
+            if (!threw) throw Error('pair');
+            threw = false; try { record.append('missing'); } catch { threw = true; }
+            if (!threw) throw Error('args');
+        "#);
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn location_empty_query_and_fragment_are_empty_strings() {

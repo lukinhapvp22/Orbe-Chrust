@@ -674,6 +674,23 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn page_script_reads_and_updates_search_parameters() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<div id=counter>waiting</div><script>
+            const params = new URLSearchParams(location.search);
+            if (params.get('q') !== 'hello world' || params.getAll('tag').join(',') !== 'a,b') throw Error('query');
+            params.set('q', 'olá mundo'); params.append('page', '2');
+            document.getElementById('counter').textContent = params.toString();
+        </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/?q=hello+world&tag=a&tag=b", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        wait(&mut v, "q=ol%C3%A1+mundo&tag=a&tag=b&page=2");
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn dataset_changes_reach_renderer_and_selectors() {
         let ctx = Context::default();
         let net = Network::new();
