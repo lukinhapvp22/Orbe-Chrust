@@ -1827,6 +1827,33 @@ mod tests {
         assert_eq!(reply.errors, 0);
     }
     #[test]
+    fn form_duplicate_names_expose_live_radio_node_list() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "choice-form".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "red".into(), parent: Some(0), value: "red".into(), checked: Some(true), attributes: vec![("type".into(), "radio".into()), ("name".into(), "color".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "blue".into(), parent: Some(0), value: "blue".into(), checked: Some(false), attributes: vec![("type".into(), "radio".into()), ("name".into(), "color".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "note".into(), parent: Some(0), attributes: vec![("name".into(), "color".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const f = document.getElementById('choice-form'), red = document.getElementById('red'), blue = document.getElementById('blue');
+                const radios = f.elements.namedItem('color');
+                if (Object.prototype.toString.call(radios) !== '[object RadioNodeList]' || radios.length !== 3 || radios.value !== 'red' || radios[1] !== blue) throw Error('initial');
+                radios.value = 'blue';
+                if (radios.value !== 'blue' || !blue.checked || red.checked) throw Error('select');
+                radios.value = 'missing'; if (!blue.checked) throw Error('missing');
+                blue.name = 'other';
+                if (radios.length !== 2 || radios.value !== '' || [...radios].map(e => e.id).join(',') !== 'red,note') throw Error('live');
+                document.getElementById('note').name = 'other';
+                if (f.elements.namedItem('color') !== red || radios.length !== 1) throw Error('single');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches.iter().any(|p| p.index == 1 && p.checked == Some(false)));
+        assert!(reply.patches.iter().any(|p| p.index == 2 && p.checked == Some(true)));
+    }
+    #[test]
     fn checked_state_reaches_click_handler_and_script_changes_are_reported() {
         let (mut dom, _) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],

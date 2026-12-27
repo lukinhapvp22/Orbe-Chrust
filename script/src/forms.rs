@@ -59,7 +59,7 @@ pub(super) fn install(doc: &Obj, items: &[Obj], parents: &[Option<usize>], tags:
             capture.0.call(&V::undefined(), &[capture.1.into()], c)
         }, (collect.clone(), index as u32));
         let collection = factory.as_callable().ok_or_else(|| error("Collection unavailable"))?
-            .call(&V::undefined(), &[native(c, "find", find, false), true.into()], c)?;
+            .call(&V::undefined(), &[native(c, "find", find, false), true.into(), true.into()], c)?;
         let collection_obj = collection.as_object().ok_or_else(|| error("Collection unavailable"))?;
         element.define_property_or_throw(JsString::from("elements"), PropertyDescriptor::builder()
             .value(collection).writable(false).enumerable(true).configurable(true).build(), c)?;
