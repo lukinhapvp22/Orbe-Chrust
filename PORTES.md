@@ -35,6 +35,12 @@ O conjunto tests/chromium-query-fragment.json acrescenta 1.000 casos de consulta
 
 O interpretador Boa e o motor wasmi são bibliotecas em Rust. O processo orbe-chrust-script recebe uma representação limitada do documento e devolve mudanças. O sistema não implementa todo o DOM, as APIs web nem o V8. O controle de memória via Job Object do Windows e o encerramento por tempo excedido não equivalem à sandbox do Chromium. A renderização da página continua no processo do aplicativo.
 
+## Compatibilidade parcial de scripts
+
+A ponte transmite uma parte da árvore, seus atributos e valores de campos ao processo de scripts. O subconjunto de seletores inclui combinações simples, descendentes, filhos, irmãos e operadores básicos de atributos. Há suporte parcial a ouvintes, captura e propagação, eventos de carregamento, entrada e envio, além de alterações de atributos e valores em campos de texto. A navegação normal por links e o envio de formulários aguardam os respectivos callbacks antes da ação padrão.
+
+Essas funcionalidades não representam um DOM completo: a árvore transmitida tem limites, suas relações não acompanham todas as alterações estruturais, as coleções não são vivas e a sintaxe de seletores é parcial. A execução e o carregamento de scripts, a validação de formulários e o cancelamento de outras ações padrão também diferem do Chromium. Em particular, links para fragmentos da mesma página e ações de controles como caixas de seleção não estão cobertos pelo cancelamento de navegação implementado. As bibliotecas e as APIs ainda não demonstram compatibilidade com todos os sites.
+
 ## Identificação dos arquivos de referência
 
 Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.

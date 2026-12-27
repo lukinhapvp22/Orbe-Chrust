@@ -5,6 +5,7 @@ use blitz_html::HtmlDocument;
 use blitz_traits::NodeId;
 use eframe::egui::Context;
 use std::{
+    collections::{HashMap, VecDeque},
     io::{BufRead, BufReader, Read, Write},
     process::{Child, Command, Stdio},
     sync::mpsc::{self, Receiver, SyncSender},
@@ -68,8 +69,43 @@ impl Drop for Process {
 }
 pub struct Bridge {
     ids: Vec<NodeId>,
-    tx: SyncSender<Vec<usize>>,
+    events: std::cell::RefCell<EventQueue>,
+    event_error: std::cell::RefCell<Option<String>>,
     rx: Receiver<Result<Reply, String>>,
+    values: std::cell::RefCell<Vec<Option<String>>>,
+    pending_values: std::cell::RefCell<Vec<Option<(u64, String)>>>,
+    last_edit: std::cell::RefCell<Vec<u64>>,
+    sequence: std::cell::Cell<u64>,
+    outcome: std::cell::Cell<Option<(u64, bool)>>,
+}
+struct EventQueue {
+    tx: SyncSender<Input>,
+    pending: VecDeque<Input>,
+}
+impl EventQueue {
+    fn flush(&mut self) -> Result<(), String> {
+        while let Some(event) = self.pending.pop_front() {
+            match self.tx.try_send(event) {
+                Ok(()) => {}
+                Err(mpsc::TrySendError::Full(event)) => {
+                    self.pending.push_front(event);
+                    break;
+                }
+                Err(mpsc::TrySendError::Disconnected(_)) => {
+                    return Err("Interpretador indisponível.".into());
+                }
+            }
+        }
+        Ok(())
+    }
+    fn enqueue(&mut self, event: Input) -> Result<(), String> {
+        self.flush()?;
+        if self.pending.len() >= 128 {
+            return Err("Muitos eventos aguardando o interpretador JavaScript.".into());
+        }
+        self.pending.push_back(event);
+        self.flush()
+    }
 }
 struct Program {
     page: PageData,
@@ -81,6 +117,32 @@ enum Script {
     Inline(String),
     Module(String),
     External { url: String, module: bool },
+}
+pub(crate) fn disabled_for_click(doc: &HtmlDocument, id: NodeId) -> bool {
+    let Some(target) = doc.get_node(id) else { return false };
+    let Some(element) = target.element_data() else { return false };
+    let disabled = markup5ever::LocalName::from("disabled");
+    if element.can_be_disabled() && element.has_attr(disabled.clone()) { return true; }
+    if !matches!(element.name.local.as_ref(), "button" | "fieldset" | "input" | "select" | "textarea") {
+        return false;
+    }
+    let mut ancestor = target.parent_node();
+    while let Some(node) = ancestor {
+        if node.element_data().is_some_and(|element| &*element.name.local == "fieldset" && element.has_attr(disabled.clone())) {
+            let first_legend = node.children.iter().filter_map(|id| doc.get_node(*id))
+                .find(|child| child.element_data().is_some_and(|element| &*element.name.local == "legend"));
+            let mut path = Some(target);
+            let mut in_legend = false;
+            while let Some(current) = path {
+                if first_legend.is_some_and(|legend| legend.id == current.id) { in_legend = true; break; }
+                if current.id == node.id { break; }
+                path = current.parent_node();
+            }
+            if !in_legend { return true; }
+        }
+        ancestor = node.parent_node();
+    }
+    false
 }
 fn launch_path() -> Result<std::path::PathBuf, String> {
     #[cfg(test)]
@@ -116,7 +178,7 @@ fn resolve_import(origin: &Url, base: &str, specifier: &str) -> Option<Url> {
 }
 fn supervise(
     mut program: Program,
-    events: Receiver<Vec<usize>>,
+    events: Receiver<Input>,
     updates: mpsc::Sender<Result<Reply, String>>,
     ctx: &Context,
 ) -> Result<(), String> {
@@ -221,8 +283,8 @@ fn supervise(
             break;
         }
         ctx.request_repaint();
-        let Ok(click) = events.recv() else { break };
-        next = Input::Click(click)
+        let Ok(event) = events.recv() else { break };
+        next = event
     }
     Ok(())
 }
@@ -302,6 +364,7 @@ impl Bridge {
         }
         let mut elements = vec![];
         let mut ids = vec![];
+        let mut indices = HashMap::new();
         let mut sum = 0;
         for id in select("*")?.iter().take(800) {
             let Some(n) = doc.get_node(*id) else { continue };
@@ -337,15 +400,65 @@ impl Bridge {
             if sum > 524288 {
                 break;
             }
+            let value = el.text_input_data()
+                .map(|input| input.editor.raw_text().chars().take(65536).collect())
+                .unwrap_or_else(|| {
+                    if tag == "textarea" {
+                        n.text_content().chars().take(65536).collect()
+                    } else if tag == "input" {
+                        n.attr("value".into()).unwrap_or("").chars().take(65536).collect()
+                    } else {
+                        String::new()
+                    }
+                });
+            sum += value.len();
+            let mut attributes = Vec::new();
+            for attribute in n.attrs().unwrap_or(&[]).iter().take(128) {
+                if attribute.name.ns != markup5ever::ns!() { continue; }
+                let name = attribute.name.local.to_string();
+                let value = attribute.value.to_string();
+                if name.len() > 256 || value.len() > 4096 { continue; }
+                sum += name.len() + value.len();
+                if sum > 524288 { break; }
+                attributes.push((name, value));
+            }
+            if sum > 524288 {
+                break;
+            }
+            let parent = n.parent_node()
+                .and_then(|parent| indices.get(&parent.id).copied());
+            let mut previous = None;
+            let mut adjacent = false;
+            if let Some(parent_node) = n.parent_node() {
+                for child_id in &parent_node.children {
+                    if *child_id == n.id { break; }
+                    if doc.get_node(*child_id).is_some_and(|child| child.is_element()) {
+                        adjacent = false;
+                        if let Some(index) = indices.get(child_id) {
+                            previous = Some(*index);
+                            adjacent = true;
+                        }
+                    }
+                }
+            }
             elements.push(Element {
                 tag,
+                parent,
+                previous,
+                adjacent,
+                attributes,
                 id: attr("id"),
                 class: attr("class"),
                 text,
-                value: String::new(),
+                value,
             });
+            indices.insert(*id, ids.len());
             ids.push(*id)
         }
+        let values = elements.iter().map(|element| {
+            matches!(element.tag.as_str(), "input" | "textarea")
+                .then(|| element.value.clone())
+        }).collect();
         let page = PageData {
             elements,
             title,
@@ -368,9 +481,23 @@ impl Bridge {
                 ctx.request_repaint()
             }
         });
-        Ok(Self { ids, tx, rx })
+        let pending_values = vec![None; ids.len()];
+        let last_edit = vec![0; ids.len()];
+        Ok(Self { ids, events: std::cell::RefCell::new(EventQueue { tx, pending: VecDeque::new() }), event_error: std::cell::RefCell::new(None), rx, values: std::cell::RefCell::new(values), pending_values: std::cell::RefCell::new(pending_values), last_edit: std::cell::RefCell::new(last_edit), sequence: std::cell::Cell::new(0), outcome: std::cell::Cell::new(None) })
     }
-    pub fn click(&self, doc: &HtmlDocument, id: NodeId) {
+    pub fn click(&self, doc: &HtmlDocument, id: NodeId) -> Option<u64> {
+        if disabled_for_click(doc, id) { return None; }
+        self.send_event(doc, id, 0, None)
+    }
+    pub fn input(&self, doc: &HtmlDocument, id: NodeId) {
+        let _ = self.send_event(doc, id, 1, None);
+    }
+    pub fn submit(&self, doc: &HtmlDocument, form: NodeId, submitter: Option<NodeId>) -> Option<u64> {
+        if !self.ids.contains(&form) { return None; }
+        self.send_event(doc, form, 2, submitter.and_then(|submitter| self.ids.iter().position(|id| *id == submitter)))
+    }
+    pub fn take_outcome(&self) -> Option<(u64, bool)> { self.outcome.take() }
+    fn send_event(&self, doc: &HtmlDocument, id: NodeId, kind: u8, submitter: Option<usize>) -> Option<u64> {
         let mut path = vec![];
         let mut node = doc.get_node(id);
         while let Some(n) = node {
@@ -383,16 +510,82 @@ impl Bridge {
             node = n.parent_node()
         }
         if !path.is_empty() {
-            let _ = self.tx.try_send(path);
+            let sequence = self.sequence.get().saturating_add(1);
+            self.sequence.set(sequence);
+            let mut changed = Vec::new();
+            let mut size = 0;
+            let mut values = self.values.borrow_mut();
+            for (index, id) in self.ids.iter().enumerate() {
+                if values[index].is_none() { continue; }
+                let Some(input) = doc.get_node(*id).and_then(|node| node.element_data())
+                    .and_then(|element| element.text_input_data()) else { continue };
+                let current = input.editor.raw_text();
+                if values[index].as_deref() != Some(current) {
+                    self.last_edit.borrow_mut()[index] = sequence;
+                    if size + current.len() <= 100_000 {
+                        size += current.len();
+                        changed.push((index, current.to_owned()));
+                    }
+                }
+            }
+            let event = match kind {
+                1 => Input::InputWithValues { path, values: changed.clone(), sequence },
+                2 => Input::SubmitWithValues { path, values: changed.clone(), sequence, submitter },
+                _ => Input::ClickWithValues { path, values: changed.clone(), sequence },
+            };
+            match self.events.borrow_mut().enqueue(event) {
+                Ok(()) => {
+                    for (index, value) in changed {
+                        values[index] = Some(value);
+                    }
+                    return Some(sequence);
+                }
+                Err(error) => {
+                    *self.event_error.borrow_mut() = Some(error);
+                }
+            }
         }
+        None
+    }
+    fn apply_pending_values(&self, doc: &mut HtmlDocument) -> bool {
+        let mut pending = self.pending_values.borrow_mut();
+        let mut applied = false;
+        for (index, slot) in pending.iter_mut().enumerate() {
+            let Some((sequence, value)) = slot.as_ref() else { continue };
+            if *sequence < self.last_edit.borrow()[index] {
+                *slot = None;
+                continue;
+            }
+            let id = self.ids[index];
+            let has_editor = doc.get_node(id).and_then(|node| node.element_data())
+                .and_then(|element| element.text_input_data()).is_some();
+            if !has_editor { continue; }
+            doc.with_text_input(id, |mut driver| {
+                driver.select_all();
+                driver.insert_or_replace_selection(value);
+                driver.move_to_text_end();
+            });
+            self.values.borrow_mut()[index] = Some(value.clone());
+            *slot = None;
+            applied = true;
+        }
+        applied
     }
     pub fn poll(&self, doc: &mut HtmlDocument) -> Option<Result<(Option<String>, usize), String>> {
+        if let Some(error) = self.event_error.borrow_mut().take() {
+            return Some(Err(error));
+        }
+        if let Err(error) = self.events.borrow_mut().flush() {
+            return Some(Err(error));
+        }
+        let applied = self.apply_pending_values(doc);
         let reply = match self.rx.try_recv() {
             Ok(Ok(r)) => r,
             Ok(Err(e)) => return Some(Err(e)),
-            Err(mpsc::TryRecvError::Empty) => return None,
+            Err(mpsc::TryRecvError::Empty) => return applied.then_some(Ok((None, 0))),
             Err(_) => return Some(Err("Interpretador desconectado.".into())),
         };
+        self.outcome.set(Some((reply.sequence, reply.default_prevented)));
         for change in reply.patches.into_iter().take(800) {
             let Some(&id) = self.ids.get(change.index) else {
                 continue;
@@ -400,15 +593,33 @@ impl Bridge {
             if doc.get_node(id).is_none() {
                 continue;
             }
+            if let Some(value) = change.value.filter(|s| s.len() <= 65536) {
+                if reply.sequence >= self.last_edit.borrow()[change.index] {
+                    self.pending_values.borrow_mut()[change.index] = Some((reply.sequence, value));
+                }
+            }
             let mut m = doc.mutate();
             if let Some(s) = change.text.filter(|s| s.len() <= 65536) {
                 m.remove_and_drop_all_children(id);
                 let child = m.create_text_node(&s);
                 m.append_children(id, &[child]);
             }
-            if let Some(s) = change.class.filter(|s| s.len() < 2048) {
-                let name = markup5ever::QualName::new(None, markup5ever::ns!(), "class".into());
-                m.set_attribute(id, name, &s)
+            for (attribute, value) in [("id", change.id), ("class", change.class)] {
+                if let Some(s) = value.filter(|s| s.len() < 2048) {
+                    let name = markup5ever::QualName::new(None, markup5ever::ns!(), attribute.into());
+                    m.set_attribute(id, name, &s)
+                }
+            }
+            for (attribute, value) in change.attributes.into_iter().take(128) {
+                let mut chars = attribute.chars();
+                if attribute.len() > 256 || !chars.next().is_some_and(|ch| ch.is_alphabetic() || ch == '_')
+                    || !chars.all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.')) { continue; }
+                let name = markup5ever::QualName::new(None, markup5ever::ns!(), attribute.into());
+                match value {
+                    Some(value) if value.len() <= 4096 => m.set_attribute(id, name, &value),
+                    None => m.clear_attribute(id, name),
+                    _ => {}
+                }
             }
             for (key, v) in [
                 ("color", change.color),
@@ -427,13 +638,15 @@ impl Bridge {
                 }
             }
             if let Some(hidden) = change.hidden {
+                let name = markup5ever::QualName::new(None, markup5ever::ns!(), "hidden".into());
                 if hidden {
-                    m.set_style_property(id, "display", "none")
+                    m.set_attribute(id, name, "")
                 } else {
-                    m.remove_style_property(id, "display")
+                    m.clear_attribute(id, name)
                 }
             }
         }
+        self.apply_pending_values(doc);
         Some(Ok((
             reply
                 .title
@@ -446,6 +659,224 @@ impl Bridge {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn ready_state_changes_reach_page_script() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<script>let states=[document.readyState];document.addEventListener('readystatechange',()=>states.push(document.readyState));window.addEventListener('load',()=>document.title=states.join(','));</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &network, &ctx, "Teste".into()).unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(result) = bridge.poll(&mut doc) {
+                assert_eq!(result.unwrap(), (Some("loading,interactive,complete".into()), 0));
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(8));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+    #[test]
+    fn disabled_fieldsets_respect_first_legend_and_nested_ancestors() {
+        let doc = HtmlDocument::from_html(
+            "<fieldset disabled><p>text</p><legend><button id=first>First</button></legend><legend><button id=second>Second</button></legend><button id=normal>Normal</button><fieldset disabled><legend><button id=nested>Nested</button></legend></fieldset></fieldset>",
+            Default::default(),
+        );
+        let find = |selector| doc.query_selector(selector).unwrap().unwrap();
+        assert!(!disabled_for_click(&doc, find("#first")));
+        assert!(disabled_for_click(&doc, find("#second")));
+        assert!(disabled_for_click(&doc, find("#normal")));
+        assert!(disabled_for_click(&doc, find("#nested")));
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn fieldset_disabled_clicks_respect_legend_and_reenable() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<fieldset id=group disabled><p>text</p><legend><button id=first>First</button></legend><legend><button id=second>Second</button></legend><button id=normal>Normal</button></fieldset><script>document.getElementById('normal').addEventListener('click',()=>document.title='normal');document.getElementById('second').addEventListener('click',()=>document.title='second');document.getElementById('first').addEventListener('click',()=>{document.getElementById('group').disabled=false;document.title='enabled';});</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &network, &ctx, "Teste".into()).unwrap();
+        let wait = |doc: &mut HtmlDocument| {
+            let start = std::time::Instant::now();
+            loop {
+                if let Some(result) = bridge.poll(doc) { return result.unwrap(); }
+                assert!(start.elapsed() < Duration::from_secs(8));
+                thread::sleep(Duration::from_millis(20));
+            }
+        };
+        assert_eq!(wait(&mut doc).1, 0);
+        let normal = doc.query_selector("#normal").unwrap().unwrap();
+        let second = doc.query_selector("#second").unwrap().unwrap();
+        let first = doc.query_selector("#first").unwrap().unwrap();
+        bridge.click(&doc, normal);
+        bridge.click(&doc, second);
+        bridge.click(&doc, first);
+        assert_eq!(wait(&mut doc), (Some("enabled".into()), 0));
+        bridge.click(&doc, normal);
+        assert_eq!(wait(&mut doc), (Some("normal".into()), 0));
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn disabled_control_click_is_ignored_until_enabled() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<button id=disabled disabled>Disabled</button><button id=enabled>Enable</button><script>const d=document.getElementById('disabled');d.addEventListener('click',()=>document.title='clicked');document.getElementById('enabled').addEventListener('click',()=>{d.disabled=false;document.title='enabled';});</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &network, &ctx, "Teste".into()).unwrap();
+        let wait = |doc: &mut HtmlDocument| {
+            let start = std::time::Instant::now();
+            loop {
+                if let Some(result) = bridge.poll(doc) { return result.unwrap(); }
+                assert!(start.elapsed() < Duration::from_secs(8));
+                thread::sleep(Duration::from_millis(20));
+            }
+        };
+        assert_eq!(wait(&mut doc).1, 0);
+        let disabled = doc.query_selector("#disabled").unwrap().unwrap();
+        let enabled = doc.query_selector("#enabled").unwrap().unwrap();
+        bridge.click(&doc, disabled);
+        bridge.click(&doc, enabled);
+        assert_eq!(wait(&mut doc), (Some("enabled".into()), 0));
+        assert_eq!(doc.get_node(disabled).unwrap().attr("disabled".into()), None);
+        bridge.click(&doc, disabled);
+        assert_eq!(wait(&mut doc), (Some("clicked".into()), 0));
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn script_unhides_without_overwriting_inline_display() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<div id=target style='display: none' hidden>content</div><script>const e = document.getElementById('target'); if (!e.hidden) throw Error('initial'); e.hidden = false; if (e.hasAttribute('hidden')) throw Error('reflection');</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &network, &ctx, "Teste".into()).unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(result) = bridge.poll(&mut doc) {
+                assert_eq!(result.unwrap().1, 0);
+                let id = doc.query_selector("#target").unwrap().unwrap();
+                let node = doc.get_node(id).unwrap();
+                assert_eq!(node.attr("hidden".into()), None);
+                assert_eq!(node.attr("style".into()), Some("display: none"));
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(8));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn descendant_selectors_follow_document_tree() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<head><title id=skipped-parent>title</title></head><body><section id=root><div><button id=target data-test=ok disabled>Go</button></div><i id=a></i> text <i id=b></i><script></script><button id=c></button></section><button id=outside>Other</button><script>if (document.querySelector('html > #skipped-parent')) throw Error('skipped parent'); const root = document.getElementById('root'); const b = root.querySelector('#root > div button[data-test^=o][data-test$=k][disabled]'); if (!b.matches('#root button[data-test*=K i]') || b.closest('section') !== root || root.querySelector('#outside') !== null || !document.querySelector('#a + #b') || document.querySelector('#b + #c') || !document.querySelector('#a ~ #c') || b.getAttribute('DATA-TEST') !== 'ok' || !b.disabled) throw Error('selector methods'); b.setAttribute('data-added', 'yes'); b.disabled = false; if (b.hasAttribute('disabled')) throw Error('disabled reflection'); document.title = b.parentElement.parentElement.id + ':' + b.id;</script></body>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(&doc, &Url::parse("https://example.org/").unwrap(), &network, &ctx, "Teste".into()).unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(result) = bridge.poll(&mut doc) {
+                assert_eq!(result.unwrap(), (Some("root:target".into()), 0));
+                let target = doc.query_selector("#target").unwrap().unwrap();
+                let node = doc.get_node(target).unwrap();
+                assert_eq!(node.attr("data-added".into()), Some("yes"));
+                assert_eq!(node.attr("disabled".into()), None);
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(8));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+    #[test]
+    fn event_queue_preserves_order_when_channel_is_full() {
+        let (tx, rx) = mpsc::sync_channel(1);
+        let mut queue = EventQueue { tx, pending: VecDeque::new() };
+        for index in 0..3 {
+            queue.enqueue(Input::Click(vec![index])).unwrap();
+        }
+        for index in 0..3 {
+            match rx.recv().unwrap() {
+                Input::Click(path) => assert_eq!(path, vec![index]),
+                _ => panic!("unexpected event"),
+            }
+            queue.flush().unwrap();
+        }
+        assert!(queue.pending.is_empty());
+    }
+    #[test]
+    fn event_queue_reports_overflow_and_disconnect() {
+        let (tx, rx) = mpsc::sync_channel(0);
+        let mut queue = EventQueue { tx, pending: VecDeque::new() };
+        for _ in 0..128 {
+            queue.enqueue(Input::Click(vec![0])).unwrap();
+        }
+        assert!(queue.enqueue(Input::Click(vec![1])).is_err());
+        drop(rx);
+        assert!(queue.flush().is_err());
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn script_reads_initial_form_values() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<input id=field value='hello'><textarea id=area>world</textarea><script>document.title = document.getElementById('field').value + ' ' + document.getElementById('area').value;</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(
+            &doc,
+            &Url::parse("https://example.org/").unwrap(),
+            &network,
+            &ctx,
+            "Teste".into(),
+        ).unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(result) = bridge.poll(&mut doc) {
+                assert_eq!(result.unwrap(), (Some("hello world".into()), 0));
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(8));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+    #[test]
+    #[ignore = "requires ORBE_TEST_WORKER"]
+    fn script_id_changes_reach_rendered_document() {
+        let ctx = Context::default();
+        let network = Network::new();
+        let mut doc = HtmlDocument::from_html(
+            "<button id=old>Button</button><script>document.getElementById('old').id = 'new';</script>",
+            Default::default(),
+        );
+        let bridge = Bridge::start(
+            &doc,
+            &Url::parse("https://example.org/").unwrap(),
+            &network,
+            &ctx,
+            "Teste".into(),
+        ).unwrap();
+        let start = std::time::Instant::now();
+        loop {
+            if let Some(result) = bridge.poll(&mut doc) {
+                assert_eq!(result.unwrap().1, 0);
+                assert!(doc.query_selector("#old").unwrap().is_none());
+                assert!(doc.query_selector("#new").unwrap().is_some());
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(8));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
     #[test]
     #[ignore = "requires ORBE_TEST_WORKER and a loopback connection"]
     fn loads_external_module() {

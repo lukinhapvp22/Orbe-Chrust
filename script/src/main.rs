@@ -7,13 +7,13 @@ use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
     object::{builtins::JsArray, FunctionObjectBuilder},
-    property::Attribute,
+    property::{Attribute, PropertyDescriptor},
     Context, JsError, JsNativeError, JsObject, JsResult, JsString, JsValue, NativeFunction, Source,
 };
 use protocol::*;
 use std::{
     cell::RefCell,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     io::{self, BufRead, Read, Write},
     path::Path,
     rc::Rc,
@@ -49,26 +49,178 @@ fn native(c: &Ctx, name: &str, f: NativeFunction, ctor: bool) -> V {
         .build()
         .into()
 }
+fn read_attribute(element: &Obj, name: &str, c: &mut Ctx) -> JsResult<Option<String>> {
+    let stored = val(element, "__orbe_attributes", c)?.as_object()
+        .ok_or_else(|| error("Invalid element receiver"))?;
+    let name = name.to_ascii_lowercase();
+    let original = val(&stored, &name, c)?;
+    match name.as_str() {
+        "id" | "class" => {
+            let property = if name == "id" { "id" } else { "className" };
+            let current = prop(element, property, c)?;
+            Ok((!original.is_undefined() || !current.is_empty()).then_some(current))
+        }
+        _ if original.is_undefined() => Ok(None),
+        _ => Ok(Some(text(&original, c)?)),
+    }
+}
+fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx) -> JsResult<()> {
+    let stored = val(element, "__orbe_attributes", c)?.as_object()
+        .ok_or_else(|| error("Invalid element receiver"))?;
+    let changes = val(element, "__orbe_attribute_changes", c)?.as_object()
+        .and_then(|o| JsArray::from_object(o).ok())
+        .ok_or_else(|| error("Invalid element receiver"))?;
+    let mut chars = name.chars();
+    if name.len() > 256 || !chars.next().is_some_and(|ch| ch.is_alphabetic() || ch == '_')
+        || !chars.all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.')) {
+        return Err(error("Invalid attribute name"));
+    }
+    if changes.length(c)? >= 128 { return Err(error("Too many attribute changes")); }
+    if value.is_some_and(|value| value.len() > 4096) { return Err(error("Attribute value too large")); }
+    if let Some(value) = value {
+        put(&stored, name, js(value), c)?;
+    } else {
+        stored.delete_property_or_throw(JsString::from(name), c)?;
+    }
+    if name == "id" || name == "class" {
+        put(element, if name == "id" { "id" } else { "className" }, js(value.unwrap_or("")), c)?;
+    }
+    changes.push(js(name), c)?;
+    Ok(())
+}
+fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ctx) -> JsResult<()> {
+    let stored = Obj::with_null_proto();
+    for (name, value) in attributes { put(&stored, name, js(value), c)?; }
+    put(element, "__orbe_attributes", stored, c)?;
+    put(element, "__orbe_attribute_changes", JsArray::new(c)?, c)?;
+    for (method, has) in [("getAttribute", false), ("hasAttribute", true)] {
+        let f = NativeFunction::from_copy_closure_with_captures(|this, args, has, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            let name = text(args.first().unwrap_or(&V::undefined()), c)?;
+            let value = read_attribute(&element, &name, c)?;
+            Ok(if *has { value.is_some().into() } else { value.map_or_else(V::null, |v| js(&v)) })
+        }, has);
+        put(element, method, native(c, method, f, false), c)?;
+    }
+    for (method, remove) in [("setAttribute", false), ("removeAttribute", true)] {
+        let f = NativeFunction::from_copy_closure_with_captures(|this, args, remove, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            let name = text(args.first().unwrap_or(&V::undefined()), c)?.to_ascii_lowercase();
+            let value = if *remove { None } else {
+                Some(text(args.get(1).unwrap_or(&V::undefined()), c)?)
+            };
+            mutate_attribute(&element, &name, value.as_deref(), c)?;
+            Ok(V::undefined())
+        }, remove);
+        put(element, method, native(c, method, f, false), c)?;
+    }
+    let getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        let value = read_attribute(&element, "hidden", c)?;
+        Ok(match value {
+            Some(value) if value.eq_ignore_ascii_case("until-found") => js("until-found"),
+            Some(_) => true.into(),
+            None => false.into(),
+        })
+    });
+    let setter = NativeFunction::from_copy_closure(|this, args, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        let undefined = V::undefined();
+        let value = args.first().unwrap_or(&undefined);
+        let until_found = value.as_string().is_some() && text(value, c)?.eq_ignore_ascii_case("until-found");
+        mutate_attribute(&element, "hidden", if until_found { Some("until-found") } else if value.to_boolean() { Some("") } else { None }, c)?;
+        Ok(V::undefined())
+    });
+    let descriptor = PropertyDescriptor::builder()
+        .get(native(c, "get hidden", getter, false))
+        .set(native(c, "set hidden", setter, false))
+        .enumerable(true).configurable(true).build();
+    element.define_property_or_throw(JsString::from("hidden"), descriptor, c)?;
+    Ok(())
+}
+fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
+    for (property, code, applies) in [
+        ("disabled", 0_u8, matches!(tag, "button" | "fieldset" | "input" | "optgroup" | "option" | "select" | "textarea")),
+        ("required", 1, matches!(tag, "input" | "select" | "textarea")),
+        ("readOnly", 2, matches!(tag, "input" | "textarea")),
+        ("multiple", 3, matches!(tag, "input" | "select")),
+    ] {
+        if !applies { continue; }
+        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", _ => "multiple" };
+        let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            Ok(read_attribute(&element, attribute(*code), c)?.is_some().into())
+        }, code);
+        let setter = NativeFunction::from_copy_closure_with_captures(move |this, args, code, c| {
+            let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+            let enabled = args.first().is_some_and(V::to_boolean);
+            mutate_attribute(&element, attribute(*code), if enabled { Some("") } else { None }, c)?;
+            Ok(V::undefined())
+        }, code);
+        let descriptor = PropertyDescriptor::builder()
+            .get(native(c, property, getter, false))
+            .set(native(c, property, setter, false))
+            .enumerable(true).configurable(true).build();
+        element.define_property_or_throw(JsString::from(property), descriptor, c)?;
+    }
+    Ok(())
+}
+fn capture_option(value: Option<&V>, c: &mut Ctx) -> JsResult<bool> {
+    match value {
+        Some(value) if value.is_object() => Ok(val(&value.as_object().unwrap(), "capture", c)?.to_boolean()),
+        Some(value) => Ok(value.to_boolean()),
+        None => Ok(false),
+    }
+}
 fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
     let f = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
             return Ok(V::undefined());
         };
-        let Some(handler) = args.get(1).and_then(V::as_callable) else {
+        let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
-        if !matches!(name.as_str(), "click" | "load" | "DOMContentLoaded") {
+        if !matches!(name.as_str(), "click" | "input" | "submit" | "load" | "DOMContentLoaded" | "readystatechange") {
             return Ok(V::undefined());
         }
         let key = format!("__orbe_{name}");
+        let capture = capture_option(args.get(2), c)?;
         let list = val(&target, &key, c)?
             .as_object()
             .and_then(|o| JsArray::from_object(o).ok())
             .map_or_else(|| JsArray::new(c), Ok)?;
-        if list.length(c)? < 40 {
-            list.push(handler, c)?;
-            put(&target, &key, list, c)?
+        let mut active = Vec::new();
+        for i in 0..list.length(c)? {
+            if let Some(record) = list.get(i as u32, c)?.as_object() {
+                if !val(&record, "removed", c)?.to_boolean() {
+                    if !val(&record, "attribute", c)?.to_boolean()
+                        && val(&record, "handler", c)?.strict_equals(handler)
+                        && val(&record, "capture", c)?.to_boolean() == capture {
+                        return Ok(V::undefined());
+                    }
+                    active.push(V::from(record));
+                }
+            }
+        }
+        if active.len() < 40 {
+            let once = if let Some(options) = args.get(2).and_then(V::as_object) {
+                val(&options, "once", c)?.to_boolean()
+            } else {
+                false
+            };
+            let passive = if let Some(options) = args.get(2).and_then(V::as_object) {
+                val(&options, "passive", c)?.to_boolean()
+            } else { false };
+            let record = obj(c);
+            put(&record, "handler", handler.clone(), c)?;
+            put(&record, "once", once, c)?;
+            put(&record, "passive", passive, c)?;
+            put(&record, "capture", capture, c)?;
+            put(&record, "removed", false, c)?;
+            put(&record, "attribute", false, c)?;
+            active.push(record.into());
+            put(&target, &key, JsArray::from_iter(active, c), c)?
         }
         Ok(V::undefined())
     });
@@ -77,31 +229,462 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         "addEventListener",
         native(c, "addEventListener", f, false),
         c,
-    )
-}
-fn dispatch(o: &Obj, kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<()> {
-    let e = obj(c);
-    put(&e, "type", js(kind), c)?;
-    put(&e, "target", target.clone(), c)?;
-    put(&e, "currentTarget", o.clone(), c)?;
-    let mut callbacks = vec![];
-    if let Some(f) = val(o, &format!("on{kind}"), c)?.as_callable() {
-        callbacks.push(f)
-    }
-    if let Some(list) = val(o, &format!("__orbe_{kind}"), c)?.as_object() {
-        let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
-        for n in 0..count {
-            if let Some(f) = list.get(n, c)?.as_callable() {
-                callbacks.push(f)
+    )?;
+    let remove = NativeFunction::from_copy_closure(|this, args, c| {
+        let Some(target) = this.as_object() else {
+            return Ok(V::undefined());
+        };
+        let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
+            return Ok(V::undefined());
+        };
+        let name = text(&args[0], c)?;
+        let capture = capture_option(args.get(2), c)?;
+        let key = format!("__orbe_{name}");
+        if let Some(list) = val(&target, &key, c)?.as_object() {
+            let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
+            for i in 0..count {
+                if let Some(record) = list.get(i, c)?.as_object() {
+                    if !val(&record, "attribute", c)?.to_boolean()
+                        && val(&record, "handler", c)?.strict_equals(handler)
+                        && val(&record, "capture", c)?.to_boolean() == capture {
+                        put(&record, "removed", true, c)?;
+                    }
+                }
             }
         }
-    }
-    for f in callbacks {
-        f.call(&o.clone().into(), &[e.clone().into()], c)?;
+        Ok(V::undefined())
+    });
+    put(
+        o,
+        "removeEventListener",
+        native(c, "removeEventListener", remove, false),
+        c,
+    )?;
+    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5)] {
+        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", _ => "submit" };
+        let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
+            let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
+            let key = format!("__orbe_{}", event_name(*code));
+            if let Some(list) = val(&target, &key, c)?.as_object() {
+                let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
+                for i in 0..count {
+                    if let Some(record) = list.get(i, c)?.as_object() {
+                        if val(&record, "attribute", c)?.to_boolean() && !val(&record, "removed", c)?.to_boolean() {
+                            return val(&record, "handler", c);
+                        }
+                    }
+                }
+            }
+            Ok(V::null())
+        }, code);
+        let setter = NativeFunction::from_copy_closure_with_captures(move |this, args, code, c| {
+            let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
+            let key = format!("__orbe_{}", event_name(*code));
+            let list = val(&target, &key, c)?.as_object().and_then(|o| JsArray::from_object(o).ok())
+                .map_or_else(|| JsArray::new(c), Ok)?;
+            let handler = args.first().and_then(V::as_callable);
+            let mut active = Vec::new();
+            let mut existing = None;
+            for i in 0..list.length(c)? {
+                if let Some(record) = list.get(i as u32, c)?.as_object() {
+                    if !val(&record, "removed", c)?.to_boolean() {
+                        if val(&record, "attribute", c)?.to_boolean() { existing = Some(record.clone()); }
+                        active.push(V::from(record));
+                    }
+                }
+            }
+            match (existing, handler) {
+                (Some(record), Some(handler)) => put(&record, "handler", handler, c)?,
+                (Some(record), None) => put(&record, "removed", true, c)?,
+                (None, Some(handler)) if active.len() < 40 => {
+                    let record = obj(c);
+                    put(&record, "handler", handler, c)?;
+                    put(&record, "capture", false, c)?;
+                    put(&record, "once", false, c)?;
+                    put(&record, "passive", false, c)?;
+                    put(&record, "removed", false, c)?;
+                    put(&record, "attribute", true, c)?;
+                    active.push(record.into());
+                    put(&target, &key, JsArray::from_iter(active, c), c)?;
+                }
+                _ => {}
+            }
+            Ok(V::undefined())
+        }, code);
+        let name = format!("on{kind}");
+        let descriptor = PropertyDescriptor::builder()
+            .get(native(c, &name, getter, false)).set(native(c, &name, setter, false))
+            .enumerable(true).configurable(true).build();
+        o.define_property_or_throw(JsString::from(name), descriptor, c)?;
     }
     Ok(())
 }
-fn selectors(doc: &Obj, els: &[Obj], c: &mut Ctx) -> JsResult<()> {
+fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
+    let e = obj(c);
+    put(&e, "type", js(kind), c)?;
+    put(&e, "target", target.clone(), c)?;
+    put(&e, "currentTarget", V::null(), c)?;
+    put(&e, "eventPhase", 0, c)?;
+    put(&e, "bubbles", matches!(kind, "click" | "input" | "submit" | "DOMContentLoaded"), c)?;
+    put(&e, "cancelable", matches!(kind, "click" | "submit"), c)?;
+    put(&e, "__orbe_default_prevented", false, c)?;
+    let default_getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let event = this.as_object().ok_or_else(|| error("Invalid event receiver"))?;
+        val(&event, "__orbe_default_prevented", c)
+    });
+    let descriptor = PropertyDescriptor::builder().get(native(c, "get defaultPrevented", default_getter, false))
+        .enumerable(true).configurable(false).build();
+    e.define_property_or_throw(JsString::from("defaultPrevented"), descriptor, c)?;
+    put(&e, "__orbe_passive", false, c)?;
+    put(&e, "__orbe_stopped", false, c)?;
+    put(&e, "__orbe_immediate", false, c)?;
+    for (name, immediate) in [("stopPropagation", false), ("stopImmediatePropagation", true)] {
+        let f = NativeFunction::from_copy_closure_with_captures(|this, _, immediate, c| {
+            if let Some(event) = this.as_object() {
+                put(&event, "__orbe_stopped", true, c)?;
+                if *immediate { put(&event, "__orbe_immediate", true, c)?; }
+            }
+            Ok(V::undefined())
+        }, immediate);
+        put(&e, name, native(c, name, f, false), c)?;
+    }
+    let prevent = NativeFunction::from_copy_closure(|this, _, c| {
+        if let Some(event) = this.as_object() {
+            if val(&event, "cancelable", c)?.to_boolean() && !val(&event, "__orbe_passive", c)?.to_boolean() {
+                put(&event, "__orbe_default_prevented", true, c)?;
+            }
+        }
+        Ok(V::undefined())
+    });
+    put(&e, "preventDefault", native(c, "preventDefault", prevent, false), c)?;
+    Ok(e)
+}
+fn dispatch(o: &Obj, kind: &str, e: &Obj, capture: bool, phase: i32, c: &mut Ctx) -> JsResult<usize> {
+    put(&e, "currentTarget", o.clone(), c)?;
+    put(&e, "eventPhase", phase, c)?;
+    let mut records = vec![];
+    if let Some(list) = val(o, &format!("__orbe_{kind}"), c)?.as_object() {
+        let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
+        for n in 0..count {
+            if let Some(record) = list.get(n, c)?.as_object() {
+                records.push(record)
+            }
+        }
+    }
+    let mut errors = 0;
+    for record in records {
+        if val(e, "__orbe_immediate", c)?.to_boolean() { break; }
+        if val(&record, "removed", c)?.to_boolean() {
+            continue;
+        }
+        if val(&record, "capture", c)?.to_boolean() != capture { continue; }
+        if val(&record, "once", c)?.to_boolean() {
+            put(&record, "removed", true, c)?;
+        }
+        put(e, "__orbe_passive", val(&record, "passive", c)?.to_boolean(), c)?;
+        let handler = val(&record, "handler", c)?;
+        if let Some(f) = handler.as_callable() {
+            match f.call(&o.clone().into(), &[e.clone().into()], c) {
+                Ok(value) if value.as_boolean() == Some(false) && val(&record, "attribute", c)?.to_boolean()
+                    && val(e, "cancelable", c)?.to_boolean() => { put(e, "__orbe_default_prevented", true, c)?; }
+                Ok(_) => {}
+                Err(_) => errors += 1,
+            }
+        } else if let Some(listener) = handler.as_object() {
+            match val(&listener, "handleEvent", c) {
+                Ok(method) => {
+                    if let Some(f) = method.as_callable() {
+                        if f.call(&handler, &[e.clone().into()], c).is_err() { errors += 1; }
+                    } else {
+                        errors += 1;
+                    }
+                }
+                Err(_) => errors += 1,
+            }
+        }
+        put(e, "__orbe_passive", false, c)?;
+    }
+    Ok(errors)
+}
+fn change_ready_state(doc: &Obj, global: &Obj, state: &str, c: &mut Ctx) -> JsResult<usize> {
+    put(doc, "readyState", js(state), c)?;
+    let event = make_event("readystatechange", doc, c)?;
+    let mut errors = dispatch(global, "readystatechange", &event, true, 1, c).unwrap_or(1);
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        errors += dispatch(doc, "readystatechange", &event, true, 2, c).unwrap_or(1);
+        if !val(&event, "__orbe_immediate", c)?.to_boolean() {
+            errors += dispatch(doc, "readystatechange", &event, false, 2, c).unwrap_or(1);
+        }
+    }
+    put(&event, "currentTarget", V::null(), c)?;
+    put(&event, "eventPhase", 0, c)?;
+    Ok(errors)
+}
+struct SimpleSelector<'a> {
+    tag: Option<&'a str>,
+    ids: Vec<&'a str>,
+    classes: Vec<&'a str>,
+    attributes: Vec<AttributeSelector<'a>>,
+}
+struct AttributeSelector<'a> { name: &'a str, value: Option<&'a str>, operator: u8, insensitive: bool }
+fn selector_name_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-') || !byte.is_ascii()
+}
+fn parse_simple_selector(input: &str) -> Option<SimpleSelector<'_>> {
+    let input = input.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{c}'));
+    let bytes = input.as_bytes();
+    if bytes.is_empty() { return None; }
+    let mut pos = 0;
+    let mut result = SimpleSelector { tag: None, ids: vec![], classes: vec![], attributes: vec![] };
+    if bytes[0] == b'*' {
+        pos = 1;
+    } else if !matches!(bytes[0], b'#' | b'.' | b'[') {
+        while pos < bytes.len() && selector_name_byte(bytes[pos]) { pos += 1; }
+        if pos == 0 { return None; }
+        result.tag = Some(&input[..pos]);
+    }
+    while pos < bytes.len() {
+        let kind = bytes[pos];
+        if kind == b'[' {
+            let start = pos + 1;
+            let mut quote = None;
+            pos += 1;
+            while pos < bytes.len() {
+                let b = bytes[pos];
+                if b == b'\\' { return None; }
+                if let Some(q) = quote { if b == q { quote = None; } }
+                else if matches!(b, b'\'' | b'"') { quote = Some(b); }
+                else if b == b']' { break; }
+                else if b == b'[' { return None; }
+                pos += 1;
+            }
+            if pos == bytes.len() || quote.is_some() { return None; }
+            result.attributes.push(parse_attribute_selector(&input[start..pos])?);
+            pos += 1;
+            continue;
+        }
+        if kind != b'#' && kind != b'.' { return None; }
+        pos += 1;
+        let start = pos;
+        while pos < bytes.len() && selector_name_byte(bytes[pos]) { pos += 1; }
+        if start == pos { return None; }
+        if kind == b'#' { result.ids.push(&input[start..pos]); }
+        else { result.classes.push(&input[start..pos]); }
+    }
+    Some(result)
+}
+fn html_space(c: char) -> bool { matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{c}') }
+fn parse_attribute_selector(input: &str) -> Option<AttributeSelector<'_>> {
+    let bytes = input.as_bytes();
+    let mut pos = 0;
+    while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    let start = pos;
+    while pos < bytes.len() && selector_name_byte(bytes[pos]) { pos += 1; }
+    if pos == start { return None; }
+    let name = &input[start..pos];
+    while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    if pos == bytes.len() { return Some(AttributeSelector { name, value: None, operator: 0, insensitive: false }); }
+    let operator = match bytes[pos] {
+        b'=' => { pos += 1; 0 },
+        b'~' | b'|' | b'^' | b'$' | b'*' if bytes.get(pos + 1) == Some(&b'=') => {
+            let op = match bytes[pos] { b'~' => 1, b'|' => 2, b'^' => 3, b'$' => 4, _ => 5 };
+            pos += 2; op
+        }
+        _ => return None,
+    };
+    while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    if pos == bytes.len() { return None; }
+    let value;
+    if matches!(bytes[pos], b'\'' | b'"') {
+        let quote = bytes[pos]; pos += 1;
+        let start = pos;
+        while pos < bytes.len() && bytes[pos] != quote { pos += 1; }
+        if pos == bytes.len() { return None; }
+        value = &input[start..pos]; pos += 1;
+    } else {
+        let start = pos;
+        while pos < bytes.len() && selector_name_byte(bytes[pos]) { pos += 1; }
+        if pos == start { return None; }
+        value = &input[start..pos];
+    }
+    let before_space = pos;
+    while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    let mut insensitive = false;
+    if pos < bytes.len() {
+        if pos == before_space || !matches!(bytes[pos], b'i' | b'I' | b's' | b'S') { return None; }
+        insensitive = matches!(bytes[pos], b'i' | b'I'); pos += 1;
+        while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    }
+    if pos != bytes.len() { return None; }
+    Some(AttributeSelector { name, value: Some(value), operator, insensitive })
+}
+struct ComplexSelector<'a> {
+    parts: Vec<SimpleSelector<'a>>,
+    relations: Vec<u8>,
+}
+fn parse_complex_selector(input: &str) -> Option<ComplexSelector<'_>> {
+    let bytes = input.as_bytes();
+    let mut pos = 0;
+    let mut parts = Vec::new();
+    let mut relations = Vec::new();
+    while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+    loop {
+        let start = pos;
+        let mut bracket = false;
+        let mut quote = None;
+        while pos < bytes.len() {
+            let b = bytes[pos];
+            if b == b'\\' { return None; }
+            if let Some(q) = quote {
+                if b == q { quote = None; }
+            } else if bracket && matches!(b, b'\'' | b'"') {
+                quote = Some(b);
+            } else if b == b'[' {
+                if bracket { return None; }
+                bracket = true;
+            } else if b == b']' {
+                if !bracket { return None; }
+                bracket = false;
+            } else if !bracket && (html_space(b as char) || matches!(b, b'>' | b'+' | b'~')) {
+                break;
+            }
+            pos += 1;
+        }
+        if bracket || quote.is_some() { return None; }
+        if start == pos || parts.len() >= 32 { return None; }
+        parts.push(parse_simple_selector(&input[start..pos])?);
+        let before_space = pos;
+        while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+        if pos == bytes.len() { break; }
+        let relation = match bytes[pos] { b'>' => 1, b'+' => 2, b'~' => 3, _ => 0 };
+        if relation != 0 {
+            pos += 1;
+            while pos < bytes.len() && html_space(bytes[pos] as char) { pos += 1; }
+        } else if before_space == pos {
+            return None;
+        }
+        if pos == bytes.len() { return None; }
+        relations.push(relation);
+    }
+    Some(ComplexSelector { parts, relations })
+}
+fn parse_selector_list(input: &str) -> Option<Vec<ComplexSelector<'_>>> {
+    let bytes = input.as_bytes();
+    let mut start = 0;
+    let mut bracket = false;
+    let mut quote = None;
+    let mut result = Vec::new();
+    for (index, &b) in bytes.iter().enumerate() {
+        if b == b'\\' { return None; }
+        if let Some(q) = quote {
+            if b == q { quote = None; }
+        } else if bracket && matches!(b, b'\'' | b'"') {
+            quote = Some(b);
+        } else if b == b'[' {
+            if bracket { return None; }
+            bracket = true;
+        } else if b == b']' {
+            if !bracket { return None; }
+            bracket = false;
+        } else if b == b',' && !bracket {
+            result.push(parse_complex_selector(&input[start..index])?);
+            start = index + 1;
+        }
+    }
+    if bracket || quote.is_some() { return None; }
+    result.push(parse_complex_selector(&input[start..])?);
+    Some(result)
+}
+fn matches_simple(el: &Obj, selector: &SimpleSelector<'_>, c: &mut Ctx) -> JsResult<bool> {
+    let tag = prop(el, "tagName", c)?;
+    let id = prop(el, "id", c)?;
+    let classes = prop(el, "className", c)?;
+    if !(selector.tag.is_none_or(|t| tag.eq_ignore_ascii_case(t))
+        && selector.ids.iter().all(|name| *name == id)
+        && selector.classes.iter().all(|name| classes.split(html_space).any(|class| class == *name))) {
+        return Ok(false);
+    }
+    for attribute in &selector.attributes {
+        let Some(actual) = read_attribute(el, attribute.name, c)? else { return Ok(false); };
+        if let Some(expected) = attribute.value {
+            let (actual, expected) = if attribute.insensitive {
+                (actual.to_ascii_lowercase(), expected.to_ascii_lowercase())
+            } else { (actual, expected.to_owned()) };
+            let matches = match attribute.operator {
+                0 => actual == expected,
+                1 => !expected.is_empty() && !expected.chars().any(html_space)
+                    && actual.split(html_space).any(|part| part == expected),
+                2 => actual == expected || actual.strip_prefix(&expected).is_some_and(|suffix| suffix.starts_with('-')),
+                3 => !expected.is_empty() && actual.starts_with(&expected),
+                4 => !expected.is_empty() && actual.ends_with(&expected),
+                5 => !expected.is_empty() && actual.contains(&expected),
+                _ => false,
+            };
+            if !matches { return Ok(false); }
+        }
+    }
+    Ok(true)
+}
+fn matches_complex(index: usize, selector: &ComplexSelector<'_>, items: &[Obj], parents: &[Option<usize>], previous: &[Option<usize>], adjacent: &[bool], c: &mut Ctx) -> JsResult<bool> {
+    if !matches_simple(&items[index], selector.parts.last().unwrap(), c)? { return Ok(false); }
+    let mut candidates = vec![index];
+    for position in (0..selector.relations.len()).rev() {
+        let mut next = Vec::new();
+        let mut seen = vec![false; items.len()];
+        for current in candidates {
+            let relation = selector.relations[position];
+            let mut candidate = match relation {
+                0 | 1 => parents[current],
+                2 if adjacent[current] => previous[current],
+                2 => None,
+                _ => previous[current],
+            };
+            while let Some(i) = candidate {
+                if seen[i] { break; }
+                seen[i] = true;
+                if matches_simple(&items[i], &selector.parts[position], c)? { next.push(i); }
+                if relation == 1 || relation == 2 { break; }
+                candidate = if relation == 0 { parents[i] } else { previous[i] };
+            }
+        }
+        if next.is_empty() { return Ok(false); }
+        candidates = next;
+    }
+    Ok(true)
+}
+type SelectorTree = (Vec<Obj>, Vec<Option<usize>>, Vec<Option<usize>>, Vec<bool>);
+fn element_selector_methods(els: &[Obj], parents: &[Option<usize>], previous: &[Option<usize>], adjacent: &[bool], c: &mut Ctx) -> JsResult<()> {
+    for (name, closest) in [("matches", false), ("closest", true)] {
+        let f = NativeFunction::from_copy_closure_with_captures(
+            move |this, args, captures: &SelectorTree, c| {
+                let (items, parents, previous, adjacent) = captures;
+                let Some(index) = items.iter().position(|el| this.strict_equals(&V::from(el.clone()))) else {
+                    return Err(error("Invalid element receiver"));
+                };
+                let query = text(args.first().unwrap_or(&V::undefined()), c)?;
+                let parsed = parse_selector_list(&query);
+                let mut candidate = Some(index);
+                while let Some(index) = candidate {
+                    if let Some(selectors) = &parsed {
+                        for selector in selectors {
+                            if matches_complex(index, selector, items, parents, previous, adjacent, c)? {
+                                return Ok(if closest { items[index].clone().into() } else { true.into() });
+                            }
+                        }
+                    }
+                    if !closest { break; }
+                    candidate = parents[index];
+                }
+                Ok(if closest { V::null() } else { false.into() })
+            },
+            (els.to_vec(), parents.to_vec(), previous.to_vec(), adjacent.to_vec()),
+        );
+        let method = native(c, name, f, false);
+        for el in els { put(el, name, method.clone(), c)?; }
+    }
+    Ok(())
+}
+fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Option<usize>], adjacent: &[bool], c: &mut Ctx) -> JsResult<()> {
     for (name, mode) in [
         ("getElementById", 0),
         ("querySelector", 1),
@@ -110,26 +693,49 @@ fn selectors(doc: &Obj, els: &[Obj], c: &mut Ctx) -> JsResult<()> {
         ("getElementsByClassName", 4),
     ] {
         let f = NativeFunction::from_copy_closure_with_captures(
-            move |_, args, items: &Vec<Obj>, c| {
+            move |this, args, captures: &(SelectorTree, Obj), c| {
+                let ((items, parents, previous, adjacent), document) = captures;
+                let scope = if this.strict_equals(&V::from(document.clone())) {
+                    None
+                } else {
+                    if mode == 0 { return Err(error("Invalid document receiver")); }
+                    Some(items.iter().position(|el| this.strict_equals(&V::from(el.clone())))
+                        .ok_or_else(|| error("Invalid element receiver"))?)
+                };
                 let q = text(args.first().unwrap_or(&V::undefined()), c)?;
+                let parsed = if mode == 1 || mode == 2 {
+                    parse_selector_list(&q)
+                } else { None };
                 let mut hits = vec![];
-                for el in items {
+                for (index, el) in items.iter().enumerate() {
+                    if let Some(scope) = scope {
+                        let mut ancestor = parents[index];
+                        let mut in_scope = false;
+                        while let Some(parent) = ancestor {
+                            if parent == scope { in_scope = true; break; }
+                            ancestor = parents[parent];
+                        }
+                        if !in_scope { continue; }
+                    }
                     let found = if mode == 0 {
                         prop(el, "id", c)? == q && !q.is_empty()
                     } else if mode == 3 {
                         q == "*" || prop(el, "tagName", c)?.eq_ignore_ascii_case(&q)
                     } else if mode == 4 {
-                        prop(el, "className", c)?
-                            .split_ascii_whitespace()
-                            .any(|s| s == q)
-                    } else if let Some(id) = q.strip_prefix('#') {
-                        prop(el, "id", c)? == id
-                    } else if let Some(class) = q.strip_prefix('.') {
-                        prop(el, "className", c)?
-                            .split_ascii_whitespace()
-                            .any(|s| s == class)
+                        let classes = prop(el, "className", c)?;
+                        let requested: Vec<_> = q.split(html_space).filter(|s| !s.is_empty()).collect();
+                        !requested.is_empty()
+                            && requested.iter().all(|name| {
+                                classes.split(html_space).any(|class| class == *name)
+                            })
                     } else {
-                        q == "*" || prop(el, "tagName", c)?.eq_ignore_ascii_case(&q)
+                        let mut matched = false;
+                        if let Some(selectors) = &parsed {
+                            for selector in selectors {
+                                if matches_complex(index, selector, items, parents, previous, adjacent, c)? { matched = true; break; }
+                            }
+                        }
+                        matched
                     };
                     if found {
                         if mode < 2 {
@@ -144,9 +750,13 @@ fn selectors(doc: &Obj, els: &[Obj], c: &mut Ctx) -> JsResult<()> {
                     Ok(JsArray::from_iter(hits, c).into())
                 }
             },
-            els.to_vec(),
+            ((els.to_vec(), parents.to_vec(), previous.to_vec(), adjacent.to_vec()), doc.clone()),
         );
-        put(doc, name, native(c, name, f, false), c)?;
+        let method = native(c, name, f, false);
+        put(doc, name, method.clone(), c)?;
+        if mode != 0 {
+            for el in els { put(el, name, method.clone(), c)?; }
+        }
     }
     Ok(())
 }
@@ -155,7 +765,7 @@ struct Dom {
     doc: Obj,
     els: Vec<Obj>,
     previous: Vec<Element>,
-    styles: Vec<(String, String, bool)>,
+    styles: Vec<(String, String)>,
     title: String,
 }
 impl Dom {
@@ -191,11 +801,37 @@ impl Dom {
         put(&global, "console", console, c)?;
         let location = obj(c);
         put(&location, "href", js(&page.url), c)?;
+        if let Ok(parsed) = url::Url::parse(&page.url) {
+            let hostname = parsed.host_str().unwrap_or("");
+            let port = parsed.port().map(|port| port.to_string()).unwrap_or_default();
+            let host = if port.is_empty() { hostname.to_owned() } else { format!("{hostname}:{port}") };
+            let search = parsed.query().filter(|s| !s.is_empty()).map(|s| format!("?{s}")).unwrap_or_default();
+            let hash = parsed.fragment().filter(|s| !s.is_empty()).map(|s| format!("#{s}")).unwrap_or_default();
+            for (key, value) in [
+                ("protocol", format!("{}:", parsed.scheme())),
+                ("hostname", hostname.to_owned()),
+                ("port", port),
+                ("host", host),
+                ("pathname", parsed.path().to_owned()),
+                ("search", search),
+                ("hash", hash),
+                ("origin", parsed.origin().ascii_serialization()),
+            ] {
+                put(&location, key, js(&value), c)?;
+            }
+        }
+        let to_string = NativeFunction::from_copy_closure(|this, _, c| {
+            match this.as_object() {
+                Some(location) => val(&location, "href", c),
+                None => Err(error("Invalid location receiver")),
+            }
+        });
+        put(&location, "toString", native(c, "toString", to_string, false), c)?;
         put(&global, "location", location.clone(), c)?;
         put(&doc, "location", location, c)?;
         put(&doc, "URL", js(&page.url), c)?;
         put(&doc, "title", js(&page.title), c)?;
-        put(&doc, "readyState", js("interactive"), c)?;
+        put(&doc, "readyState", js("loading"), c)?;
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
@@ -212,7 +848,8 @@ impl Dom {
                 put(&e, name, js(s), c)?
             }
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
-            put(&e, "hidden", false, c)?;
+            install_attributes(&e, &data.attributes, c)?;
+            install_form_booleans(&e, &data.tag, c)?;
             let style = obj(c);
             for k in ["backgroundColor", "color"] {
                 put(&style, k, js(""), c)?
@@ -228,7 +865,27 @@ impl Dom {
             }
             els.push(e);
         }
-        selectors(&doc, &els, c)?;
+        let parents: Vec<_> = page.elements.iter().enumerate()
+            .map(|(index, element)| element.parent.filter(|parent| *parent < index))
+            .collect();
+        let previous: Vec<_> = page.elements.iter().enumerate()
+            .map(|(index, element)| element.previous.filter(|previous| *previous < index))
+            .collect();
+        let adjacent: Vec<_> = page.elements.iter().enumerate()
+            .map(|(index, element)| element.adjacent && previous[index].is_some())
+            .collect();
+        for (index, element) in els.iter().enumerate() {
+            let parent = parents[index].and_then(|parent| els.get(parent));
+            let parent_element = parent.map_or_else(V::null, |parent| parent.clone().into());
+            let parent_node = parent.map_or_else(
+                || if page.elements[index].tag.eq_ignore_ascii_case("html") { doc.clone().into() } else { V::null() },
+                |parent| parent.clone().into(),
+            );
+            put(element, "parentElement", parent_element, c)?;
+            put(element, "parentNode", parent_node, c)?;
+        }
+        selectors(&doc, &els, &parents, &previous, &adjacent, c)?;
+        element_selector_methods(&els, &parents, &previous, &adjacent, c)?;
         let mut errors = 0;
         for script in page.scripts {
             if c.eval(Source::from_bytes(&script)).is_err() {
@@ -238,6 +895,8 @@ impl Dom {
                 errors += 1
             }
         }
+        errors += change_ready_state(&doc, &global, "interactive", c)?;
+        if c.run_jobs().is_err() { errors += 1; }
         for (address, code) in page.modules {
             let path = Path::new(address.as_deref().unwrap_or(&page.url));
             let evaluated =
@@ -262,13 +921,29 @@ impl Dom {
                 Err(_) => errors += 1,
             }
         }
-        if dispatch(&doc, "DOMContentLoaded", &doc, c).is_err() {
-            errors += 1
+        let ready = make_event("DOMContentLoaded", &doc, c)?;
+        errors += dispatch(&global, "DOMContentLoaded", &ready, true, 1, c).unwrap_or(1);
+        if !val(&ready, "__orbe_stopped", c)?.to_boolean() {
+            errors += dispatch(&doc, "DOMContentLoaded", &ready, true, 2, c).unwrap_or(1);
+            if !val(&ready, "__orbe_immediate", c)?.to_boolean() {
+                errors += dispatch(&doc, "DOMContentLoaded", &ready, false, 2, c).unwrap_or(1);
+            }
         }
-        put(&doc, "readyState", js("complete"), c)?;
-        if dispatch(&global, "load", &global, c).is_err() {
-            errors += 1
+        if !val(&ready, "__orbe_stopped", c)?.to_boolean() {
+            errors += dispatch(&global, "DOMContentLoaded", &ready, false, 3, c).unwrap_or(1);
         }
+        put(&ready, "currentTarget", V::null(), c)?;
+        put(&ready, "eventPhase", 0, c)?;
+        if c.run_jobs().is_err() { errors += 1; }
+        errors += change_ready_state(&doc, &global, "complete", c)?;
+        if c.run_jobs().is_err() { errors += 1; }
+        let load = make_event("load", &global, c)?;
+        errors += dispatch(&global, "load", &load, true, 2, c).unwrap_or(1);
+        if !val(&load, "__orbe_immediate", c)?.to_boolean() {
+            errors += dispatch(&global, "load", &load, false, 2, c).unwrap_or(1);
+        }
+        put(&load, "currentTarget", V::null(), c)?;
+        put(&load, "eventPhase", 0, c)?;
         if c.run_jobs().is_err() {
             errors += 1
         }
@@ -283,24 +958,62 @@ impl Dom {
         let first = dom.changes(errors)?;
         Ok((dom, first))
     }
-    fn click(&mut self, path: Vec<usize>) -> JsResult<Reply> {
+    fn event(&mut self, kind: &str, path: Vec<usize>) -> JsResult<Reply> {
+        self.event_with_submitter(kind, path, None)
+    }
+    fn event_with_submitter(&mut self, kind: &str, path: Vec<usize>, submitter: Option<usize>) -> JsResult<Reply> {
         let mut errors = 0;
+        let mut default_prevented = false;
         if let Some(target) = path.first().and_then(|&id| self.els.get(id)) {
-            for i in path.iter().take(32) {
-                if let Some(el) = self.els.get(*i) {
-                    if dispatch(el, "click", target, &mut self.c).is_err() {
-                        errors += 1
-                    }
+            let event = make_event(kind, target, &mut self.c)?;
+            if kind == "submit" {
+                let submitter = submitter.and_then(|index| self.els.get(index))
+                    .map_or_else(V::null, |element| element.clone().into());
+                put(&event, "submitter", submitter, &mut self.c)?;
+            }
+            let global = self.c.global_object();
+            let mut ancestors = vec![global, self.doc.clone()];
+            for i in path.iter().take(32).skip(1).rev() {
+                if let Some(el) = self.els.get(*i) { ancestors.push(el.clone()); }
+            }
+            for el in &ancestors {
+                errors += dispatch(el, kind, &event, true, 1, &mut self.c).unwrap_or(1);
+                if val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() { break; }
+            }
+            if !val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() {
+                errors += dispatch(target, kind, &event, true, 2, &mut self.c).unwrap_or(1);
+                if !val(&event, "__orbe_immediate", &mut self.c)?.to_boolean() {
+                    errors += dispatch(target, kind, &event, false, 2, &mut self.c).unwrap_or(1);
                 }
             }
-            if dispatch(&self.doc, "click", target, &mut self.c).is_err() {
-                errors += 1
+            if !val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() {
+                for el in ancestors.iter().rev() {
+                    errors += dispatch(el, kind, &event, false, 3, &mut self.c).unwrap_or(1);
+                    if val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() { break; }
+                }
             }
+            put(&event, "currentTarget", V::null(), &mut self.c)?;
+            put(&event, "eventPhase", 0, &mut self.c)?;
+            default_prevented = val(&event, "__orbe_default_prevented", &mut self.c)?.to_boolean();
             if self.c.run_jobs().is_err() {
                 errors += 1
             }
         }
-        self.changes(errors)
+        let mut reply = self.changes(errors)?;
+        reply.default_prevented = default_prevented;
+        Ok(reply)
+    }
+    fn click(&mut self, path: Vec<usize>) -> JsResult<Reply> {
+        self.event("click", path)
+    }
+    fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, submitter: Option<usize>) -> JsResult<Reply> {
+        for (index, value) in values {
+            if let Some(element) = self.els.get(index) {
+                put(element, "value", js(&value), &mut self.c)?;
+                self.previous[index].value = value;
+            }
+        }
+        self.event_with_submitter(kind, path, submitter)
     }
     fn changes(&mut self, errors: usize) -> JsResult<Reply> {
         let c = &mut self.c;
@@ -332,17 +1045,38 @@ impl Dom {
                 before.text = content.clone();
                 patch.text = Some(content)
             }
+            let id = prop(el, "id", c)?;
+            if id != before.id {
+                before.id = id.clone();
+                patch.id = Some(id);
+            }
+            if matches!(before.tag.as_str(), "input" | "textarea") {
+                let value = prop(el, "value", c)?;
+                if value != before.value {
+                    if value.len() > 65536 {
+                        return Err(error("Valor grande demais"));
+                    }
+                    before.value = value.clone();
+                    patch.value = Some(value);
+                }
+            }
             let class = prop(el, "className", c)?;
             if class != before.class {
                 before.class = class.clone();
                 patch.class = Some(class)
             }
-            let (fg, bg, hide) = &mut self.styles[index];
-            let hidden = val(el, "hidden", c)?.to_boolean();
-            if *hide != hidden {
-                *hide = hidden;
-                patch.hidden = Some(hidden)
+            if let Some(changes) = val(el, "__orbe_attribute_changes", c)?.as_object() {
+                let count = val(&changes, "length", c)?.to_length(c)?.min(128) as u32;
+                let mut names = HashSet::new();
+                for index in 0..count {
+                    let name = text(&changes.get(index, c)?, c)?;
+                    if names.insert(name.clone()) {
+                        patch.attributes.push((name.clone(), read_attribute(el, &name, c)?));
+                    }
+                }
+                if count > 0 { put(el, "__orbe_attribute_changes", JsArray::new(c)?, c)?; }
             }
+            let (fg, bg) = &mut self.styles[index];
             if let Some(style) = val(el, "style", c)?.as_object() {
                 let f = prop(&style, "color", c)?;
                 let b = prop(&style, "backgroundColor", c)?;
@@ -356,6 +1090,9 @@ impl Dom {
                 }
             }
             if patch.text.is_some()
+                || patch.id.is_some()
+                || patch.value.is_some()
+                || !patch.attributes.is_empty()
                 || patch.class.is_some()
                 || patch.color.is_some()
                 || patch.background.is_some()
@@ -473,6 +1210,25 @@ fn main() {
                     break;
                 }
             }
+            Input::ClickWithValues { path, values, sequence } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.event_with_values("click", path, values, None).map(|mut reply| { reply.sequence = sequence; reply })
+                } else {
+                    break;
+                }
+            }
+            Input::InputWithValues { path, values, sequence } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.event_with_values("input", path, values, None).map(|mut reply| { reply.sequence = sequence; reply })
+                } else {
+                    break;
+                }
+            }
+            Input::SubmitWithValues { path, values, sequence, submitter } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.event_with_values("submit", path, values, submitter).map(|mut reply| { reply.sequence = sequence; reply })
+                } else { break; }
+            }
             _ => break,
         };
         let Ok(reply) = result else { break };
@@ -539,6 +1295,238 @@ mod tests {
     }
 
     #[test]
+    fn changed_id_is_reported_and_used_by_selectors() {
+        let (_, reply) = run(r#"
+            const button = document.getElementById('btn');
+            button.id = 'updated';
+            if (document.getElementById('updated') !== button || document.getElementById('btn'))
+                throw Error('id selector');
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.patches[0].id.as_deref(), Some("updated"));
+    }
+    #[test]
+    fn attribute_reads_preserve_values_and_reflect_id_and_class() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element {
+                tag: "input".into(), id: "field".into(), class: "blue".into(),
+                attributes: vec![("name".into(), "email".into()), ("disabled".into(), "".into()),
+                    ("__proto__".into(), "safe".into()), ("id".into(), "field".into()), ("class".into(), "blue".into()),
+                    ("data-note".into(), "a,b > c".into())],
+                ..Default::default()
+            }],
+            scripts: vec![r#"
+                const e = document.getElementById('field');
+                if (e.getAttribute('NAME') !== 'email' || e.getAttribute('disabled') !== '' || !e.hasAttribute('disabled')) throw Error('attributes');
+                if (e.getAttribute('__proto__') !== 'safe' || e.getAttribute('missing') !== null || e.hasAttribute('missing')) throw Error('missing');
+                if (document.querySelector('input[name=email][disabled]') !== e || !e.matches('[name="EMAIL" i]') ||
+                    e.matches('[name="EMAIL"]') || e.matches('[missing]')) throw Error('attribute selector');
+                if (document.querySelector('[data-note="a,b > c"], .missing') !== e || !e.matches('[disabled=""]')) throw Error('quoted selector');
+                e.id = 'new'; e.className = 'active';
+                if (e.getAttribute('id') !== 'new' || e.getAttribute('class') !== 'active' || !e.matches('[id=new][class=active]')) throw Error('reflection');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn attribute_selector_operators_and_empty_values() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element {
+                tag: "div".into(), id: "item".into(),
+                attributes: vec![("data-tags".into(), "alpha beta".into()),
+                    ("lang".into(), "en-US".into()), ("title".into(), "Hello World".into())],
+                ..Default::default()
+            }],
+            scripts: vec![r#"
+                const e = document.getElementById('item');
+                if (!e.matches('[data-tags~=beta][lang|=en][title^=Hello][title$=World][title*=lo]')) throw Error('operators');
+                if (!e.matches('[title^=hello i][title$=WORLD i][title*=LO i]')) throw Error('case');
+                if (e.matches('[data-tags~=alp]') || e.matches('[lang|=e]') || e.matches('[title^=""]') ||
+                    e.matches('[title$=""]') || e.matches('[title*=""]') || e.matches('[data-tags~=""]')) throw Error('false match');
+                e.setAttribute('data-tags', 'gamma delta');
+                if (e.matches('[data-tags~=beta]') || !e.matches('[data-tags~=delta]')) throw Error('mutation');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn attribute_writes_update_reads_selectors_and_patches() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element {
+                tag: "button".into(), id: "old".into(),
+                attributes: vec![("id".into(), "old".into()), ("disabled".into(), "".into())],
+                ..Default::default()
+            }],
+            scripts: vec![r#"
+                const b = document.getElementById('old');
+                b.setAttribute('DATA-STATE', 'ready');
+                b.setAttribute('class', 'active');
+                b.removeAttribute('disabled');
+                b.removeAttribute('id');
+                if (!b.matches('[data-state=ready].active') || b.hasAttribute('disabled') || b.getAttribute('id') !== null) throw Error('mutation');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let patch = &reply.patches[0];
+        assert!(patch.attributes.contains(&("data-state".into(), Some("ready".into()))));
+        assert!(patch.attributes.contains(&("class".into(), Some("active".into()))));
+        assert!(patch.attributes.contains(&("disabled".into(), None)));
+        assert!(patch.attributes.contains(&("id".into(), None)));
+    }
+    #[test]
+    fn hidden_reflects_attribute_and_property() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element {
+                tag: "div".into(), id: "item".into(),
+                attributes: vec![("hidden".into(), "".into())], ..Default::default()
+            }],
+            scripts: vec![r#"
+                const e = document.getElementById('item');
+                if (e.hidden !== true || !e.matches('[hidden]')) throw Error('initial hidden');
+                e.hidden = false;
+                if (e.hidden !== false || e.hasAttribute('hidden') || e.matches('[hidden]')) throw Error('unhide');
+                e.setAttribute('hidden', 'until-found');
+                if (e.hidden !== 'until-found') throw Error('until found');
+                e.hidden = true;
+                if (e.hidden !== true || e.getAttribute('hidden') !== '') throw Error('hide');
+                e.removeAttribute('hidden');
+                if (e.hidden !== false) throw Error('remove');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches[0].attributes.contains(&("hidden".into(), None)));
+    }
+    #[test]
+    fn form_boolean_properties_reflect_attributes() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "field".into(), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "div".into(), id: "other".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const field = document.getElementById('field');
+                if (!field.disabled || field.required || field.readOnly || field.multiple) throw Error('initial');
+                field.disabled = false; field.required = true; field.readOnly = true; field.multiple = true;
+                if (field.hasAttribute('disabled') || !field.matches('[required][readonly][multiple]')) throw Error('set');
+                field.setAttribute('disabled', '');
+                if (!field.disabled) throw Error('attribute set');
+                field.removeAttribute('disabled');
+                if (field.disabled || document.getElementById('other').disabled !== undefined) throw Error('attribute remove');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let patch = &reply.patches[0];
+        assert!(patch.attributes.contains(&("disabled".into(), None)));
+        for name in ["required", "readonly", "multiple"] {
+            assert!(patch.attributes.contains(&(name.into(), Some("".into()))));
+        }
+    }
+
+    #[test]
+    fn get_elements_by_class_name_matches_all_requested_tokens() {
+        let (_, reply) = run(r#"
+            const button = document.getElementById('btn');
+            button.className = 'blue active';
+            if (document.getElementsByClassName(' active  blue ').length !== 1)
+                throw Error('multiple classes');
+            if (document.getElementsByClassName('blue missing').length !== 0 ||
+                document.getElementsByClassName('  ').length !== 0)
+                throw Error('unexpected match');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn compound_selectors_and_lists_follow_document_order() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "button".into(), id: "first".into(), class: "blue active café".into(), ..Default::default() },
+                Element { tag: "div".into(), id: "second".into(), class: "blue".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const first = document.getElementById('first'), second = document.getElementById('second');
+                if (document.querySelector('BUTTON.blue.active#first') !== first) throw Error('compound');
+                if (document.querySelector('.café') !== first) throw Error('unicode');
+                if (document.querySelector('div, button') !== first) throw Error('order');
+                const matches = document.querySelectorAll('.blue, #first');
+                if (matches.length !== 2 || matches[0] !== first || matches[1] !== second) throw Error('list');
+                first.className = 'active';
+                if (document.querySelector('button.blue.active') !== null) throw Error('mutation');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn selectors_match_descendants_and_direct_children() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "section".into(), id: "root".into(), ..Default::default() },
+                Element { tag: "div".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "div".into(), parent: Some(1), ..Default::default() },
+                Element { tag: "button".into(), id: "target".into(), parent: Some(2), ..Default::default() },
+                Element { tag: "button".into(), id: "other".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const target = document.getElementById('target');
+                if (target.parentElement.tagName !== 'DIV' || target.parentNode !== target.parentElement ||
+                    target.parentElement.parentElement.parentElement.id !== 'root') throw Error('parent');
+                if (document.getElementById('root').parentElement !== null) throw Error('root parent');
+                if (document.querySelector('section > div button') !== target) throw Error('ancestor backtracking');
+                if (document.querySelector('section > button') !== null) throw Error('direct child');
+                if (document.querySelector('#root div > button') !== target) throw Error('mixed');
+                if (document.querySelectorAll('section button, #target').length !== 1) throw Error('duplicates');
+                if (!target.matches('#root div > button, .missing') || target.matches('section > button')) throw Error('matches');
+                if (target.closest('button, section') !== target || target.closest('section') !== document.getElementById('root')) throw Error('closest');
+                target.parentElement.className = 'active';
+                if (target.closest('div.active') !== target.parentElement || target.closest('.missing') !== null) throw Error('closest mutation');
+                const root = document.getElementById('root');
+                if (root.querySelector('section button') !== target || root.querySelector('#root') !== null ||
+                    root.querySelector('#other') !== null) throw Error('scope');
+                if (root.querySelectorAll('button, div').length !== 3 ||
+                    root.getElementsByTagName('button').length !== 1 ||
+                    root.getElementsByClassName('active').length !== 1) throw Error('scoped collections');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn sibling_selectors_distinguish_adjacent_and_earlier_elements() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "section".into(), id: "root".into(), ..Default::default() },
+                Element { tag: "div".into(), id: "a".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "div".into(), id: "b".into(), parent: Some(0), previous: Some(1), adjacent: true, ..Default::default() },
+                Element { tag: "button".into(), id: "c".into(), parent: Some(0), previous: Some(2), adjacent: false, ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const b = document.getElementById('b'), c = document.getElementById('c');
+                if (document.querySelector('#a + #b') !== b || !b.matches('section > #a + div')) throw Error('adjacent');
+                if (document.querySelector('#b + #c') !== null) throw Error('omitted sibling');
+                if (document.querySelector('#a ~ #c') !== c || !c.matches('#a + #b ~ button')) throw Error('general sibling');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn class_names_use_html_whitespace() {
+        let (_, reply) = run(r#"
+            const b = document.getElementById('btn');
+            b.className = 'one\u000btwo';
+            if (document.getElementsByClassName('one').length !== 0) throw Error('vertical tab');
+            b.className = 'one\ftwo';
+            if (document.getElementsByClassName('one two').length !== 1) throw Error('form feed');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+
+    #[test]
     fn js_and_events() {
         let(mut d,r)=run("let n=10;const x=document.getElementById('btn');x.addEventListener('click',()=>x.textContent=String(++n));document.title='Pronto';");
         assert_eq!(r.errors, 0);
@@ -549,10 +1537,338 @@ mod tests {
         }
     }
     #[test]
+    fn event_listener_registration_and_removal() {
+        let (mut dom, reply) = run(r#"
+            const button = document.getElementById('btn');
+            let count = 0;
+            function handler() { button.textContent = String(++count); }
+            button.addEventListener('click', handler);
+            button.addEventListener('click', handler);
+            button.addEventListener('click', () => button.removeEventListener('click', handler));
+        "#);
+        assert_eq!(reply.errors, 0);
+        let first = dom.click(vec![0]).unwrap();
+        assert_eq!(first.patches[0].text.as_deref(), Some("1"));
+        let second = dom.click(vec![0]).unwrap();
+        assert!(second.patches.is_empty());
+    }
+    #[test]
+    fn event_handler_properties_preserve_registration_order() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn'); let trace = [];
+            const first = () => trace.push('first');
+            const attribute = () => trace.push('attribute');
+            b.addEventListener('click', first);
+            b.onclick = () => trace.push('old');
+            b.addEventListener('click', () => { trace.push('last'); document.title = trace.join(','); });
+            b.onclick = attribute;
+            b.removeEventListener('click', attribute);
+            if (b.onclick !== attribute) throw Error('getter');
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("first,attribute,last"));
+    }
+    #[test]
+    fn event_handler_property_readdition_gets_new_position() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn'); let trace = [];
+            b.onclick = () => trace.push('old');
+            b.addEventListener('click', () => trace.push('listener'));
+            b.onclick = null;
+            if (b.onclick !== null) throw Error('not removed');
+            b.onclick = () => { trace.push('new'); document.title = trace.join(','); };
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("listener,new"));
+    }
+    #[test]
+    fn event_listener_objects_use_handle_event_and_identity() {
+        let (mut dom, _) = run(r#"
+            const button = document.getElementById('btn');
+            const listener = { count: 0, handleEvent(e) {
+                if (this !== listener || e.target !== button) throw Error('listener receiver');
+                document.title = String(++this.count);
+            }};
+            button.addEventListener('click', listener);
+            button.addEventListener('click', listener);
+            button.addEventListener('click', () => button.removeEventListener('click', listener), {once:true});
+        "#);
+        let first = dom.click(vec![0]).unwrap();
+        assert_eq!(first.errors, 0);
+        assert_eq!(first.title.as_deref(), Some("1"));
+        let second = dom.click(vec![0]).unwrap();
+        assert_eq!(second.errors, 0);
+        assert!(second.title.is_none());
+    }
+    #[test]
+    fn failing_listener_object_does_not_stop_other_listeners() {
+        let (mut dom, _) = run(r#"
+            const button = document.getElementById('btn');
+            button.addEventListener('click', {get handleEvent() { throw Error('getter'); }});
+            button.addEventListener('click', () => { document.title = 'continued'; });
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 1);
+        assert_eq!(reply.title.as_deref(), Some("continued"));
+    }
+    #[test]
+    fn event_once_and_removal_during_dispatch() {
+        let (mut dom, reply) = run(r#"
+            const button = document.getElementById('btn');
+            let count = 0;
+            function skipped() { count += 100; }
+            button.addEventListener('click', () => {
+                button.removeEventListener('click', skipped);
+                button.textContent = String(++count);
+            }, { once: true });
+            button.addEventListener('click', skipped);
+            button.addEventListener('click', () => {
+                button.textContent = String(count += 10);
+            });
+        "#);
+        assert_eq!(reply.errors, 0);
+        let first = dom.click(vec![0]).unwrap();
+        assert_eq!(first.patches[0].text.as_deref(), Some("11"));
+        let second = dom.click(vec![0]).unwrap();
+        assert_eq!(second.patches[0].text.as_deref(), Some("21"));
+    }
+    #[test]
+    fn event_errors_do_not_stop_other_listeners() {
+        let (mut dom, reply) = run(r#"
+            const button = document.getElementById('btn');
+            button.addEventListener('click', () => { throw Error('listener'); });
+            button.addEventListener('click', () => { button.textContent = 'continued'; });
+        "#);
+        assert_eq!(reply.errors, 0);
+        let clicked = dom.click(vec![0]).unwrap();
+        assert_eq!(clicked.errors, 1);
+        assert_eq!(clicked.patches[0].text.as_deref(), Some("continued"));
+    }
+    #[test]
+    fn prevent_default_respects_passive_and_cancelable() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn');
+            b.addEventListener('click', e => {
+                e.preventDefault();
+                if (e.defaultPrevented) throw Error('passive');
+            }, {passive:true});
+            b.addEventListener('click', e => { e.preventDefault(); if (!e.defaultPrevented) throw Error('prevent'); });
+            b.addEventListener('input', e => { e.preventDefault(); if (e.defaultPrevented || e.cancelable) throw Error('noncancelable'); });
+        "#);
+        let click = dom.click(vec![0]).unwrap();
+        assert_eq!(click.errors, 0);
+        assert!(click.default_prevented);
+        let input = dom.event("input", vec![0]).unwrap();
+        assert_eq!(input.errors, 0);
+        assert!(!input.default_prevented);
+    }
+    #[test]
+    fn submit_event_bubbles_with_submitter_and_can_be_canceled() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "form".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), parent: Some(0), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('form'), button = document.getElementById('send');
+                form.addEventListener('submit', e => {
+                    if (e.target !== form || e.submitter !== button || !e.cancelable || !e.bubbles) throw Error('submit');
+                    e.preventDefault();
+                });
+                document.addEventListener('submit', e => { if (!e.defaultPrevented) throw Error('bubble'); document.title = 'submitted'; });
+            "#.into()],
+        }).unwrap();
+        let reply = dom.event_with_values("submit", vec![0], vec![], Some(1)).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.default_prevented);
+        assert_eq!(reply.title.as_deref(), Some("submitted"));
+    }
+    #[test]
+    fn only_event_handler_property_returning_false_prevents_default() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn');
+            b.addEventListener('click', () => false);
+            b.onclick = () => false;
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.default_prevented);
+        let (mut dom, _) = run("document.getElementById('btn').addEventListener('click', () => false);");
+        assert!(!dom.click(vec![0]).unwrap().default_prevented);
+    }
+    #[test]
+    fn event_bubbles_to_window_with_same_event_object() {
+        let (mut dom, reply) = run(r#"
+            const button = document.getElementById('btn');
+            let first;
+            button.addEventListener('click', e => { first = e; document.title = 'button'; });
+            document.addEventListener('click', e => {
+                if (e !== first || e.target !== button || e.currentTarget !== document) throw Error('document');
+                document.title += ',document';
+            });
+            window.addEventListener('click', e => {
+                if (e !== first || e.currentTarget !== window) throw Error('window');
+                document.title += ',window';
+            });
+        "#);
+        assert_eq!(reply.errors, 0);
+        let clicked = dom.click(vec![0]).unwrap();
+        assert_eq!(clicked.errors, 0);
+        assert_eq!(clicked.title.as_deref(), Some("button,document,window"));
+    }
+    #[test]
+    fn capture_and_bubble_order_and_phase() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "button".into(), id: "btn".into(), ..Default::default() },
+                Element { tag: "div".into(), id: "parent".into(), ..Default::default() }],
+            scripts: vec![r#"
+                const b = document.getElementById('btn'), p = document.getElementById('parent');
+                let trace = [];
+                function add(label, phase) { return e => { if(e.eventPhase !== phase) throw Error('phase'); trace.push(label); document.title = trace.join(','); }; }
+                window.addEventListener('click', add('window-c', 1), true);
+                document.addEventListener('click', add('doc-c', 1), {capture:true});
+                p.addEventListener('click', add('parent-c', 1), true);
+                b.addEventListener('click', add('target-c', 2), true);
+                b.addEventListener('click', add('target-b', 2));
+                p.addEventListener('click', add('parent-b', 3));
+                document.addEventListener('click', add('doc-b', 3));
+                window.addEventListener('click', add('window-b', 3));
+            "#.into()],
+        }).unwrap();
+        let reply = dom.click(vec![0, 1]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("window-c,doc-c,parent-c,target-c,target-b,parent-b,doc-b,window-b"));
+    }
+    #[test]
+    fn capture_registration_and_removal_are_distinct() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn'); let n = 0;
+            function listener() { document.title = String(++n); }
+            b.addEventListener('click', listener, true);
+            b.addEventListener('click', listener, false);
+            b.removeEventListener('click', listener, true);
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("1"));
+    }
+    #[test]
+    fn stop_propagation_at_target_capture_keeps_target_bubble() {
+        let (mut dom, _) = run(r#"
+            const b = document.getElementById('btn');
+            b.addEventListener('click', e => { e.stopPropagation(); document.title = 'capture'; }, true);
+            b.addEventListener('click', () => { document.title += ',bubble'; });
+            document.addEventListener('click', () => { document.title += ',document'; });
+        "#);
+        let reply = dom.click(vec![0]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("capture,bubble"));
+    }
+    #[test]
+    fn stopping_propagation_respects_other_listeners_on_target() {
+        let (mut dom, _) = run(r#"
+            const button = document.getElementById('btn');
+            button.addEventListener('click', e => { e.stopPropagation(); document.title = 'first'; });
+            button.addEventListener('click', () => { document.title += ',second'; });
+            document.addEventListener('click', () => { document.title += ',document'; });
+        "#);
+        let clicked = dom.click(vec![0]).unwrap();
+        assert_eq!(clicked.errors, 0);
+        assert_eq!(clicked.title.as_deref(), Some("first,second"));
+    }
+    #[test]
+    fn stopping_immediate_propagation_skips_other_listeners() {
+        let (mut dom, _) = run(r#"
+            const button = document.getElementById('btn');
+            button.addEventListener('click', e => { e.stopImmediatePropagation(); document.title = 'first'; });
+            button.addEventListener('click', () => { document.title += ',second'; });
+            window.addEventListener('click', () => { document.title += ',window'; });
+        "#);
+        let clicked = dom.click(vec![0]).unwrap();
+        assert_eq!(clicked.errors, 0);
+        assert_eq!(clicked.title.as_deref(), Some("first"));
+    }
+    #[test]
+    fn listener_added_during_dispatch_waits_for_next_event() {
+        let (mut dom, reply) = run(r#"
+            const button = document.getElementById('btn');
+            button.onclick = () => button.addEventListener('click', () => {
+                button.textContent = 'later';
+            }, { once: true });
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert!(dom.click(vec![0]).unwrap().patches.is_empty());
+        assert_eq!(dom.click(vec![0]).unwrap().patches[0].text.as_deref(), Some("later"));
+    }
+    #[test]
     fn dom_ready() {
         let (_,r)=run("document.addEventListener('DOMContentLoaded',()=>{document.querySelector('.blue').style.color='#abcdef';document.title='OK';});");
         assert_eq!(r.title.as_deref(), Some("OK"));
         assert_eq!(r.patches[0].color.as_deref(), Some("#abcdef"))
+    }
+    #[test]
+    fn ready_state_events_follow_loading_order() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), elements: vec![],
+            scripts: vec![r#"
+                window.trace = ['classic:' + document.readyState];
+                window.addEventListener('readystatechange', e => {
+                    if (e.bubbles || e.eventPhase !== 1 || e.target !== document) throw Error('capture');
+                    trace.push('window:' + document.readyState);
+                }, true);
+                window.addEventListener('readystatechange', () => { throw Error('must not bubble'); });
+                document.onreadystatechange = e => {
+                    if (e.eventPhase !== 2) throw Error('target');
+                    trace.push('state:' + document.readyState);
+                };
+                document.addEventListener('DOMContentLoaded', () => {
+                    trace.push('dom:' + document.readyState);
+                    Promise.resolve().then(() => trace.push('microtask'));
+                });
+                window.addEventListener('load', () => { trace.push('load:' + document.readyState); document.title = trace.join(','); });
+            "#.into()],
+            modules: vec![(None, "window.trace.push('module:' + document.readyState);".into())],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("classic:loading,window:interactive,state:interactive,module:interactive,dom:interactive,microtask,window:complete,state:complete,load:complete"));
+    }
+    #[test]
+    fn dom_ready_captures_and_bubbles_through_window() {
+        let (_, reply) = run(r#"
+            let order = [], event;
+            window.addEventListener('DOMContentLoaded', e => {
+                if (e.eventPhase !== 1 || e.target !== document || !e.bubbles || document.readyState !== 'interactive') throw Error('capture');
+                event = e; order.push('capture');
+            }, true);
+            document.addEventListener('DOMContentLoaded', e => {
+                if (e !== event || e.eventPhase !== 2) throw Error('target');
+                order.push('target');
+            });
+            window.addEventListener('DOMContentLoaded', e => {
+                if (e !== event || e.eventPhase !== 3) throw Error('bubble');
+                order.push('bubble');
+            });
+            window.addEventListener('load', () => {
+                if (document.readyState !== 'complete' || event.currentTarget !== null || event.eventPhase !== 0) throw Error('load');
+                document.title = order.join(',');
+            });
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("capture,target,bubble"));
+    }
+    #[test]
+    fn dom_ready_stop_on_window_capture_prevents_document_dispatch() {
+        let (_, reply) = run(r#"
+            window.addEventListener('DOMContentLoaded', e => e.stopPropagation(), true);
+            document.addEventListener('DOMContentLoaded', () => { document.title = 'unexpected'; });
+            window.addEventListener('load', () => { document.title = 'loaded'; });
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("loaded"));
     }
     #[test]
     fn promises() {
@@ -576,5 +1892,28 @@ mod tests {
     fn no_host_bindings() {
         let (_, r) = run("document.title=[typeof require,typeof fetch,typeof process].join(',')");
         assert_eq!(r.title.as_deref(), Some("undefined,undefined,undefined"))
+    }
+    #[test]
+    fn location_exposes_url_components() {
+        let (_, reply) = Dom::start(PageData {
+            url: "https://user:pass@[2001:db8::1]:8443/a%20b?q=x#top".into(),
+            title: "T".into(), elements: vec![], modules: vec![],
+            scripts: vec![r#"
+                if (document.location !== window.location || String(location) !== location.href) throw Error('identity');
+                document.title = [location.protocol, location.hostname, location.port, location.host,
+                    location.pathname, location.search, location.hash, location.origin].join('|');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("https:|[2001:db8::1]|8443|[2001:db8::1]:8443|/a%20b|?q=x|#top|https://[2001:db8::1]:8443"));
+    }
+    #[test]
+    fn location_empty_query_and_fragment_are_empty_strings() {
+        let (_, reply) = Dom::start(PageData {
+            url: "https://example.org/?#".into(), title: "T".into(), elements: vec![], modules: vec![],
+            scripts: vec!["document.title = [location.pathname, location.search, location.hash, location.origin].join('|');".into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("/|||https://example.org"));
     }
 }
