@@ -742,6 +742,7 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
         ("querySelectorAll", 2),
         ("getElementsByTagName", 3),
         ("getElementsByClassName", 4),
+        ("getElementsByName", 5),
     ] {
         let f = NativeFunction::from_copy_closure_with_captures(
             move |this, args, captures: &(SelectorTree, Obj), c| {
@@ -749,7 +750,7 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                 let scope = if this.strict_equals(&V::from(document.clone())) {
                     None
                 } else {
-                    if mode == 0 { return Err(error("Invalid document receiver")); }
+                    if mode == 0 || mode == 5 { return Err(error("Invalid document receiver")); }
                     Some(items.iter().position(|el| this.strict_equals(&V::from(el.clone())))
                         .ok_or_else(|| error("Invalid element receiver"))?)
                 };
@@ -779,6 +780,8 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                             && requested.iter().all(|name| {
                                 classes.split(html_space).any(|class| class == *name)
                             })
+                    } else if mode == 5 {
+                        read_attribute(el, "name", c)?.is_some_and(|name| name == q)
                     } else {
                         let mut matched = false;
                         if let Some(selectors) = &parsed {
@@ -798,14 +801,41 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
                 if mode < 2 {
                     Ok(V::null())
                 } else {
-                    Ok(JsArray::from_iter(hits, c).into())
+                    let collection = JsArray::from_iter(hits, c);
+                    let item = NativeFunction::from_copy_closure(|this, args, c| {
+                        let collection = this.as_object().ok_or_else(|| error("Invalid collection receiver"))?;
+                        let index = args.first().ok_or_else(|| error("Missing index"))?.to_u32(c)?;
+                        let value = collection.get(index, c)?;
+                        Ok(if value.is_undefined() { V::null() } else { value })
+                    });
+                    collection.define_property_or_throw(JsString::from("item"), PropertyDescriptor::builder()
+                        .value(native(c, "item", item, false)).writable(true).configurable(true).build(), c)?;
+                    if mode == 3 || mode == 4 {
+                        let named_item = NativeFunction::from_copy_closure(|this, args, c| {
+                            let collection = this.as_object().ok_or_else(|| error("Invalid collection receiver"))?;
+                            let name = text(args.first().ok_or_else(|| error("Missing name"))?, c)?;
+                            if name.is_empty() { return Ok(V::null()); }
+                            let count = val(&collection, "length", c)?.to_length(c)?;
+                            for index in 0..count.min(u32::MAX as u64) {
+                                if let Some(element) = collection.get(index as u32, c)?.as_object() {
+                                    if prop(&element, "id", c)? == name || read_attribute(&element, "name", c)?.is_some_and(|value| value == name) {
+                                        return Ok(element.into());
+                                    }
+                                }
+                            }
+                            Ok(V::null())
+                        });
+                        collection.define_property_or_throw(JsString::from("namedItem"), PropertyDescriptor::builder()
+                            .value(native(c, "namedItem", named_item, false)).writable(true).configurable(true).build(), c)?;
+                    }
+                    Ok(collection.into())
                 }
             },
             ((els.to_vec(), parents.to_vec(), previous.to_vec(), adjacent.to_vec()), doc.clone()),
         );
         let method = native(c, name, f, false);
         put(doc, name, method.clone(), c)?;
-        if mode != 0 {
+        if mode != 0 && mode != 5 {
             for el in els { put(el, name, method.clone(), c)?; }
         }
     }
@@ -1473,6 +1503,33 @@ mod tests {
         assert!(patch.attributes.contains(&("placeholder".into(), None)));
         assert!(patch.attributes.contains(&("title".into(), Some("42".into()))));
         assert!(patch.attributes.contains(&("lang".into(), Some("pt-BR".into()))));
+    }
+    #[test]
+    fn get_elements_by_name_matches_attribute_and_document_order() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "first".into(), attributes: vec![("name".into(), "choice".into())], ..Default::default() },
+                Element { tag: "div".into(), id: "second".into(), attributes: vec![("name".into(), "choice".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "empty".into(), attributes: vec![("name".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "missing".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const first = document.getElementById('first'), second = document.getElementById('second');
+                let matches = document.getElementsByName('choice');
+                if (matches.length !== 2 || matches[0] !== first || matches[1] !== second) throw Error('order');
+                if (matches.item(1) !== second || matches.item(2) !== null || matches.item(-1) !== null) throw Error('item');
+                const inputs = document.getElementsByTagName('input');
+                if (inputs.namedItem('first') !== first || inputs.namedItem('choice') !== first ||
+                    inputs.namedItem('') !== null || inputs.namedItem('absent') !== null || inputs.item(99) !== null) throw Error('namedItem');
+                if (document.querySelectorAll('input').item(0) !== first) throw Error('query item');
+                if (document.getElementsByName('Choice').length !== 0 || document.getElementsByName('').length !== 1) throw Error('matching');
+                first.name = 'other'; second.removeAttribute('name');
+                if (document.getElementsByName('choice').length !== 0 || document.getElementsByName('other')[0] !== first) throw Error('mutation');
+                if (first.getElementsByName !== undefined) throw Error('element method');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn hidden_reflects_attribute_and_property() {
