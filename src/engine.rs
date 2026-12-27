@@ -629,6 +629,7 @@ mod ipc_tests {
         let html = r#"<input id=field name=old><label id=label></label><script>
             const field = document.getElementById('field');
             field.name = 'contact'; field.placeholder = 'Email'; field.title = 'Address';
+            field.toggleAttribute('disabled', true);
             document.getElementById('label').htmlFor = 'field';
             document.title = 'updated';
         </script>"#;
@@ -642,6 +643,7 @@ mod ipc_tests {
                 assert_eq!(field.attr("name".into()), Some("contact"));
                 assert_eq!(field.attr("placeholder".into()), Some("Email"));
                 assert_eq!(field.attr("title".into()), Some("Address"));
+                assert_eq!(field.attr("disabled".into()), Some(""));
                 let label = v.doc.get_node(v.doc.query_selector("#label").unwrap().unwrap()).unwrap();
                 assert_eq!(label.attr("for".into()), Some("field"));
                 return;

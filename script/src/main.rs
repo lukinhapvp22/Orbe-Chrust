@@ -64,17 +64,21 @@ fn read_attribute(element: &Obj, name: &str, c: &mut Ctx) -> JsResult<Option<Str
         _ => Ok(Some(text(&original, c)?)),
     }
 }
+fn validate_attribute_name(name: &str) -> JsResult<()> {
+    let mut chars = name.chars();
+    if name.len() > 256 || !chars.next().is_some_and(|ch| ch.is_alphabetic() || ch == '_')
+        || !chars.all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.')) {
+        return Err(error("Invalid attribute name"));
+    }
+    Ok(())
+}
 fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx) -> JsResult<()> {
     let stored = val(element, "__orbe_attributes", c)?.as_object()
         .ok_or_else(|| error("Invalid element receiver"))?;
     let changes = val(element, "__orbe_attribute_changes", c)?.as_object()
         .and_then(|o| JsArray::from_object(o).ok())
         .ok_or_else(|| error("Invalid element receiver"))?;
-    let mut chars = name.chars();
-    if name.len() > 256 || !chars.next().is_some_and(|ch| ch.is_alphabetic() || ch == '_')
-        || !chars.all(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.')) {
-        return Err(error("Invalid attribute name"));
-    }
+    validate_attribute_name(name)?;
     if changes.length(c)? >= 128 { return Err(error("Too many attribute changes")); }
     if value.is_some_and(|value| value.len() > 4096) { return Err(error("Attribute value too large")); }
     if let Some(value) = value {
@@ -118,6 +122,18 @@ fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ct
         }, remove);
         put(element, method, native(c, method, f, false), c)?;
     }
+    let toggle = NativeFunction::from_copy_closure(|this, args, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        let name = text(args.first().ok_or_else(|| error("Missing attribute name"))?, c)?.to_ascii_lowercase();
+        validate_attribute_name(&name)?;
+        let present = read_attribute(&element, &name, c)?.is_some();
+        let enabled = args.get(1).filter(|value| !value.is_undefined()).map_or(!present, V::to_boolean);
+        if enabled != present {
+            mutate_attribute(&element, &name, if enabled { Some("") } else { None }, c)?;
+        }
+        Ok(enabled.into())
+    });
+    put(element, "toggleAttribute", native(c, "toggleAttribute", toggle, false), c)?;
     let getter = NativeFunction::from_copy_closure(|this, _, c| {
         let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
         let value = read_attribute(&element, "hidden", c)?;
@@ -1472,6 +1488,24 @@ mod tests {
         assert!(patch.attributes.contains(&("class".into(), Some("active".into()))));
         assert!(patch.attributes.contains(&("disabled".into(), None)));
         assert!(patch.attributes.contains(&("id".into(), None)));
+    }
+    #[test]
+    fn toggle_attribute_updates_state_and_preserves_existing_value() {
+        let (_, reply) = run(r#"
+            const button = document.getElementById('btn');
+            if (!button.toggleAttribute('DISABLED') || !button.disabled || button.getAttribute('disabled') !== '') throw Error('add');
+            button.setAttribute('data-state', 'ready');
+            if (!button.toggleAttribute('data-state', true) || button.getAttribute('data-state') !== 'ready') throw Error('keep');
+            if (button.toggleAttribute('disabled', false) || button.disabled || button.hasAttribute('disabled')) throw Error('remove');
+            if (button.toggleAttribute('missing', false) || button.hasAttribute('missing')) throw Error('absent');
+            if (!button.toggleAttribute('missing', undefined) || !button.hasAttribute('missing')) throw Error('undefined');
+            try { button.toggleAttribute('bad name', false); throw Error('accepted invalid name'); } catch (e) { if (e.message === 'accepted invalid name') throw e; }
+        "#);
+        assert_eq!(reply.errors, 0);
+        let attributes = &reply.patches[0].attributes;
+        assert!(attributes.contains(&("disabled".into(), None)));
+        assert!(attributes.contains(&("data-state".into(), Some("ready".into()))));
+        assert!(attributes.contains(&("missing".into(), Some("".into()))));
     }
     #[test]
     fn common_string_properties_reflect_attributes() {
