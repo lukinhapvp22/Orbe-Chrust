@@ -2857,6 +2857,7 @@ dependencies = [
  "rustls-rustcrypto",
  "serde",
  "serde_json",
+ "stylo_dom",
  "ureq",
  "url",
  "windows-sys 0.61.2",

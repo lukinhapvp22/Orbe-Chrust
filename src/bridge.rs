@@ -73,8 +73,11 @@ pub struct Bridge {
     event_error: std::cell::RefCell<Option<String>>,
     rx: Receiver<Result<Reply, String>>,
     values: std::cell::RefCell<Vec<Option<String>>>,
+    checks: std::cell::RefCell<Vec<Option<bool>>>,
     pending_values: std::cell::RefCell<Vec<Option<(u64, String)>>>,
+    pending_checks: std::cell::RefCell<Vec<Option<(u64, bool)>>>,
     last_edit: std::cell::RefCell<Vec<u64>>,
+    last_check_edit: std::cell::RefCell<Vec<u64>>,
     sequence: std::cell::Cell<u64>,
     outcome: std::cell::Cell<Option<(u64, bool)>>,
 }
@@ -400,13 +403,16 @@ impl Bridge {
             if sum > 524288 {
                 break;
             }
+            let is_check = tag == "input" && n.attr("type".into())
+                .is_some_and(|kind| kind.eq_ignore_ascii_case("checkbox") || kind.eq_ignore_ascii_case("radio"));
+            let checked = is_check.then(|| el.checkbox_input_checked().unwrap_or_else(|| n.attr("checked".into()).is_some()));
             let value = el.text_input_data()
                 .map(|input| input.editor.raw_text().chars().take(65536).collect())
                 .unwrap_or_else(|| {
                     if tag == "textarea" {
                         n.text_content().chars().take(65536).collect()
                     } else if tag == "input" {
-                        n.attr("value".into()).unwrap_or("").chars().take(65536).collect()
+                        n.attr("value".into()).unwrap_or(if is_check { "on" } else { "" }).chars().take(65536).collect()
                     } else {
                         String::new()
                     }
@@ -451,6 +457,7 @@ impl Bridge {
                 class: attr("class"),
                 text,
                 value,
+                checked,
             });
             indices.insert(*id, ids.len());
             ids.push(*id)
@@ -459,6 +466,7 @@ impl Bridge {
             matches!(element.tag.as_str(), "input" | "textarea")
                 .then(|| element.value.clone())
         }).collect();
+        let checks = elements.iter().map(|element| element.checked).collect();
         let page = PageData {
             elements,
             title,
@@ -482,8 +490,10 @@ impl Bridge {
             }
         });
         let pending_values = vec![None; ids.len()];
+        let pending_checks = vec![None; ids.len()];
         let last_edit = vec![0; ids.len()];
-        Ok(Self { ids, events: std::cell::RefCell::new(EventQueue { tx, pending: VecDeque::new() }), event_error: std::cell::RefCell::new(None), rx, values: std::cell::RefCell::new(values), pending_values: std::cell::RefCell::new(pending_values), last_edit: std::cell::RefCell::new(last_edit), sequence: std::cell::Cell::new(0), outcome: std::cell::Cell::new(None) })
+        let last_check_edit = vec![0; ids.len()];
+        Ok(Self { ids, events: std::cell::RefCell::new(EventQueue { tx, pending: VecDeque::new() }), event_error: std::cell::RefCell::new(None), rx, values: std::cell::RefCell::new(values), checks: std::cell::RefCell::new(checks), pending_values: std::cell::RefCell::new(pending_values), pending_checks: std::cell::RefCell::new(pending_checks), last_edit: std::cell::RefCell::new(last_edit), last_check_edit: std::cell::RefCell::new(last_check_edit), sequence: std::cell::Cell::new(0), outcome: std::cell::Cell::new(None) })
     }
     pub fn click(&self, doc: &HtmlDocument, id: NodeId) -> Option<u64> {
         if disabled_for_click(doc, id) { return None; }
@@ -513,9 +523,19 @@ impl Bridge {
             let sequence = self.sequence.get().saturating_add(1);
             self.sequence.set(sequence);
             let mut changed = Vec::new();
+            let mut changed_checks = Vec::new();
             let mut size = 0;
             let mut values = self.values.borrow_mut();
+            let mut checks = self.checks.borrow_mut();
             for (index, id) in self.ids.iter().enumerate() {
+                if checks[index].is_some() {
+                    if let Some(checked) = doc.get_node(*id).and_then(|node| node.element_data()).and_then(|element| element.checkbox_input_checked()) {
+                        if checks[index] != Some(checked) {
+                            self.last_check_edit.borrow_mut()[index] = sequence;
+                            changed_checks.push((index, checked));
+                        }
+                    }
+                }
                 if values[index].is_none() { continue; }
                 let Some(input) = doc.get_node(*id).and_then(|node| node.element_data())
                     .and_then(|element| element.text_input_data()) else { continue };
@@ -529,15 +549,16 @@ impl Bridge {
                 }
             }
             let event = match kind {
-                1 => Input::InputWithValues { path, values: changed.clone(), sequence },
-                2 => Input::SubmitWithValues { path, values: changed.clone(), sequence, submitter },
-                _ => Input::ClickWithValues { path, values: changed.clone(), sequence },
+                1 => Input::InputWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
+                2 => Input::SubmitWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence, submitter },
+                _ => Input::ClickWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
             };
             match self.events.borrow_mut().enqueue(event) {
                 Ok(()) => {
                     for (index, value) in changed {
                         values[index] = Some(value);
                     }
+                    for (index, checked) in changed_checks { checks[index] = Some(checked); }
                     return Some(sequence);
                 }
                 Err(error) => {
@@ -571,6 +592,25 @@ impl Bridge {
         }
         applied
     }
+    fn apply_pending_checks(&self, doc: &mut HtmlDocument) -> bool {
+        let mut pending = self.pending_checks.borrow_mut();
+        let mut applied = false;
+        for (index, slot) in pending.iter_mut().enumerate() {
+            let Some((sequence, checked)) = *slot else { continue };
+            if sequence < self.last_check_edit.borrow()[index] { *slot = None; continue; }
+            let id = self.ids[index];
+            if doc.get_node(id).and_then(|node| node.element_data())
+                .and_then(|element| element.checkbox_input_checked()).is_none() { continue; }
+            doc.snapshot_node_and(id, stylo_dom::ElementState::CHECKED, |node| {
+                if let Some(element) = node.element_data_mut() { element.set_checkbox_input_checked(checked); }
+                node.mark_ancestors_dirty();
+            });
+            self.checks.borrow_mut()[index] = Some(checked);
+            *slot = None;
+            applied = true;
+        }
+        applied
+    }
     pub fn poll(&self, doc: &mut HtmlDocument) -> Option<Result<(Option<String>, usize), String>> {
         if let Some(error) = self.event_error.borrow_mut().take() {
             return Some(Err(error));
@@ -578,7 +618,7 @@ impl Bridge {
         if let Err(error) = self.events.borrow_mut().flush() {
             return Some(Err(error));
         }
-        let applied = self.apply_pending_values(doc);
+        let applied = self.apply_pending_values(doc) | self.apply_pending_checks(doc);
         let reply = match self.rx.try_recv() {
             Ok(Ok(r)) => r,
             Ok(Err(e)) => return Some(Err(e)),
@@ -596,6 +636,11 @@ impl Bridge {
             if let Some(value) = change.value.filter(|s| s.len() <= 65536) {
                 if reply.sequence >= self.last_edit.borrow()[change.index] {
                     self.pending_values.borrow_mut()[change.index] = Some((reply.sequence, value));
+                }
+            }
+            if let Some(checked) = change.checked {
+                if self.checks.borrow()[change.index].is_some() && reply.sequence >= self.last_check_edit.borrow()[change.index] {
+                    self.pending_checks.borrow_mut()[change.index] = Some((reply.sequence, checked));
                 }
             }
             let mut m = doc.mutate();
@@ -647,6 +692,7 @@ impl Bridge {
             }
         }
         self.apply_pending_values(doc);
+        self.apply_pending_checks(doc);
         Some(Ok((
             reply
                 .title

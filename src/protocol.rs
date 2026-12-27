@@ -15,6 +15,8 @@ pub struct Element {
     pub class: String,
     pub text: String,
     pub value: String,
+    #[serde(default)]
+    pub checked: Option<bool>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PageData {
@@ -29,9 +31,9 @@ pub struct PageData {
 pub enum Input {
     Start(PageData),
     Click(Vec<usize>),
-    ClickWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] sequence: u64 },
-    InputWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] sequence: u64 },
-    SubmitWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] sequence: u64, submitter: Option<usize> },
+    ClickWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
+    InputWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
+    SubmitWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64, submitter: Option<usize> },
     ModuleSource(Option<(String, String)>),
 }
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -42,6 +44,8 @@ pub struct Patch {
     pub id: Option<String>,
     #[serde(default)]
     pub value: Option<String>,
+    #[serde(default)]
+    pub checked: Option<bool>,
     #[serde(default)]
     pub attributes: Vec<(String, Option<String>)>,
     pub class: Option<String>,

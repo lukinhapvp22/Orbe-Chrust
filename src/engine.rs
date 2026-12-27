@@ -623,6 +623,51 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn checkbox_click_and_script_checked_state_are_synchronized() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"
+            <style>body{margin:0}input{display:block;width:30px;height:30px}</style>
+            <input id=box type=checkbox><input id=other type=checkbox>
+            <script>
+                const box = document.getElementById('box'), other = document.getElementById('other');
+                box.addEventListener('click', () => {
+                    if (!box.checked || box.value !== 'on' || other.checked) throw Error('checked');
+                    other.checked = true; document.title = 'updated';
+                });
+            </script>
+        "#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            v.poll_script();
+            if v.status.starts_with("JavaScript ativo") { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        frame(&ctx, &mut v, vec![]);
+        let id = v.doc.query_selector("#box").unwrap().unwrap();
+        let other = v.doc.query_selector("#other").unwrap().unwrap();
+        let r = v.doc.get_client_bounding_rect(id).unwrap();
+        let pos = pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32);
+        for pressed in [true, false] {
+            assert!(frame_outcome(&ctx, &mut v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            }]).is_none());
+        }
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("updated") {
+                assert_eq!(v.doc.get_node(id).unwrap().element_data().unwrap().checkbox_input_checked(), Some(true));
+                assert_eq!(v.doc.get_node(other).unwrap().element_data().unwrap().checkbox_input_checked(), Some(true));
+                assert_eq!(v.doc.query_selector("#other:checked").unwrap(), Some(other));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Estado do checkbox não sincronizado: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn enter_activates_default_submit_button_and_respects_disabled() {
         let ctx = Context::default();
         let net = Network::new();

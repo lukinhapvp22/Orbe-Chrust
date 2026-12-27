@@ -848,6 +848,7 @@ impl Dom {
                 put(&e, name, js(s), c)?
             }
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
+            if let Some(checked) = data.checked { put(&e, "checked", checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
             install_form_booleans(&e, &data.tag, c)?;
             let style = obj(c);
@@ -1006,11 +1007,17 @@ impl Dom {
     fn click(&mut self, path: Vec<usize>) -> JsResult<Reply> {
         self.event("click", path)
     }
-    fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, submitter: Option<usize>) -> JsResult<Reply> {
+    fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>, submitter: Option<usize>) -> JsResult<Reply> {
         for (index, value) in values {
             if let Some(element) = self.els.get(index) {
                 put(element, "value", js(&value), &mut self.c)?;
                 self.previous[index].value = value;
+            }
+        }
+        for (index, checked) in checks {
+            if let Some(element) = self.els.get(index) {
+                put(element, "checked", checked, &mut self.c)?;
+                self.previous[index].checked = Some(checked);
             }
         }
         self.event_with_submitter(kind, path, submitter)
@@ -1060,6 +1067,13 @@ impl Dom {
                     patch.value = Some(value);
                 }
             }
+            if let Some(previous_checked) = &mut before.checked {
+                let checked = val(el, "checked", c)?.to_boolean();
+                if checked != *previous_checked {
+                    *previous_checked = checked;
+                    patch.checked = Some(checked);
+                }
+            }
             let class = prop(el, "className", c)?;
             if class != before.class {
                 before.class = class.clone();
@@ -1092,6 +1106,7 @@ impl Dom {
             if patch.text.is_some()
                 || patch.id.is_some()
                 || patch.value.is_some()
+                || patch.checked.is_some()
                 || !patch.attributes.is_empty()
                 || patch.class.is_some()
                 || patch.color.is_some()
@@ -1210,23 +1225,23 @@ fn main() {
                     break;
                 }
             }
-            Input::ClickWithValues { path, values, sequence } => {
+            Input::ClickWithValues { path, values, checks, sequence } => {
                 if let Some(dom) = state.as_mut() {
-                    dom.event_with_values("click", path, values, None).map(|mut reply| { reply.sequence = sequence; reply })
+                    dom.event_with_values("click", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
                 } else {
                     break;
                 }
             }
-            Input::InputWithValues { path, values, sequence } => {
+            Input::InputWithValues { path, values, checks, sequence } => {
                 if let Some(dom) = state.as_mut() {
-                    dom.event_with_values("input", path, values, None).map(|mut reply| { reply.sequence = sequence; reply })
+                    dom.event_with_values("input", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
                 } else {
                     break;
                 }
             }
-            Input::SubmitWithValues { path, values, sequence, submitter } => {
+            Input::SubmitWithValues { path, values, checks, sequence, submitter } => {
                 if let Some(dom) = state.as_mut() {
-                    dom.event_with_values("submit", path, values, submitter).map(|mut reply| { reply.sequence = sequence; reply })
+                    dom.event_with_values("submit", path, values, checks, submitter).map(|mut reply| { reply.sequence = sequence; reply })
                 } else { break; }
             }
             _ => break,
@@ -1425,6 +1440,24 @@ mod tests {
         for name in ["required", "readonly", "multiple"] {
             assert!(patch.attributes.contains(&(name.into(), Some("".into()))));
         }
+    }
+    #[test]
+    fn checked_state_reaches_click_handler_and_script_changes_are_reported() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "input".into(), id: "box".into(), checked: Some(false), value: "on".into(), ..Default::default() }],
+            scripts: vec![r#"
+                const box = document.getElementById('box');
+                box.addEventListener('click', () => {
+                    if (!box.checked || box.value !== 'on') throw Error('checked input');
+                    box.checked = false; document.title = 'handled';
+                });
+            "#.into()],
+        }).unwrap();
+        let reply = dom.event_with_values("click", vec![0], vec![], vec![(0, true)], None).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("handled"));
+        assert_eq!(reply.patches[0].checked, Some(false));
     }
 
     #[test]
@@ -1681,7 +1714,7 @@ mod tests {
                 document.addEventListener('submit', e => { if (!e.defaultPrevented) throw Error('bubble'); document.title = 'submitted'; });
             "#.into()],
         }).unwrap();
-        let reply = dom.event_with_values("submit", vec![0], vec![], Some(1)).unwrap();
+        let reply = dom.event_with_values("submit", vec![0], vec![], vec![], Some(1)).unwrap();
         assert_eq!(reply.errors, 0);
         assert!(reply.default_prevented);
         assert_eq!(reply.title.as_deref(), Some("submitted"));
