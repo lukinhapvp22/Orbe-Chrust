@@ -85,6 +85,10 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
     if name == "id" || name == "class" {
         put(element, if name == "id" { "id" } else { "className" }, js(value.unwrap_or("")), c)?;
     }
+    if name == "checked" && !val(element, "__orbe_checked", c)?.is_undefined()
+        && !val(element, "__orbe_checked_dirty", c)?.to_boolean() {
+        put(element, "__orbe_checked", value.is_some(), c)?;
+    }
     changes.push(js(name), c)?;
     Ok(())
 }
@@ -144,9 +148,10 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
         ("required", 1, matches!(tag, "input" | "select" | "textarea")),
         ("readOnly", 2, matches!(tag, "input" | "textarea")),
         ("multiple", 3, matches!(tag, "input" | "select")),
+        ("defaultChecked", 4, tag == "input"),
     ] {
         if !applies { continue; }
-        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", _ => "multiple" };
+        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", _ => "checked" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             Ok(read_attribute(&element, attribute(*code), c)?.is_some().into())
@@ -163,6 +168,25 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
             .enumerable(true).configurable(true).build();
         element.define_property_or_throw(JsString::from(property), descriptor, c)?;
     }
+    Ok(())
+}
+fn install_checked_property(element: &Obj, checked: bool, c: &mut Ctx) -> JsResult<()> {
+    put(element, "__orbe_checked", checked, c)?;
+    put(element, "__orbe_checked_dirty", false, c)?;
+    let getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        val(&element, "__orbe_checked", c)
+    });
+    let setter = NativeFunction::from_copy_closure(|this, args, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        put(&element, "__orbe_checked", args.first().is_some_and(V::to_boolean), c)?;
+        put(&element, "__orbe_checked_dirty", true, c)?;
+        Ok(V::undefined())
+    });
+    let descriptor = PropertyDescriptor::builder()
+        .get(native(c, "get checked", getter, false)).set(native(c, "set checked", setter, false))
+        .enumerable(true).configurable(true).build();
+    element.define_property_or_throw(JsString::from("checked"), descriptor, c)?;
     Ok(())
 }
 fn capture_option(value: Option<&V>, c: &mut Ctx) -> JsResult<bool> {
@@ -848,7 +872,7 @@ impl Dom {
                 put(&e, name, js(s), c)?
             }
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
-            if let Some(checked) = data.checked { put(&e, "checked", checked, c)?; }
+            if let Some(checked) = data.checked { install_checked_property(&e, checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
             install_form_booleans(&e, &data.tag, c)?;
             let style = obj(c);
@@ -1458,6 +1482,50 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("handled"));
         assert_eq!(reply.patches[0].checked, Some(false));
+    }
+    #[test]
+    fn default_checked_does_not_overwrite_dirty_checked_state() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "clean".into(), checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "dirty".into(), checked: Some(true), attributes: vec![("checked".into(), "".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const clean = document.getElementById('clean'), dirty = document.getElementById('dirty');
+                if (clean.checked || clean.defaultChecked || !dirty.checked || !dirty.defaultChecked) throw Error('initial');
+                clean.defaultChecked = true;
+                if (!clean.checked || !clean.hasAttribute('checked')) throw Error('clean follows default');
+                clean.checked = false;
+                clean.defaultChecked = false;
+                clean.defaultChecked = true;
+                if (clean.checked || !clean.defaultChecked) throw Error('dirty clean');
+                dirty.checked = true;
+                dirty.defaultChecked = false;
+                if (!dirty.checked || dirty.defaultChecked || dirty.hasAttribute('checked')) throw Error('dirty removal');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches.iter().any(|patch| patch.index == 0 && patch.attributes.contains(&("checked".into(), Some("".into())))));
+        assert!(reply.patches.iter().any(|patch| patch.index == 1 && patch.attributes.contains(&("checked".into(), None))));
+    }
+    #[test]
+    fn user_checked_change_marks_state_dirty() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![Element { tag: "input".into(), id: "box".into(), checked: Some(false), ..Default::default() }],
+            scripts: vec![r#"
+                const box = document.getElementById('box');
+                box.addEventListener('click', () => {
+                    box.defaultChecked = true; box.defaultChecked = false;
+                    if (!box.checked || box.defaultChecked) throw Error('user state lost');
+                    document.title = 'ok';
+                });
+            "#.into()],
+        }).unwrap();
+        let reply = dom.event_with_values("click", vec![0], vec![], vec![(0, true)], None).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("ok"));
     }
 
     #[test]

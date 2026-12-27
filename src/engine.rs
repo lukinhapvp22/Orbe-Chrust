@@ -623,6 +623,48 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn default_checked_changes_preserve_dirty_live_state() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"
+            <input id=dirty type=checkbox checked><input id=clean type=checkbox><input id=dirty-unchecked type=checkbox>
+            <script>
+                const dirty = document.getElementById('dirty'), clean = document.getElementById('clean'), unchecked = document.getElementById('dirty-unchecked');
+                dirty.checked = true; dirty.defaultChecked = false;
+                clean.defaultChecked = true;
+                unchecked.checked = false; unchecked.setAttribute('checked', 'true');
+                if (!dirty.checked || dirty.defaultChecked || !clean.checked || !clean.defaultChecked || unchecked.checked || !unchecked.defaultChecked) throw Error('checked');
+                document.title = 'updated';
+            </script>
+        "#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        frame(&ctx, &mut v, vec![]);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            if v.poll_script().as_deref() == Some("updated") {
+                let dirty = v.doc.query_selector("#dirty").unwrap().unwrap();
+                let clean = v.doc.query_selector("#clean").unwrap().unwrap();
+                let unchecked = v.doc.query_selector("#dirty-unchecked").unwrap().unwrap();
+                let dirty_node = v.doc.get_node(dirty).unwrap();
+                let clean_node = v.doc.get_node(clean).unwrap();
+                assert_eq!(dirty_node.attr("checked".into()), None);
+                assert_eq!(dirty_node.element_data().unwrap().checkbox_input_checked(), Some(true));
+                assert!(clean_node.attr("checked".into()).is_some());
+                assert_eq!(clean_node.element_data().unwrap().checkbox_input_checked(), Some(true));
+                let unchecked_node = v.doc.get_node(unchecked).unwrap();
+                assert_eq!(unchecked_node.attr("checked".into()), Some("true"));
+                assert_eq!(unchecked_node.element_data().unwrap().checkbox_input_checked(), Some(false));
+                assert_eq!(v.doc.query_selector("#dirty:checked").unwrap(), Some(dirty));
+                assert_eq!(v.doc.query_selector("#clean:checked").unwrap(), Some(clean));
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("Estados padrão e atual não sincronizados: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn checkbox_click_and_script_checked_state_are_synchronized() {
         let ctx = Context::default();
         let net = Network::new();

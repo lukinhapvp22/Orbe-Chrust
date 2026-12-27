@@ -643,6 +643,15 @@ impl Bridge {
                     self.pending_checks.borrow_mut()[change.index] = Some((reply.sequence, checked));
                 }
             }
+            // The renderer's attribute mutator can change checkedness even when
+            // the control's current state is dirty. Apply the attribute first,
+            // then preserve the live state until an explicit checked patch arrives.
+            let checked_before = if change.attributes.iter().take(128).any(|(name, value)| {
+                name == "checked" && value.as_ref().is_none_or(|value| value.len() <= 4096)
+            }) {
+                doc.get_node(id).and_then(|node| node.element_data())
+                    .and_then(|element| element.checkbox_input_checked())
+            } else { None };
             let mut m = doc.mutate();
             if let Some(s) = change.text.filter(|s| s.len() <= 65536) {
                 m.remove_and_drop_all_children(id);
@@ -688,6 +697,17 @@ impl Bridge {
                     m.set_attribute(id, name, "")
                 } else {
                     m.clear_attribute(id, name)
+                }
+            }
+            drop(m);
+            if let Some(checked) = checked_before {
+                let current = doc.get_node(id).and_then(|node| node.element_data())
+                    .and_then(|element| element.checkbox_input_checked());
+                if current.is_some_and(|current| current != checked) {
+                    doc.snapshot_node_and(id, stylo_dom::ElementState::CHECKED, |node| {
+                        if let Some(element) = node.element_data_mut() { element.set_checkbox_input_checked(checked); }
+                        node.mark_ancestors_dirty();
+                    });
                 }
             }
         }
