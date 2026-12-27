@@ -33,6 +33,7 @@ pub enum Input {
     Click(Vec<usize>),
     ClickWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
     InputWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
+    ChangeWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
     SubmitWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64, submitter: Option<usize> },
     ModuleSource(Option<(String, String)>),
 }

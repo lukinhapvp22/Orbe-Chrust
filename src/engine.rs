@@ -52,6 +52,7 @@ pub struct View {
     pub scripts_allowed: bool,
     script: Option<crate::bridge::Bridge>,
     pending_navigation: HashMap<u64, PendingAction>,
+    focused_edit: Option<(blitz_traits::NodeId, String, bool)>,
     pub status: String,
     doc: HtmlDocument,
     dirty: Arc<AtomicBool>,
@@ -109,6 +110,7 @@ impl View {
             scripts_allowed: false,
             script: None,
             pending_navigation: HashMap::new(),
+            focused_edit: None,
             status: "Scripts desativados".into(),
             doc,
             dirty,
@@ -134,6 +136,7 @@ impl View {
     pub fn toggle_script(&mut self, ctx: &Context, net: &Network) -> Result<(), String> {
         if self.script.take().is_some() {
             self.pending_navigation.clear();
+            self.focused_edit = None;
             self.status = "Processo encerrado. Recarregue para restaurar a página.".into();
             return Ok(());
         }
@@ -183,6 +186,7 @@ impl View {
             Err(e) => {
                 self.script = None;
                 self.pending_navigation.clear();
+                self.focused_edit = None;
                 self.status = e;
                 None
             }
@@ -202,9 +206,31 @@ impl View {
     fn time(&self) -> Timestamp {
         Timestamp::from_duration(self.start.elapsed())
     }
+    fn focused_text(&self) -> Option<(blitz_traits::NodeId, String)> {
+        let id = self.doc.get_focussed_node_id()?;
+        let input = self.doc.get_node(id)?.element_data()?.text_input_data()?;
+        Some((id, input.editor.raw_text().to_owned()))
+    }
     fn emit(&mut self, data: UiEventData) {
+        if self.script.is_some() && self.focused_edit.is_none() {
+            self.focused_edit = self.focused_text().map(|(id, value)| (id, value, false));
+        }
         let time = self.time();
         self.doc.handle_ui_event(UiEvent::new(data, time));
+        if self.script.is_some() {
+            let focused = self.focused_text();
+            if self.focused_edit.as_ref().map(|(id, _, _)| *id) != focused.as_ref().map(|(id, _)| *id) {
+                if let Some((id, initial, true)) = self.focused_edit.take() {
+                    let current = self.doc.get_node(id).and_then(|node| node.element_data())
+                        .and_then(|element| element.text_input_data())
+                        .map(|input| input.editor.raw_text().to_owned());
+                    if current.as_deref().is_some_and(|value| value != initial) {
+                        if let Some(script) = &self.script { script.change(&self.doc, id); }
+                    }
+                }
+                self.focused_edit = focused.map(|(id, value)| (id, value, false));
+            }
+        }
         self.dirty.store(true, Ordering::Release)
     }
     fn pointer(&self, p: Pos2, held: bool) -> BlitzPointerEvent {
@@ -368,6 +394,9 @@ impl View {
                         .and_then(|element| element.text_input_data())
                         .is_some_and(|input| input.editor.raw_text() != old);
                 if changed {
+                    if let Some((tracked, _, dirty)) = &mut self.focused_edit {
+                        if *tracked == id { *dirty = true; }
+                    }
                     if let Some(script) = &self.script {
                         script.input(&self.doc, id);
                     }
@@ -1042,6 +1071,45 @@ mod ipc_tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         panic!("Eventos não foram todos entregues: {}", v.status);
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn text_change_fires_on_focus_loss_after_user_edit() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<style>body{margin:0}input{display:block;width:160px;height:35px}</style>
+            <input id=first><input id=second><div id=counter>waiting</div><script>
+            let changes = 0;
+            document.addEventListener('change', e => {
+                if (!e.bubbles || e.cancelable) throw Error('change flags');
+                document.getElementById('counter').textContent = ++changes + ':' + e.target.id + ':' + e.target.value;
+            });
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        frame(&ctx, &mut v, vec![]);
+        let mut positions = vec![];
+        for selector in ["#first", "#second"] {
+            let id = v.doc.query_selector(selector).unwrap().unwrap();
+            let r = v.doc.get_client_bounding_rect(id).unwrap();
+            positions.push(pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32));
+        }
+        let click = |v: &mut View, pos| {
+            for pressed in [true, false] {
+                frame(&ctx, v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                    pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+                }]);
+            }
+        };
+        click(&mut v, positions[0]);
+        frame(&ctx, &mut v, vec![Event::Text("hello".into())]);
+        click(&mut v, positions[1]);
+        wait(&mut v, "1:first:hello");
+        click(&mut v, positions[0]);
+        frame(&ctx, &mut v, vec![Event::Text("!".into())]);
+        click(&mut v, positions[1]);
+        wait(&mut v, "2:first:hello!");
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]

@@ -1366,6 +1366,11 @@ fn main() {
                     break;
                 }
             }
+            Input::ChangeWithValues { path, values, checks, sequence } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.event_with_values("change", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
+                } else { break; }
+            }
             Input::SubmitWithValues { path, values, checks, sequence, submitter } => {
                 if let Some(dom) = state.as_mut() {
                     dom.event_with_values("submit", path, values, checks, submitter).map(|mut reply| { reply.sequence = sequence; reply })

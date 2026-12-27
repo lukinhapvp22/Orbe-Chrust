@@ -502,6 +502,9 @@ impl Bridge {
     pub fn input(&self, doc: &HtmlDocument, id: NodeId) {
         let _ = self.send_event(doc, id, 1, None);
     }
+    pub fn change(&self, doc: &HtmlDocument, id: NodeId) {
+        let _ = self.send_event(doc, id, 3, None);
+    }
     pub fn submit(&self, doc: &HtmlDocument, form: NodeId, submitter: Option<NodeId>) -> Option<u64> {
         if !self.ids.contains(&form) { return None; }
         self.send_event(doc, form, 2, submitter.and_then(|submitter| self.ids.iter().position(|id| *id == submitter)))
@@ -551,6 +554,7 @@ impl Bridge {
             let event = match kind {
                 1 => Input::InputWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
                 2 => Input::SubmitWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence, submitter },
+                3 => Input::ChangeWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
                 _ => Input::ClickWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
             };
             match self.events.borrow_mut().enqueue(event) {
