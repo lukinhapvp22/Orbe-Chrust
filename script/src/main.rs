@@ -1984,14 +1984,20 @@ mod tests {
                 Element { tag: "input".into(), id: "disabled".into(), parent: Some(0), value: "skip".into(), attributes: vec![("name".into(), "disabled".into()), ("disabled".into(), "".into())], ..Default::default() },
                 Element { tag: "textarea".into(), id: "note".into(), parent: Some(0), value: "memo".into(), attributes: vec![("name".into(), "note".into())], ..Default::default() },
                 Element { tag: "button".into(), id: "send".into(), parent: Some(0), value: "go".into(), attributes: vec![("name".into(), "action".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), value: "out".into(), attributes: vec![("form".into(), "f".into()), ("name".into(), "external".into())], ..Default::default() },
+                Element { tag: "fieldset".into(), parent: Some(0), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(8), ..Default::default() },
+                Element { tag: "input".into(), id: "legend-control".into(), parent: Some(9), value: "keep".into(), attributes: vec![("name".into(), "legend".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fieldset-control".into(), parent: Some(8), value: "skip".into(), attributes: vec![("name".into(), "fieldset".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const form = document.getElementById('f'), send = document.getElementById('send');
                 const data = new FormData(form, send);
                 if (Object.prototype.toString.call(data) !== '[object FormData]' ||
-                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go') throw Error('construct entries');
+                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go,external=out,legend=keep') throw Error('construct entries');
                 const withoutSubmitter = new FormData(form);
-                if (withoutSubmitter.has('action') || withoutSubmitter.get('disabled') !== null) throw Error('successful controls');
+                if (withoutSubmitter.has('action') || withoutSubmitter.get('disabled') !== null || withoutSubmitter.get('fieldset') !== null ||
+                    withoutSubmitter.get('external') !== 'out' || withoutSubmitter.get('legend') !== 'keep') throw Error('successful controls');
                 data.append('item', 2);
                 if (data.get('item') !== 'one' || data.getAll('item').join(',') !== 'one,2') throw Error('append and get');
                 data.set('item', 'updated');
