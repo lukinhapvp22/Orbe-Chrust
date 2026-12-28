@@ -2783,6 +2783,9 @@ mod tests {
             const decoder = new TextDecoder();
             if (decoder.encoding !== 'utf-8' || decoder.decode(bytes) !== 'A✓💩') throw Error('decode');
             if (new TextDecoder('windows-1252').decode(new Uint8Array([0x80])) !== '€') throw Error('label');
+            if (new TextDecoder('iso-8859-1').encoding !== 'windows-1252' ||
+                new TextDecoder('utf-16le').decode(new Uint8Array([65, 0])) !== 'A' ||
+                new TextDecoder('utf-16be').decode(new Uint8Array([0, 65])) !== 'A') throw Error('encoding labels');
             const view = new Uint8Array([0, 65, 66]).subarray(1);
             if (decoder.decode(view) !== 'AB') throw Error('view offset');
             if (new TextDecoder().decode(new Uint8Array([0xef, 0xbb, 0xbf, 65])) !== 'A' ||
