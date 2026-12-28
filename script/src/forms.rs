@@ -145,10 +145,25 @@ fn month_number(value: &str) -> Option<f64> {
     Some(((year - 1970) * 12 + month - 1) as f64)
 }
 
+fn week_number(value: &str) -> Option<f64> {
+    let (year, week) = value.split_once("-W")?;
+    if year.len() < 4 || !year.bytes().all(|byte| byte.is_ascii_digit()) || week.len() != 2 || !week.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+    let year = year.parse::<i64>().ok()?;
+    let week = week.parse::<i64>().ok()?;
+    if year < 1 { return None; }
+    let jan_first = date_number(&format!("{year:04}-01-01"))? as i64;
+    let weekday = (jan_first + 3).rem_euclid(7);
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let weeks_in_year = if weekday == 3 || (weekday == 2 && leap) { 53 } else { 52 };
+    if !(1..=weeks_in_year).contains(&week) { return None; }
+    Some((jan_first - weekday + (week - 1) * 7) as f64)
+}
+
 fn numeric_value(kind: &str, value: &str) -> Option<f64> {
     if kind == "date" { date_number(value) }
     else if kind == "time" { time_number(value) }
     else if kind == "month" { month_number(value) }
+    else if kind == "week" { week_number(value) }
     else if kind == "datetime-local" {
         let (date, time) = value.split_once('T')?;
         Some(date_number(date)? * 86_400_000.0 + time_number(time)?)
@@ -166,15 +181,16 @@ fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResul
     let underflow = min.is_some_and(|min| number < min);
     let overflow = max.is_some_and(|max| number > max);
     let time_step = matches!(kind, "time" | "datetime-local");
-    let default_step = if time_step { 60_000.0 } else { 1.0 };
+    let week_step = kind == "week";
+    let default_step = if time_step { 60_000.0 } else if week_step { 7.0 } else { 1.0 };
     let step = match read_attribute(element, "step", c)? {
         Some(step) if step.eq_ignore_ascii_case("any") => return Ok((underflow, overflow, false, false)),
         Some(step) => step.parse::<f64>().ok().filter(|step| step.is_finite() && *step > 0.0)
-            .map(|step| if time_step { step * 1000.0 } else { step }).unwrap_or(default_step),
+            .map(|step| if time_step { step * 1000.0 } else if week_step { step * 7.0 } else { step }).unwrap_or(default_step),
         None => default_step,
     };
     let base = if let Some(min) = min { min } else {
-        read_attribute(element, "value", c)?.and_then(|value| numeric_value(kind, &value)).unwrap_or(0.0)
+        read_attribute(element, "value", c)?.and_then(|value| numeric_value(kind, &value)).unwrap_or(if week_step { -3.0 } else { 0.0 })
     };
     let quotient = (number - base) / step;
     let mismatch = (quotient - quotient.round()).abs() > 1e-9 * quotient.abs().max(1.0);
@@ -228,7 +244,7 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
                 flags.too_long = max.is_some_and(|max| length > max);
             }
         }
-        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date" | "time" | "month" | "datetime-local") {
+        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date" | "time" | "month" | "week" | "datetime-local") {
             let (underflow, overflow, step, bad_input) = numeric_flags(element, &kind, &value, c)?;
             flags.range_underflow = underflow;
             flags.range_overflow = overflow;
