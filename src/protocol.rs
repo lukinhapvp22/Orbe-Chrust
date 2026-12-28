@@ -67,6 +67,15 @@ pub struct Reply {
     pub patches: Vec<Patch>,
     pub errors: usize,
     #[serde(default)]
+    pub submission: Option<Submission>,
+    #[serde(default)]
     pub import: Option<(String, String)>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Submission {
+    pub form: usize,
+    pub submitter: Option<usize>,
+    #[serde(default)]
+    pub canceled: bool,
 }
 pub const LIMIT: u64 = 2 * 1024 * 1024;

@@ -162,20 +162,34 @@ impl View {
                 *initial = input.editor.raw_text().to_owned();
             }
         }
-        if let Some((sequence, prevented)) = script.take_outcome() {
+        if let Some((sequence, prevented, submission)) = script.take_outcome() {
             if let Some(action) = self.pending_navigation.remove(&sequence) {
                 if !prevented {
                     match action {
-                        PendingAction::Navigation(follow) => { let _ = self.send.send(follow); }
+                        PendingAction::Navigation(follow) => {
+                            let _ = self.send.send(follow);
+                        }
                         PendingAction::SubmitClick { form, submitter } => {
-                            if let Some(next) = script.submit(&self.doc, form, Some(submitter)) {
+                            if let Some((submitted_form, submitted_by, canceled)) = submission {
+                                if !canceled { self.doc.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
+                            } else if let Some(next) = script.submit(&self.doc, form, Some(submitter)) {
                                 self.pending_navigation.insert(next, PendingAction::SubmitEvent { form, submitter: Some(submitter) });
                             } else {
                                 self.doc.submit_form(form, submitter);
                             }
                         }
-                        PendingAction::SubmitEvent { form, submitter } => self.doc.submit_form(form, submitter.unwrap_or(form)),
+                        PendingAction::SubmitEvent { form, submitter } => {
+                            if let Some((submitted_form, submitted_by, canceled)) = submission {
+                                if !canceled { self.doc.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
+                            } else {
+                                self.doc.submit_form(form, submitter.unwrap_or(form));
+                            }
+                        }
                     }
+                }
+            } else if !prevented {
+                if let Some((form, submitter, canceled)) = submission {
+                    if !canceled { self.doc.submit_form(form, submitter.unwrap_or(form)); }
                 }
             }
         }
@@ -1373,6 +1387,84 @@ mod ipc_tests {
                 None => assert!(followed.is_none(), "canceled submission navigated"),
             }
         }
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn request_submit_api_uses_host_navigation() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=form action=/request-submit><input name=q value=hello><button id=send type=submit name=source value=script></button></form>
+            <script>
+                const form = document.getElementById('form'), button = document.getElementById('send');
+                form.addEventListener('submit', event => {
+                    if (event.submitter !== button) { event.preventDefault(); throw Error('submitter'); }
+                    document.title = 'submitted';
+                });
+                form.requestSubmit(button);
+            </script>"#;
+        let mut view = View::new(&ctx, &net, "https://example.org/", html);
+        view.scripts_allowed = true;
+        view.toggle_script(&ctx, &net).unwrap();
+        let mut title = None;
+        let mut followed = None;
+        for _ in 0..300 {
+            if let Some(next_title) = view.poll_script() { title = Some(next_title); }
+            if let Some(next) = frame_outcome(&ctx, &mut view, vec![]) { followed = Some(next); }
+            if view.pending_navigation.is_empty() && followed.is_some() { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(title.as_deref(), Some("submitted"));
+        assert!(matches!(followed, Some(Follow::Url(ref url, false)) if url == "https://example.org/request-submit?q=hello&source=script"));
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn canceled_request_submit_api_does_not_navigate() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=form action=/should-not-open><input name=q value=hello><button id=send type=submit></button></form>
+            <script>
+                const form = document.getElementById('form');
+                form.addEventListener('submit', event => { event.preventDefault(); document.title = 'canceled'; });
+                form.requestSubmit(document.getElementById('send'));
+            </script>"#;
+        let mut view = View::new(&ctx, &net, "https://example.org/", html);
+        view.scripts_allowed = true;
+        view.toggle_script(&ctx, &net).unwrap();
+        let mut title = None;
+        let mut followed = None;
+        for _ in 0..100 {
+            if let Some(next_title) = view.poll_script() { title = Some(next_title); }
+            if let Some(next) = frame_outcome(&ctx, &mut view, vec![]) { followed = Some(next); }
+            if title.is_some() { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(title.as_deref(), Some("canceled"));
+        assert!(followed.is_none());
+        assert!(view.pending_navigation.is_empty());
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn form_submit_method_bypasses_validation_and_event() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=form action=/direct-submit><input name=q value=hello required></form>
+            <script>
+                const form = document.getElementById('form');
+                form.addEventListener('submit', () => { document.title = 'unexpected-event'; });
+                form.submit();
+            </script>"#;
+        let mut view = View::new(&ctx, &net, "https://example.org/", html);
+        view.scripts_allowed = true;
+        view.toggle_script(&ctx, &net).unwrap();
+        let mut followed = None;
+        for _ in 0..300 {
+            view.poll_script();
+            if let Some(next) = frame_outcome(&ctx, &mut view, vec![]) { followed = Some(next); }
+            if followed.is_some() { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(matches!(followed, Some(Follow::Url(ref url, false)) if url == "https://example.org/direct-submit?q=hello"));
+        assert_ne!(view.title(), "unexpected-event");
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]

@@ -516,6 +516,15 @@ fn reset_form(doc: &Obj, form_index: usize, items: &[Obj], parents: &[Option<usi
 
 pub(super) fn submit_form(doc: &Obj, form_index: usize, items: &[Obj], parents: &[Option<usize>], submitter: Option<Obj>, validate: bool, dispatch_event: bool, c: &mut Ctx) -> JsResult<()> {
     let form = items.get(form_index).ok_or_else(|| error("Invalid form receiver"))?;
+    let submitter_index = submitter.as_ref().and_then(|button| items.iter().position(|item| V::from(item.clone()).strict_equals(&V::from(button.clone()))));
+    let record_submission = |c: &mut Ctx, canceled: bool| -> JsResult<()> {
+        let data = JsArray::from_iter([
+            V::from(form_index as u32),
+            submitter_index.map_or_else(V::null, |index| V::from(index as u32)),
+            canceled.into(),
+        ], c);
+        put(doc, "__orbe_pending_submission", data, c)
+    };
     if validate {
         let bypass = read_attribute(form, "novalidate", c)?.is_some()
             || if let Some(button) = &submitter { read_attribute(button, "formnovalidate", c)?.is_some() } else { false };
@@ -526,7 +535,7 @@ pub(super) fn submit_form(doc: &Obj, form_index: usize, items: &[Obj], parents: 
             }
         }
     }
-    if !dispatch_event { return Ok(()); }
+    if !dispatch_event { record_submission(c, false)?; return Ok(()); }
     let event = make_event("submit", form, c)?;
     put(&event, "submitter", submitter.map_or_else(V::null, V::from), c)?;
     let mut ancestors = Vec::new();
@@ -561,7 +570,9 @@ pub(super) fn submit_form(doc: &Obj, form_index: usize, items: &[Obj], parents: 
         dispatch(doc, "submit", &event, false, 3, c)?;
         dispatch(&global, "submit", &event, false, 3, c)?;
     }
+    let canceled = val(&event, "__orbe_default_prevented", c)?.to_boolean();
     finish_event(&event, c)?;
+    record_submission(c, canceled)?;
     Ok(())
 }
 

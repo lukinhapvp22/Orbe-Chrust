@@ -79,7 +79,7 @@ pub struct Bridge {
     last_edit: std::cell::RefCell<Vec<u64>>,
     last_check_edit: std::cell::RefCell<Vec<u64>>,
     sequence: std::cell::Cell<u64>,
-    outcome: std::cell::Cell<Option<(u64, bool)>>,
+    outcome: std::cell::Cell<Option<(u64, bool, Option<(NodeId, Option<NodeId>, bool)>)>>,
     timer_due: std::cell::Cell<Option<Instant>>,
     timer_pending: std::cell::Cell<Option<u64>>,
     timer_context: Context,
@@ -506,7 +506,7 @@ impl Bridge {
         if !self.ids.contains(&form) { return None; }
         self.send_event(doc, Some(form), 2, submitter.and_then(|submitter| self.ids.iter().position(|id| *id == submitter)))
     }
-    pub fn take_outcome(&self) -> Option<(u64, bool)> { self.outcome.take() }
+    pub fn take_outcome(&self) -> Option<(u64, bool, Option<(NodeId, Option<NodeId>, bool)>)> { self.outcome.take() }
     fn send_event(&self, doc: &HtmlDocument, id: Option<NodeId>, kind: u8, submitter: Option<usize>) -> Option<u64> {
         let mut path = vec![];
         let mut node = id.and_then(|id| doc.get_node(id));
@@ -637,7 +637,10 @@ impl Bridge {
             self.timer_due.set(delay.map(|delay| Instant::now() + delay));
             if let Some(delay) = delay { self.timer_context.request_repaint_after(delay.max(Duration::from_millis(1))); }
         }
-        self.outcome.set(Some((reply.sequence, reply.default_prevented)));
+        let submission = reply.submission.and_then(|submission| {
+            self.ids.get(submission.form).copied().map(|form| (form, submission.submitter.and_then(|index| self.ids.get(index).copied()), submission.canceled))
+        });
+        self.outcome.set(Some((reply.sequence, reply.default_prevented, submission)));
         for change in reply.patches.into_iter().take(800) {
             let Some(&id) = self.ids.get(change.index) else {
                 continue;

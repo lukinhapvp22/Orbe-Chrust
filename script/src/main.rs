@@ -1343,17 +1343,6 @@ impl Dom {
                                 reply.patches.extend(reset_changes.patches);
                             }
                         }
-                    } else if (tag == "button" && kind == "submit") || (tag == "input" && matches!(kind.as_str(), "submit" | "image")) {
-                        if let Some(form) = val(target, "form", &mut self.c)?.as_object() {
-                            if let Some(form_index) = self.els.iter().position(|item| V::from(item.clone()).strict_equals(&V::from(form.clone()))) {
-                                let parents: Vec<_> = self.previous.iter().map(|element| element.parent).collect();
-                                forms::submit_form(&self.doc, form_index, &self.els, &parents, Some(target.clone()), true, true, &mut self.c)?;
-                                let submit_changes = self.changes(0)?;
-                                if submit_changes.title.is_some() { reply.title = submit_changes.title; }
-                                reply.errors += submit_changes.errors;
-                                reply.patches.extend(submit_changes.patches);
-                            }
-                        }
                     }
                 }
             }
@@ -1408,6 +1397,20 @@ impl Dom {
             timer_delay_ms: timers::next_delay(&self.timers, c)?,
             ..Default::default()
         };
+        if let Some(submission) = val(&self.doc, "__orbe_pending_submission", c)?.as_object()
+            .and_then(|object| JsArray::from_object(object).ok()) {
+            if submission.length(c)? >= 3 {
+                let form = submission.get(0, c)?.to_u32(c)? as usize;
+                let submitter = submission.get(1, c)?;
+                let canceled = submission.get(2, c)?.to_boolean();
+                reply.submission = Some(Submission {
+                    form,
+                    submitter: if submitter.is_null() || submitter.is_undefined() { None } else { Some(submitter.to_u32(c)? as usize) },
+                    canceled,
+                });
+            }
+            put(&self.doc, "__orbe_pending_submission", V::undefined(), c)?;
+        }
         let title = prop(&self.doc, "title", c)?;
         if title != self.title {
             self.title = title.chars().take(160).collect();
@@ -2158,7 +2161,7 @@ mod tests {
     }
     #[test]
     fn request_submit_validates_and_preserves_submitter() {
-        let (mut dom, reply) = Dom::start(PageData {
+        let (_, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
             elements: vec![
                 Element { tag: "form".into(), id: "f".into(), ..Default::default() },
@@ -2177,13 +2180,10 @@ mod tests {
                 if (events.join(',') !== 'bypass') throw Error('submit method event');
                 try { form.requestSubmit(document.getElementById('required')); throw Error('accepted invalid submitter'); }
                 catch (error) { if (error.message === 'accepted invalid submitter') throw error; }
-                document.getElementById('required').value = 'valid';
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
-        let click = dom.click_with_values(vec![2, 0], vec![], vec![]).unwrap();
-        assert_eq!(click.errors, 0);
-        dom.c.eval(Source::from_bytes("if (events.join(',') !== 'bypass,send') throw Error('button submitter');")).unwrap();
+        assert!(reply.submission.is_some_and(|submission| submission.form == 0 && submission.submitter.is_none() && !submission.canceled));
     }
     #[test]
     fn form_duplicate_names_expose_live_radio_node_list() {
