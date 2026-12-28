@@ -286,23 +286,41 @@ fn capture_option(value: Option<&V>, c: &mut Ctx) -> JsResult<bool> {
     }
 }
 fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
+    put(o, "__orbe_event_target", true, c)?;
     put(o, "__orbe_event_type_count", 0, c)?;
     let f = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
-            return Ok(V::undefined());
+            return Err(error("Invalid event target"));
         };
+        if !val(&target, "__orbe_event_target", c)?.to_boolean() { return Err(error("Invalid event target")); }
         let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
         if name.len() > 256 { return Err(error("Event type too long")); }
         let key = format!("__orbe_listener_{name}");
+        let capture = capture_option(args.get(2), c)?;
+        let options = args.get(2).and_then(V::as_object);
+        let once = if let Some(options) = &options { val(options, "once", c)?.to_boolean() } else { false };
+        let passive = if let Some(options) = &options { val(options, "passive", c)?.to_boolean() } else { false };
+        let signal = if let Some(options) = options {
+            let value = val(&options, "signal", c)?;
+            if value.is_null_or_undefined() { None } else {
+                let signal = value.as_object().ok_or_else(|| error("Invalid AbortSignal"))?;
+                if !val(&signal, "__orbe_signal_brand", c)?.to_boolean() { return Err(error("Invalid AbortSignal")); }
+                if val(&signal, "aborted", c)?.to_boolean() { return Ok(V::undefined()); }
+                let records = val(&signal, "__orbe_abort_records", c)?.as_object()
+                    .and_then(|object| JsArray::from_object(object).ok())
+                    .ok_or_else(|| error("Invalid AbortSignal"))?;
+                if records.length(c)? >= 4096 { return Err(error("Too many abort registrations")); }
+                Some(records)
+            }
+        } else { None };
         if val(&target, &key, c)?.is_undefined() {
             let count = val(&target, "__orbe_event_type_count", c)?.to_u32(c)?;
             if count >= 128 { return Err(error("Too many event types")); }
             put(&target, "__orbe_event_type_count", count + 1, c)?;
         }
-        let capture = capture_option(args.get(2), c)?;
         let list = val(&target, &key, c)?
             .as_object()
             .and_then(|o| JsArray::from_object(o).ok())
@@ -321,14 +339,6 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             }
         }
         if active.len() < 40 {
-            let once = if let Some(options) = args.get(2).and_then(V::as_object) {
-                val(&options, "once", c)?.to_boolean()
-            } else {
-                false
-            };
-            let passive = if let Some(options) = args.get(2).and_then(V::as_object) {
-                val(&options, "passive", c)?.to_boolean()
-            } else { false };
             let record = obj(c);
             put(&record, "handler", handler.clone(), c)?;
             put(&record, "once", once, c)?;
@@ -336,6 +346,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             put(&record, "capture", capture, c)?;
             put(&record, "removed", false, c)?;
             put(&record, "attribute", false, c)?;
+            if let Some(signal) = signal { signal.push(record.clone(), c)?; }
             active.push(record.into());
             put(&target, &key, JsArray::from_iter(active, c), c)?
         }
@@ -349,8 +360,9 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
     )?;
     let remove = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
-            return Ok(V::undefined());
+            return Err(error("Invalid event target"));
         };
+        if !val(&target, "__orbe_event_target", c)?.to_boolean() { return Err(error("Invalid event target")); }
         let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
             return Ok(V::undefined());
         };
@@ -377,8 +389,8 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         native(c, "removeEventListener", remove, false),
         c,
     )?;
-    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6)] {
-        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", _ => "change" };
+    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6), ("abort", 7)] {
+        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", 6 => "change", _ => "abort" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
             let key = format!("__orbe_listener_{}", event_name(*code));
@@ -2243,6 +2255,49 @@ mod tests {
         dom.c.eval(Source::from_bytes(r#"
             if (!nativePrototype || !blocked || !saved.isTrusted || !button.dispatchEvent(saved) || saved.isTrusted || replayed !== 1) throw Error('redispatch');
         "#)).unwrap();
+    }
+    #[test]
+    fn event_target_and_abort_signal_remove_listeners() {
+        let (_, reply) = run(r#"
+            const target = new EventTarget(), controller = new AbortController(), signal = controller.signal;
+            if (!(target instanceof EventTarget) || !(signal instanceof AbortSignal) || !(signal instanceof EventTarget) ||
+                !(document instanceof EventTarget) || !(document.getElementById('btn') instanceof EventTarget) ||
+                signal !== controller.signal || signal.aborted || signal.reason !== undefined) throw Error('initial');
+            let borrowed = 0; const listener = () => borrowed++;
+            EventTarget.prototype.addEventListener.call(target, 'borrowed', listener);
+            EventTarget.prototype.dispatchEvent.call(target, new Event('borrowed'));
+            EventTarget.prototype.removeEventListener.call(target, 'borrowed', listener);
+            target.dispatchEvent(new Event('borrowed'));
+            if (borrowed !== 1) throw Error('prototype');
+            let called = 0, after = 0, aborted = 0, trusted = false;
+            const reason = {why: 'done'};
+            signal.onabort = event => { aborted++; trusted = event.isTrusted && event.target === signal && signal.aborted; };
+            target.addEventListener('work', () => { called++; controller.abort(reason); });
+            target.addEventListener('work', () => { after++; }, {signal});
+            if (!target.dispatchEvent(new Event('work')) || called !== 1 || after !== 0 || aborted !== 1 || !trusted ||
+                !signal.aborted || signal.reason !== reason) throw Error('abort');
+            controller.abort('ignored');
+            target.addEventListener('work', () => { after++; }, {signal});
+            target.dispatchEvent(new Event('work'));
+            if (called !== 2 || after !== 0 || aborted !== 1) throw Error('repeat');
+            let caught; try { signal.throwIfAborted(); } catch (e) { caught = e; }
+            if (caught !== reason) throw Error('reason');
+            const pre = AbortSignal.abort('early');
+            if (!pre.aborted || pre.reason !== 'early') throw Error('static');
+            const defaultAbort = AbortSignal.abort();
+            if (!defaultAbort.aborted || defaultAbort.reason.name !== 'AbortError') throw Error('default reason');
+            let threw = false; try { new AbortSignal(); } catch { threw = true; }
+            if (!threw) throw Error('constructor');
+            threw = false; try { target.addEventListener('x', () => {}, {signal: {}}); } catch { threw = true; }
+            if (!threw) throw Error('signal type');
+            threw = false; try { EventTarget.prototype.addEventListener.call({}, 'x', () => {}); } catch { threw = true; }
+            if (!threw) throw Error('receiver');
+            const duringOptions = new AbortController(); let late = 0;
+            target.addEventListener('late', () => late++, {get capture() { duringOptions.abort(); return false; }, signal: duringOptions.signal});
+            target.dispatchEvent(new Event('late'));
+            if (late !== 0) throw Error('abort during options');
+        "#);
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn event_listener_registration_and_removal() {

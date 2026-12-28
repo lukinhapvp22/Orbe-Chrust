@@ -685,6 +685,36 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn abort_controller_removes_click_listener_from_page() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<style>body{margin:0}button{display:block;width:100px;height:35px}</style>
+            <button id=trigger>Update</button><div id=counter>waiting</div><script>
+            const button = document.getElementById('trigger'), controller = new AbortController();
+            let calls = 0, clicks = 0;
+            button.addEventListener('click', () => calls++, {signal: controller.signal});
+            button.addEventListener('click', () => {
+                controller.abort(); document.getElementById('counter').textContent = calls + ':' + (++clicks) + ':' + controller.signal.aborted;
+            });
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        frame(&ctx, &mut v, vec![]);
+        let id = v.doc.query_selector("#trigger").unwrap().unwrap();
+        let r = v.doc.get_client_bounding_rect(id).unwrap();
+        let pos = pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32);
+        for expected in ["1:1:true", "1:2:true"] {
+            for pressed in [true, false] {
+                frame(&ctx, &mut v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                    pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+                }]);
+            }
+            wait(&mut v, expected);
+        }
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn page_dispatches_custom_event_during_real_click() {
         let ctx = Context::default();
         let net = Network::new();

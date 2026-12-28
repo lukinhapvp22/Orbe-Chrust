@@ -22,7 +22,7 @@ fn create(_: &V, args: &[V], c: &mut Ctx) -> JsResult<V> {
     Ok(event.into())
 }
 
-fn dispatch_synthetic(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx) -> JsResult<V> {
+fn dispatch_event(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx, trusted: bool) -> JsResult<V> {
     let (items, parents, doc, global) = tree;
     let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
     let event = args.first().and_then(V::as_object).ok_or_else(|| error("Expected Event"))?;
@@ -35,6 +35,8 @@ fn dispatch_synthetic(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx) -> Js
         // Window has no parent event target.
     } else if this.strict_equals(&V::from(doc.clone())) {
         ancestors.push(global.clone());
+    } else if val(&target, "__orbe_standalone_target", c)?.to_boolean() {
+        // Standalone EventTarget and AbortSignal have no DOM ancestors.
     } else {
         let index = items.iter().position(|element| this.strict_equals(&V::from(element.clone())))
             .ok_or_else(|| error("Invalid event target"))?;
@@ -50,7 +52,7 @@ fn dispatch_synthetic(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx) -> Js
         ancestors.extend(chain.into_iter().rev());
     }
     put(&event, "target", target.clone(), c)?;
-    put(&event, "__orbe_trusted", false, c)?;
+    put(&event, "__orbe_trusted", trusted, c)?;
     put(&event, "__orbe_dispatching", true, c)?;
     let result: JsResult<bool> = (|| {
         for ancestor in &ancestors {
@@ -74,19 +76,46 @@ fn dispatch_synthetic(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx) -> Js
     finish_event(&event, c)?;
     Ok(result?.into())
 }
+fn dispatch_synthetic(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx) -> JsResult<V> {
+    dispatch_event(this, args, tree, c, false)
+}
 
 pub(super) fn install(doc: &Obj, items: &[Obj], parents: &[Option<usize>], c: &mut Ctx) -> JsResult<()> {
     let global = c.global_object();
-    let factory = c.eval(Source::from_bytes(include_str!("events.js")))?;
-    let constructors = factory.as_callable().ok_or_else(|| error("Events unavailable"))?
-        .call(&V::undefined(), &[native(c, "create event", NativeFunction::from_fn_ptr(create), false)], c)?
-        .as_object().ok_or_else(|| error("Events unavailable"))?;
-    for name in ["Event", "CustomEvent"] { put(&global, name, val(&constructors, name, c)?, c)?; }
-    let event_constructor = val(&constructors, "Event", c)?.as_object().ok_or_else(|| error("Event unavailable"))?;
-    put(&global, "__orbe_event_prototype", val(&event_constructor, "prototype", c)?, c)?;
     let function = NativeFunction::from_copy_closure_with_captures(dispatch_synthetic,
         (items.to_vec(), parents.to_vec(), doc.clone(), global.clone()));
     let method = native(c, "dispatchEvent", function, false);
+    let target_method = method.as_object().ok_or_else(|| error("Event target unavailable"))?;
+    let target_factory = NativeFunction::from_copy_closure_with_captures(|_, _, method: &Obj, c| {
+        let target = obj(c);
+        attach(&target, c)?;
+        put(&target, "__orbe_standalone_target", true, c)?;
+        put(&target, "dispatchEvent", method.clone(), c)?;
+        Ok(target.into())
+    }, target_method);
+    let fire_abort = NativeFunction::from_copy_closure_with_captures(|_, args, tree: &EventTree, c| {
+        let target = args.first().and_then(V::as_object).ok_or_else(|| error("Invalid signal"))?;
+        let event = make_event("abort", &target, c)?;
+        put(&event, "__orbe_dispatching", false, c)?;
+        dispatch_event(&target.into(), &[event.into()], tree, c, true)
+    }, (items.to_vec(), parents.to_vec(), doc.clone(), global.clone()));
+    let factory = c.eval(Source::from_bytes(include_str!("events.js")))?;
+    let constructors = factory.as_callable().ok_or_else(|| error("Events unavailable"))?
+        .call(&V::undefined(), &[
+            native(c, "create event", NativeFunction::from_fn_ptr(create), false),
+            native(c, "create target", target_factory, false),
+            native(c, "fire abort", fire_abort, false),
+        ], c)?
+        .as_object().ok_or_else(|| error("Events unavailable"))?;
+    for name in ["Event", "CustomEvent", "EventTarget", "AbortController", "AbortSignal"] {
+        put(&global, name, val(&constructors, name, c)?, c)?;
+    }
+    let event_constructor = val(&constructors, "Event", c)?.as_object().ok_or_else(|| error("Event unavailable"))?;
+    put(&global, "__orbe_event_prototype", val(&event_constructor, "prototype", c)?, c)?;
+    let target_constructor = val(&constructors, "EventTarget", c)?.as_object().ok_or_else(|| error("EventTarget unavailable"))?;
+    let target_prototype = val(&target_constructor, "prototype", c)?.as_object().ok_or_else(|| error("EventTarget unavailable"))?;
+    doc.set_prototype(Some(target_prototype.clone()));
+    for element in items { element.set_prototype(Some(target_prototype.clone())); }
     put(&global, "dispatchEvent", method.clone(), c)?;
     put(doc, "dispatchEvent", method.clone(), c)?;
     for element in items { put(element, "dispatchEvent", method.clone(), c)?; }

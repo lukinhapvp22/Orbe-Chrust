@@ -45,7 +45,7 @@ O carregador reconhece os tipos MIME JavaScript legados e ignora scripts clássi
 
 `classList` oferece operações básicas, valor, tamanho, acesso por índice e iteração sobre os tokens disponíveis. A implementação do DOM continua parcial.
 
-Scripts podem criar `Event` e `CustomEvent` e usar `dispatchEvent` nos alvos disponíveis, com captura, propagação e cancelamento básicos. A representação da árvore e as ações padrão para eventos sintéticos continuam parciais.
+Scripts podem criar `Event`, `CustomEvent` e `EventTarget`, usar `dispatchEvent` nos alvos disponíveis e remover ouvintes pelo sinal de um `AbortController`. Há suporte básico a captura, propagação e cancelamento. A representação da árvore e as ações padrão para eventos sintéticos continuam parciais; o motivo padrão de aborto é um `Error` chamado `AbortError`, e APIs como `AbortSignal.timeout()` e `AbortSignal.any()` ainda não estão implementadas.
 
 `document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. Para nomes duplicados, a coleção oferece uma `RadioNodeList` básica com leitura e seleção de valor. Atribuir `checked` a um rádio também desmarca os demais rádios do grupo conhecido. A implementação não inclui elementos omitidos da representação do documento e não cobre todas as regras de grupos de rádio.
 
