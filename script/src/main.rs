@@ -2246,8 +2246,10 @@ mod tests {
                 target.addEventListener('again', stop); root.addEventListener('again', () => { bubbled++; });
                 const again = new Event('again', {bubbles: true});
                 if (!target.dispatchEvent(again) || !target.dispatchEvent(again) || count !== 2 || bubbled !== 0) throw Error('reuse');
-                let nested = false; target.addEventListener('nested', event => { try { target.dispatchEvent(event); } catch { nested = true; } });
+                let nested = false; target.addEventListener('nested', event => { try { target.dispatchEvent(event); } catch (error) { nested = error instanceof DOMException && error.name === 'InvalidStateError'; } });
                 target.dispatchEvent(new Event('nested')); if (!nested) throw Error('nested');
+                let invalid = false; try { target.dispatchEvent(new Event('')); } catch (error) { invalid = error instanceof DOMException && error.name === 'InvalidStateError'; }
+                if (!invalid) throw Error('invalid event state');
                 let checked = 0; target.addEventListener('checked', () => checked++); target.dispatchEvent(new Event('checked'));
                 if (checked !== 1) throw Error('custom listener name');
                 let documentEvents = 0, windowEvents = 0;
@@ -2306,7 +2308,7 @@ mod tests {
             const pre = AbortSignal.abort('early');
             if (!pre.aborted || pre.reason !== 'early') throw Error('static');
             const defaultAbort = AbortSignal.abort();
-            if (!defaultAbort.aborted || defaultAbort.reason.name !== 'AbortError') throw Error('default reason');
+            if (!defaultAbort.aborted || !(defaultAbort.reason instanceof DOMException) || defaultAbort.reason.name !== 'AbortError' || defaultAbort.reason.code !== 20) throw Error('default reason');
             let threw = false; try { new AbortSignal(); } catch { threw = true; }
             if (!threw) throw Error('constructor');
             threw = false; try { target.addEventListener('x', () => {}, {signal: {}}); } catch { threw = true; }
@@ -2317,6 +2319,41 @@ mod tests {
             target.addEventListener('late', () => late++, {get capture() { duringOptions.abort(); return false; }, signal: duringOptions.signal});
             target.dispatchEvent(new Event('late'));
             if (late !== 0) throw Error('abort during options');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn dom_exception_exposes_legacy_codes_and_error_identity() {
+        let (_, reply) = run(r#"
+            const e = new DOMException('failed', 'AbortError');
+            if (!(e instanceof Error) || !(e instanceof DOMException) || e.name !== 'AbortError' || e.message !== 'failed' ||
+                e.code !== 20 || String(e) !== 'AbortError: failed' || Object.prototype.toString.call(e) !== '[object DOMException]' ||
+                DOMException.ABORT_ERR !== 20 || e.ABORT_ERR !== 20) throw Error('exception');
+            if (new DOMException('', 'TimeoutError').code !== 23 || new DOMException('', 'NoDataAllowedError').code !== 0 ||
+                new DOMException().name !== 'Error') throw Error('codes');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn abort_signal_any_propagates_reason_and_dependent_state() {
+        let (_, reply) = run(r#"
+            const a = new AbortController(), b = new AbortController(), reason = {kind: 'first'};
+            const combined = AbortSignal.any([a.signal, b.signal, a.signal]);
+            const nested = AbortSignal.any([combined]);
+            let order = [], calls = 0; const target = new EventTarget();
+            target.addEventListener('work', () => calls++, {signal: combined});
+            a.signal.addEventListener('abort', () => order.push('a:' + combined.aborted + ':' + nested.aborted));
+            combined.addEventListener('abort', () => order.push('combined:' + nested.aborted));
+            nested.addEventListener('abort', () => order.push('nested'));
+            a.abort(reason);
+            target.dispatchEvent(new Event('work'));
+            if (order.join(',') !== 'a:true:true,combined:true,nested' || calls !== 0 ||
+                combined.reason !== reason || nested.reason !== reason) throw Error('propagation');
+            b.abort('later'); if (combined.reason !== reason || nested.reason !== reason) throw Error('reason');
+            const pre = AbortSignal.any([AbortSignal.abort('one'), AbortSignal.abort('two')]);
+            if (!pre.aborted || pre.reason !== 'one' || AbortSignal.any([]).aborted) throw Error('initial');
+            let threw = false; try { AbortSignal.any([pre, {}]); } catch { threw = true; }
+            if (!threw) throw Error('invalid source');
         "#);
         assert_eq!(reply.errors, 0);
     }

@@ -23,6 +23,44 @@
         }
         get [Symbol.toStringTag]() { return 'CustomEvent'; }
     }
+    const exceptionState = new WeakMap();
+    const exceptionCodes = [
+        ['INDEX_SIZE_ERR', 'IndexSizeError'], ['DOMSTRING_SIZE_ERR', 'DOMStringSizeError'],
+        ['HIERARCHY_REQUEST_ERR', 'HierarchyRequestError'], ['WRONG_DOCUMENT_ERR', 'WrongDocumentError'],
+        ['INVALID_CHARACTER_ERR', 'InvalidCharacterError'], ['NO_DATA_ALLOWED_ERR', 'NoDataAllowedError'],
+        ['NO_MODIFICATION_ALLOWED_ERR', 'NoModificationAllowedError'], ['NOT_FOUND_ERR', 'NotFoundError'],
+        ['NOT_SUPPORTED_ERR', 'NotSupportedError'], ['INUSE_ATTRIBUTE_ERR', 'InUseAttributeError'],
+        ['INVALID_STATE_ERR', 'InvalidStateError'], ['SYNTAX_ERR', 'SyntaxError'],
+        ['INVALID_MODIFICATION_ERR', 'InvalidModificationError'], ['NAMESPACE_ERR', 'NamespaceError'],
+        ['INVALID_ACCESS_ERR', 'InvalidAccessError'], ['VALIDATION_ERR', 'ValidationError'],
+        ['TYPE_MISMATCH_ERR', 'TypeMismatchError'], ['SECURITY_ERR', 'SecurityError'],
+        ['NETWORK_ERR', 'NetworkError'], ['ABORT_ERR', 'AbortError'], ['URL_MISMATCH_ERR', 'URLMismatchError'],
+        ['QUOTA_EXCEEDED_ERR', 'QuotaExceededError'], ['TIMEOUT_ERR', 'TimeoutError'],
+        ['INVALID_NODE_TYPE_ERR', 'InvalidNodeTypeError'], ['DATA_CLONE_ERR', 'DataCloneError'],
+    ];
+    const getException = exception => {
+        const state = exceptionState.get(exception);
+        if (!state) throw new TypeError('Invalid DOMException receiver');
+        return state;
+    };
+    class DOMException extends Error {
+        constructor(message = '', name = 'Error') {
+            super();
+            exceptionState.set(this, {message: '' + message, name: '' + name});
+        }
+        get name() { return getException(this).name; }
+        get message() { return getException(this).message; }
+        get code() {
+            const index = exceptionCodes.findIndex(([, name]) => name === getException(this).name);
+            return index < 0 || index === 1 || index === 5 || index === 15 ? 0 : index + 1;
+        }
+        get [Symbol.toStringTag]() { return 'DOMException'; }
+    }
+    for (let index = 0; index < exceptionCodes.length; index++) {
+        const name = exceptionCodes[index][0], value = index + 1;
+        defineProperty(DOMException, name, {value, enumerable: true});
+        defineProperty(DOMException.prototype, name, {value, enumerable: true});
+    }
     class EventTarget {
         constructor() {
             const target = createTarget();
@@ -44,11 +82,44 @@
         if (!state) throw new TypeError('Invalid AbortSignal receiver');
         return state;
     };
+    function abortSignal(signal, reason) {
+        const initial = getSignal(signal);
+        if (initial.aborted) return;
+        initial.aborted = true;
+        initial.reason = reason;
+        const affected = [signal];
+        for (let index = 0; index < affected.length; index++) {
+            const state = getSignal(affected[index]);
+            for (const dependent of state.dependents) {
+                const next = getSignal(dependent);
+                if (!next.aborted) {
+                    next.aborted = true;
+                    next.reason = reason;
+                    affected.push(dependent);
+                }
+            }
+        }
+        for (const current of affected) {
+            const state = getSignal(current);
+            for (const source of state.sources) {
+                const dependents = getSignal(source).dependents;
+                const index = dependents.indexOf(current);
+                if (index >= 0) dependents.splice(index, 1);
+            }
+            state.sources.length = 0;
+            state.dependents.length = 0;
+        }
+        for (const current of affected) {
+            for (const record of current.__orbe_abort_records) record.removed = true;
+            current.__orbe_abort_records.length = 0;
+            fireAbort(current);
+        }
+    }
     class AbortSignal extends EventTarget {
         constructor(token) {
             if (token !== secret) throw new TypeError('Illegal constructor');
             super();
-            signalState.set(this, {aborted: false, reason: undefined});
+            signalState.set(this, {aborted: false, reason: undefined, sources: [], dependents: []});
             defineProperty(this, '__orbe_signal_brand', {value: true});
             defineProperty(this, '__orbe_abort_records', {value: []});
         }
@@ -60,6 +131,23 @@
             controller.abort(reason);
             return controller.signal;
         }
+        static any(signals) {
+            if (arguments.length === 0 || signals == null || typeof signals[Symbol.iterator] !== 'function') throw new TypeError('Expected iterable signals');
+            const sources = Array.from(signals);
+            for (const source of sources) getSignal(source);
+            const result = new AbortSignal(secret);
+            for (const source of sources) {
+                const state = getSignal(source);
+                if (state.aborted) { abortSignal(result, state.reason); return result; }
+            }
+            const unique = [...new Set(sources)];
+            for (const source of unique) if (getSignal(source).dependents.length >= 4096) throw new RangeError('Too many dependent signals');
+            for (const source of unique) {
+                getSignal(source).dependents.push(result);
+                getSignal(result).sources.push(source);
+            }
+            return result;
+        }
         static timeout(milliseconds) {
             if (arguments.length === 0) throw new TypeError('Missing timeout');
             const value = +milliseconds;
@@ -69,7 +157,7 @@
                 const delay = Math.min(remaining, 2147483647);
                 scheduleTimeout(() => {
                     if (remaining > delay) schedule(remaining - delay);
-                    else { const reason = new Error('The operation timed out'); reason.name = 'TimeoutError'; controller.abort(reason); }
+                    else controller.abort(new DOMException('The operation timed out', 'TimeoutError'));
                 }, delay);
             };
             schedule(Math.trunc(value));
@@ -89,14 +177,10 @@
             if (!signal) throw new TypeError('Invalid AbortController receiver');
             const state = getSignal(signal);
             if (state.aborted) return;
-            if (reason === undefined) { reason = new Error('This operation was aborted'); reason.name = 'AbortError'; }
-            state.aborted = true;
-            state.reason = reason;
-            for (const record of signal.__orbe_abort_records) record.removed = true;
-            signal.__orbe_abort_records.length = 0;
-            fireAbort(signal);
+            if (reason === undefined) reason = new DOMException('This operation was aborted', 'AbortError');
+            abortSignal(signal, reason);
         }
         get [Symbol.toStringTag]() { return 'AbortController'; }
     }
-    return {Event, CustomEvent, EventTarget, AbortController, AbortSignal};
+    return {Event, CustomEvent, EventTarget, AbortController, AbortSignal, DOMException};
 })

@@ -2,6 +2,17 @@ use super::*;
 
 type EventTree = (Vec<Obj>, Vec<Option<usize>>, Obj, Obj);
 
+fn invalid_state(message: &str, c: &mut Ctx) -> JsError {
+    let constructor = val(&c.global_object(), "__orbe_dom_exception_constructor", c)
+        .ok().and_then(|value| value.as_object());
+    if let Some(constructor) = constructor {
+        if let Ok(exception) = constructor.construct(&[js(message), js("InvalidStateError")], None, c) {
+            return JsError::from_opaque(exception.into());
+        }
+    }
+    error(message)
+}
+
 fn create(_: &V, args: &[V], c: &mut Ctx) -> JsResult<V> {
     let kind = text(args.first().ok_or_else(|| error("Missing event type"))?, c)?;
     if kind.len() > 256 { return Err(error("Event type too long")); }
@@ -27,9 +38,10 @@ fn dispatch_event(this: &V, args: &[V], tree: &EventTree, c: &mut Ctx, trusted: 
     let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
     let event = args.first().and_then(V::as_object).ok_or_else(|| error("Expected Event"))?;
     if !val(&event, "__orbe_event_brand", c)?.to_boolean() { return Err(error("Expected Event")); }
-    if val(&event, "__orbe_dispatching", c)?.to_boolean() { return Err(error("Event is already being dispatched")); }
+    if val(&event, "__orbe_dispatching", c)?.to_boolean() { return Err(invalid_state("Event is already being dispatched", c)); }
     let kind = prop(&event, "type", c)?;
-    if kind.is_empty() || kind.len() > 256 { return Err(error("Invalid event type")); }
+    if kind.is_empty() { return Err(invalid_state("Invalid event type", c)); }
+    if kind.len() > 256 { return Err(error("Event type too long")); }
     let mut ancestors = Vec::new();
     if this.strict_equals(&V::from(global.clone())) {
         // Window has no parent event target.
@@ -107,9 +119,10 @@ pub(super) fn install(doc: &Obj, items: &[Obj], parents: &[Option<usize>], c: &m
             native(c, "fire abort", fire_abort, false),
         ], c)?
         .as_object().ok_or_else(|| error("Events unavailable"))?;
-    for name in ["Event", "CustomEvent", "EventTarget", "AbortController", "AbortSignal"] {
+    for name in ["Event", "CustomEvent", "EventTarget", "AbortController", "AbortSignal", "DOMException"] {
         put(&global, name, val(&constructors, name, c)?, c)?;
     }
+    put(&global, "__orbe_dom_exception_constructor", val(&constructors, "DOMException", c)?, c)?;
     let event_constructor = val(&constructors, "Event", c)?.as_object().ok_or_else(|| error("Event unavailable"))?;
     put(&global, "__orbe_event_prototype", val(&event_constructor, "prototype", c)?, c)?;
     let target_constructor = val(&constructors, "EventTarget", c)?.as_object().ok_or_else(|| error("EventTarget unavailable"))?;

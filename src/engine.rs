@@ -691,12 +691,13 @@ mod ipc_tests {
         let html = r#"<div id=counter>waiting</div><script>
             const cancelled = setTimeout(() => document.getElementById('counter').textContent = 'wrong', 5);
             clearInterval(cancelled);
-            const signal = AbortSignal.timeout(5);
+            const signal = AbortSignal.any([new AbortController().signal, AbortSignal.timeout(5)]);
             let count = 0;
             const id = setInterval(() => {
                 if (++count === 2) {
                     clearTimeout(id);
-                    Promise.resolve().then(() => document.getElementById('counter').textContent = 'done:' + count + ':' + (signal.aborted ? signal.reason.name : 'pending'));
+                    Promise.resolve().then(() => document.getElementById('counter').textContent = 'done:' + count + ':' +
+                        (signal.aborted && signal.reason instanceof DOMException && signal.reason.code === DOMException.TIMEOUT_ERR ? signal.reason.name : 'pending'));
                 }
             }, 15);
             </script>"#;
