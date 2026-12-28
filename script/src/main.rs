@@ -1326,6 +1326,27 @@ impl Dom {
                 }
             }
         }
+        if !reply.default_prevented {
+            if let Some(&index) = path.first() {
+                if let Some(target) = self.els.get(index) {
+                    let tag = self.previous.get(index).map(|element| element.tag.to_ascii_lowercase()).unwrap_or_default();
+                    let kind = if tag == "input" { forms::input_type(target, &mut self.c)? }
+                        else if tag == "button" { read_attribute(target, "type", &mut self.c)?.unwrap_or_else(|| "submit".into()).to_ascii_lowercase() }
+                        else { String::new() };
+                    if matches!(tag.as_str(), "input" | "button") && kind == "reset" {
+                        if let Some(form) = val(target, "form", &mut self.c)?.as_object() {
+                            if let Some(reset) = val(&form, "reset", &mut self.c)?.as_callable() {
+                                reset.call(&V::from(form.clone()), &[], &mut self.c)?;
+                                let reset_changes = self.changes(0)?;
+                                if reset_changes.title.is_some() { reply.title = reset_changes.title; }
+                                reply.errors += reset_changes.errors;
+                                reply.patches.extend(reset_changes.patches);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if changed_target && !reply.default_prevented {
             for kind in ["input", "change"] {
                 let next = self.event(kind, path.clone())?;
@@ -2101,6 +2122,28 @@ mod tests {
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn reset_button_click_runs_cancellable_form_reset() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "field".into(), parent: Some(0), value: "changed".into(), attributes: vec![("value".into(), "base".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "reset".into(), parent: Some(0), attributes: vec![("type".into(), "reset".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "cancel".into(), parent: Some(0), attributes: vec![("type".into(), "reset".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                document.getElementById('cancel').addEventListener('click', event => event.preventDefault());
+            "#.into()],
+        }).unwrap();
+        let reset = dom.click_with_values(vec![2, 0], vec![], vec![]).unwrap();
+        assert!(!reset.default_prevented);
+        assert_eq!(val(&dom.els[1], "value", &mut dom.c).unwrap().as_string().unwrap().to_std_string_escaped(), "base");
+        dom.c.eval(Source::from_bytes("document.getElementById('field').value = 'keep';")).unwrap();
+        let canceled = dom.click_with_values(vec![3, 0], vec![], vec![]).unwrap();
+        assert!(canceled.default_prevented);
+        assert_eq!(val(&dom.els[1], "value", &mut dom.c).unwrap().as_string().unwrap().to_std_string_escaped(), "keep");
     }
     #[test]
     fn form_duplicate_names_expose_live_radio_node_list() {
