@@ -5,10 +5,30 @@ type Tree = (Vec<Obj>, Vec<Option<usize>>, Vec<String>);
 fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
     if read_attribute(element, "disabled", c)?.is_some() { return Ok(false); }
     if matches!(tag, "fieldset" | "output") { return Ok(false); }
+    let mut ancestor = val(element, "parentElement", c)?.as_object();
+    while let Some(current) = ancestor {
+        let name = prop(&current, "tagName", c)?.to_ascii_lowercase();
+        if name == "fieldset" && read_attribute(&current, "disabled", c)?.is_some() {
+            let first_legend = val(&current, "__orbe_first_legend", c)?.as_object();
+            let mut inside_first_legend = false;
+            if let Some(legend) = first_legend {
+                let mut node = Some(element.clone());
+                while let Some(candidate) = node {
+                    if V::from(candidate.clone()).strict_equals(&V::from(legend.clone())) { inside_first_legend = true; break; }
+                    node = val(&candidate, "parentElement", c)?.as_object();
+                }
+            }
+            if !inside_first_legend { return Ok(false); }
+        }
+        ancestor = val(&current, "parentElement", c)?.as_object();
+    }
     if tag == "input" {
         let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase();
         if matches!(kind.as_str(), "hidden" | "button" | "reset" | "submit" | "image") { return Ok(false); }
-        if read_attribute(element, "readonly", c)?.is_some() { return Ok(false); }
+        if read_attribute(element, "readonly", c)?.is_some()
+            && matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password" | "date" | "month" | "week" | "time" | "datetime-local" | "number") {
+            return Ok(false);
+        }
     }
     if tag == "textarea" && read_attribute(element, "readonly", c)?.is_some() { return Ok(false); }
     Ok(matches!(tag, "button" | "input" | "select" | "textarea"))
@@ -326,6 +346,12 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
         Ok(V::undefined())
     }, (items.to_vec(), parents.to_vec(), tags.to_vec()));
     let select_radio = native(c, "select radio", select_radio, false);
+    for index in 0..items.len() {
+        if tags[index] != "fieldset" { continue; }
+        let first_legend = elements.iter().enumerate().find(|(_, child)| child.parent == Some(index)
+            && child.tag.eq_ignore_ascii_case("legend")).map(|(child, _)| items[child].clone());
+        put(&items[index], "__orbe_first_legend", first_legend.map_or_else(V::null, V::from), c)?;
+    }
     for (index, element) in items.iter().enumerate() {
         if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
             put(element, "__orbe_radio_select", select_radio.clone(), c)?;

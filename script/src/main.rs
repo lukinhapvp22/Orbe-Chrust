@@ -2040,6 +2040,35 @@ mod tests {
         assert_eq!(bypass.title.as_deref(), Some("invalid form submitted"));
     }
     #[test]
+    fn validation_excludes_disabled_fieldsets_except_first_legend_and_readonly_text() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "fieldset".into(), id: "disabled".into(), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), parent: Some(1), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "outside".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "fieldset".into(), id: "active".into(), ..Default::default() },
+                Element { tag: "fieldset".into(), id: "nested-disabled".into(), parent: Some(4), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(5), ..Default::default() },
+                Element { tag: "input".into(), id: "nested-first".into(), parent: Some(6), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "nested-outside".into(), parent: Some(5), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-text".into(), attributes: vec![("readonly".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-checkbox".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "checkbox".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const first = document.getElementById('first'), outside = document.getElementById('outside');
+                const nestedFirst = document.getElementById('nested-first'), nestedOutside = document.getElementById('nested-outside');
+                if (!first.willValidate || first.validity.valid || !first.validity.valueMissing) throw Error('first legend participates');
+                if (outside.willValidate || !outside.validity.valid || !outside.checkValidity()) throw Error('disabled fieldset excludes control');
+                if (!nestedFirst.willValidate || nestedOutside.willValidate) throw Error('nested first legend exception');
+                if (document.getElementById('readonly-text').willValidate) throw Error('readonly text excluded');
+                if (!document.getElementById('readonly-checkbox').willValidate) throw Error('readonly checkbox participates');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
     fn email_url_length_and_number_constraints_update_validity() {
         let (_, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
