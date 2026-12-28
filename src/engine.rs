@@ -685,6 +685,66 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn timers_run_without_user_interaction_and_clear_interval() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<div id=counter>waiting</div><script>
+            const cancelled = setTimeout(() => document.getElementById('counter').textContent = 'wrong', 5);
+            clearInterval(cancelled);
+            const signal = AbortSignal.timeout(5);
+            let count = 0;
+            const id = setInterval(() => {
+                if (++count === 2) {
+                    clearTimeout(id);
+                    Promise.resolve().then(() => document.getElementById('counter').textContent = 'done:' + count + ':' + (signal.aborted ? signal.reason.name : 'pending'));
+                }
+            }, 15);
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        wait(&mut v, "done:2:TimeoutError");
+        std::thread::sleep(Duration::from_millis(50));
+        for _ in 0..10 { v.poll_script(); std::thread::sleep(Duration::from_millis(5)); }
+        let counter = v.doc.query_selector("#counter").unwrap().unwrap();
+        assert_eq!(v.doc.get_node(counter).unwrap().text_content(), "done:2:TimeoutError");
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn timer_sees_user_edits_and_updates_input_value() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<style>body{margin:0}input{display:block;width:160px;height:35px}</style>
+            <input id=field><div id=counter>waiting</div><script>
+            setTimeout(() => {
+                const field = document.getElementById('field'); field.value += '!';
+                document.getElementById('counter').textContent = field.value;
+            }, 800);
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        for _ in 0..250 {
+            v.poll_script();
+            if v.status.starts_with("JavaScript ativo") { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        frame(&ctx, &mut v, vec![]);
+        let id = v.doc.query_selector("#field").unwrap().unwrap();
+        let r = v.doc.get_client_bounding_rect(id).unwrap();
+        let pos = pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32);
+        for pressed in [true, false] {
+            frame(&ctx, &mut v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            }]);
+        }
+        frame(&ctx, &mut v, vec![Event::Text("hello".into())]);
+        wait(&mut v, "hello!");
+        let input = v.doc.get_node(id).unwrap().element_data().unwrap().text_input_data().unwrap();
+        assert_eq!(input.editor.raw_text(), "hello!");
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn abort_controller_removes_click_listener_from_page() {
         let ctx = Context::default();
         let net = Network::new();

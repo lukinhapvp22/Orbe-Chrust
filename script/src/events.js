@@ -37,6 +37,7 @@
     }
     const signalState = new WeakMap();
     const controllerState = new WeakMap();
+    const scheduleTimeout = globalThis.setTimeout;
     const secret = {};
     const getSignal = signal => {
         const state = signalState.get(signal);
@@ -57,6 +58,21 @@
         static abort(reason = undefined) {
             const controller = new AbortController();
             controller.abort(reason);
+            return controller.signal;
+        }
+        static timeout(milliseconds) {
+            if (arguments.length === 0) throw new TypeError('Missing timeout');
+            const value = +milliseconds;
+            if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) throw new TypeError('Invalid timeout');
+            const controller = new AbortController();
+            const schedule = remaining => {
+                const delay = Math.min(remaining, 2147483647);
+                scheduleTimeout(() => {
+                    if (remaining > delay) schedule(remaining - delay);
+                    else { const reason = new Error('The operation timed out'); reason.name = 'TimeoutError'; controller.abort(reason); }
+                }, delay);
+            };
+            schedule(Math.trunc(value));
             return controller.signal;
         }
         get [Symbol.toStringTag]() { return 'AbortSignal'; }

@@ -7,6 +7,7 @@ mod search_params;
 mod web_url;
 mod forms;
 mod events;
+mod timers;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -946,6 +947,7 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
 struct Dom {
     c: Ctx,
     doc: Obj,
+    timers: Obj,
     els: Vec<Obj>,
     previous: Vec<Element>,
     styles: Vec<(String, String)>,
@@ -1020,6 +1022,7 @@ impl Dom {
         wasm::install(c, &global)?;
         let search_params_api = search_params::install(c, &global)?;
         web_url::install(c, &global, search_params_api)?;
+        let timers = timers::install(c, &global)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let token_list_factory = c.eval(Source::from_bytes(include_str!("token_list.js")))?;
         let mut els = Vec::new();
@@ -1145,6 +1148,7 @@ impl Dom {
             styles: vec![Default::default(); els.len()],
             c: context,
             doc,
+            timers,
             els,
             previous: page.elements,
             title: page.title,
@@ -1243,11 +1247,16 @@ impl Dom {
                 if next.title.is_some() { reply.title = next.title; }
                 reply.errors += next.errors;
                 reply.patches.extend(next.patches);
+                reply.timer_delay_ms = next.timer_delay_ms;
             }
         }
         Ok(reply)
     }
     fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>, submitter: Option<usize>) -> JsResult<Reply> {
+        self.sync_values(values, checks)?;
+        self.event_with_submitter(kind, path, submitter)
+    }
+    fn sync_values(&mut self, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<()> {
         for (index, value) in values {
             if let Some(element) = self.els.get(index) {
                 put(element, "value", js(&value), &mut self.c)?;
@@ -1260,12 +1269,19 @@ impl Dom {
                 self.previous[index].checked = Some(checked);
             }
         }
-        self.event_with_submitter(kind, path, submitter)
+        Ok(())
+    }
+    fn timer_tick(&mut self, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<Reply> {
+        self.sync_values(values, checks)?;
+        let mut errors = usize::from(timers::run_one(&self.timers, &mut self.c).is_err());
+        if self.c.run_jobs().is_err() { errors += 1; }
+        self.changes(errors)
     }
     fn changes(&mut self, errors: usize) -> JsResult<Reply> {
         let c = &mut self.c;
         let mut reply = Reply {
             errors,
+            timer_delay_ms: timers::next_delay(&self.timers, c)?,
             ..Default::default()
         };
         let title = prop(&self.doc, "title", c)?;
@@ -1482,6 +1498,11 @@ fn main() {
             Input::ChangeWithValues { path, values, checks, sequence } => {
                 if let Some(dom) = state.as_mut() {
                     dom.event_with_values("change", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
+                } else { break; }
+            }
+            Input::TimerTick { values, checks, sequence } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.timer_tick(values, checks).map(|mut reply| { reply.sequence = sequence; reply })
                 } else { break; }
             }
             Input::SubmitWithValues { path, values, checks, sequence, submitter } => {
@@ -2639,6 +2660,61 @@ mod tests {
             "Promise.resolve(42).then(x=>document.querySelectorAll('button')[0].textContent=x)",
         );
         assert_eq!(r.patches[0].text.as_deref(), Some("42"))
+    }
+    #[test]
+    fn timers_run_callbacks_cancel_and_flush_promises() {
+        let (mut dom, first) = run(r#"
+            const cancelled = setTimeout(() => { document.title = 'wrong'; }, 5);
+            clearTimeout(cancelled);
+            setTimeout(function (value) {
+                if (this !== window || value !== 'ready' || document.readyState !== 'complete') throw Error('timer');
+                Promise.resolve().then(() => { document.title = value; });
+            }, 5, 'ready');
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        let reply = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("ready"));
+        assert_eq!(reply.timer_delay_ms, None);
+    }
+    #[test]
+    fn abort_signal_timeout_dispatches_after_timer() {
+        let (mut dom, first) = run(r#"
+            const signal = AbortSignal.timeout(5);
+            if (signal.aborted) throw Error('early');
+            signal.onabort = event => { document.title = signal.reason.name + ':' + event.isTrusted; };
+            let threw = false; try { AbortSignal.timeout(-1); } catch { threw = true; }
+            if (!threw) throw Error('invalid');
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        let reply = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("TimeoutError:true"));
+        assert_eq!(reply.timer_delay_ms, None);
+    }
+    #[test]
+    fn interval_can_clear_itself_and_timer_errors_do_not_stop_others() {
+        let (mut dom, first) = run(r#"
+            let count = 0;
+            const id = setInterval(() => { if (++count === 2) clearInterval(id); document.title = String(count); }, 4);
+            setTimeout(() => { throw Error('timer failure'); }, 4);
+        "#);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(15));
+        let mut errors = 0;
+        for _ in 0..4 {
+            let reply = dom.timer_tick(vec![], vec![]).unwrap();
+            errors += reply.errors;
+            if reply.timer_delay_ms.is_none() { break; }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(errors, 1);
+        assert_eq!(dom.title, "2");
+        assert_eq!(timers::next_delay(&dom.timers, &mut dom.c).unwrap(), None);
     }
     #[test]
     fn wasm() {
