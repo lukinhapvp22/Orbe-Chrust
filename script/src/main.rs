@@ -2103,6 +2103,8 @@ mod tests {
                 Element { tag: "input".into(), id: "bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "required-range".into(), parent: Some(0), attributes: vec![("type".into(), "range".into()), ("required".into(), "".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "required-color".into(), parent: Some(0), attributes: vec![("type".into(), "color".into()), ("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-clamp".into(), parent: Some(0), value: "150".into(), attributes: vec![("type".into(), "range".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "range".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "date-step".into(), parent: Some(0), value: "2024-02-29".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into()), ("max".into(), "2024-03-02".into()), ("step".into(), "2".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "date-under".into(), parent: Some(0), value: "2024-02-27".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "date-invalid".into(), parent: Some(0), value: "2023-02-29".into(), attributes: vec![("type".into(), "date".into())], ..Default::default() },
@@ -2123,6 +2125,7 @@ mod tests {
                 const url = document.getElementById('url'), long = document.getElementById('long'), short = document.getElementById('short');
                 const step = document.getElementById('step'), under = document.getElementById('under'), bad = document.getElementById('bad');
                 const range = document.getElementById('required-range'), color = document.getElementById('required-color');
+                const rangeClamp = document.getElementById('range-clamp'), rangeBad = document.getElementById('range-bad');
                 const dateStep = document.getElementById('date-step'), dateUnder = document.getElementById('date-under');
                 const dateInvalid = document.getElementById('date-invalid');
                 const timeStep = document.getElementById('time-step'), timeUnder = document.getElementById('time-under');
@@ -2140,6 +2143,7 @@ mod tests {
                 if (long.validity.tooLong || short.validity.tooShort) throw Error('script assigned length');
                 if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
                 if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing) throw Error('required is inapplicable to range and color');
+                if (!rangeClamp.validity.valid || !rangeBad.validity.valid) throw Error('range value sanitization');
                 if (!dateStep.validity.stepMismatch || !dateUnder.validity.rangeUnderflow || !dateInvalid.validity.badInput) throw Error('date constraints');
                 if (!timeStep.validity.stepMismatch || !timeUnder.validity.rangeUnderflow || !timeInvalid.validity.badInput) throw Error('time constraints');
                 if (!monthStep.validity.stepMismatch || !monthInvalid.validity.badInput || !datetimeStep.validity.stepMismatch) throw Error('month and datetime constraints');

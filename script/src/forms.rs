@@ -173,11 +173,18 @@ fn numeric_value(kind: &str, value: &str) -> Option<f64> {
 
 fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
     if value.is_empty() { return Ok((false, false, false, false)); }
-    let Some(number) = numeric_value(kind, value) else {
-        return Ok((false, false, false, true));
+    let Some(mut number) = numeric_value(kind, value) else {
+        return Ok((false, false, false, kind != "range"));
     };
-    let min = read_attribute(element, "min", c)?.and_then(|value| numeric_value(kind, &value));
-    let max = read_attribute(element, "max", c)?.and_then(|value| numeric_value(kind, &value));
+    let mut min = read_attribute(element, "min", c)?.and_then(|value| numeric_value(kind, &value));
+    let mut max = read_attribute(element, "max", c)?.and_then(|value| numeric_value(kind, &value));
+    if kind == "range" {
+        let lower = min.unwrap_or(0.0);
+        let upper = max.unwrap_or(100.0).max(lower);
+        min = Some(lower);
+        max = Some(upper);
+        number = number.clamp(lower, upper);
+    }
     let underflow = min.is_some_and(|min| number < min);
     let overflow = max.is_some_and(|max| number > max);
     let time_step = matches!(kind, "time" | "datetime-local");
