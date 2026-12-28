@@ -2719,6 +2719,39 @@ mod tests {
         assert_eq!(reply.timer_delay_ms, None);
     }
     #[test]
+    fn animation_frames_batch_cancel_and_defer_nested_requests() {
+        let (mut dom, first) = run(r#"
+            const cancelled = requestAnimationFrame(() => { document.title = 'cancelled'; });
+            cancelAnimationFrame(cancelled);
+            let timestamp;
+            requestAnimationFrame(value => {
+                timestamp = value;
+                if (this !== window || typeof value !== 'number') throw Error('frame arguments');
+                document.title = 'first';
+                requestAnimationFrame(next => {
+                    if (next < timestamp) throw Error('frame timestamp');
+                    document.title += ',next';
+                });
+            });
+            requestAnimationFrame(value => {
+                if (value !== timestamp) throw Error('shared timestamp');
+                throw Error('isolated frame exception');
+            });
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        let frame = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(frame.errors, 1);
+        assert_eq!(frame.title.as_deref(), Some("first"));
+        assert!(frame.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        let next = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(next.errors, 0);
+        assert_eq!(next.title.as_deref(), Some("first,next"));
+        assert_eq!(next.timer_delay_ms, None);
+    }
+    #[test]
     fn queue_microtask_interleaves_with_promises_and_reports_errors() {
         let (_, reply) = run(r#"
             const order = ['sync'];
