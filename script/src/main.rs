@@ -6,6 +6,10 @@ mod wasm;
 mod search_params;
 mod web_url;
 mod forms;
+mod events;
+mod timers;
+mod microtasks;
+mod text_encoding;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -103,6 +107,19 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
     if name == "checked" && !val(element, "__orbe_checked", c)?.is_undefined()
         && !val(element, "__orbe_checked_dirty", c)?.to_boolean() {
         put(element, "__orbe_checked", value.is_some(), c)?;
+    }
+    if val(element, "__orbe_input_value", c)?.is_string()
+        && !val(element, "__orbe_value_dirty", c)?.to_boolean()
+        && matches!(name, "value" | "type")
+    {
+        let new_value = if name == "value" {
+            if let Some(value) = value { forms::sanitize_input_value(element, value, c)? } else { input_value_default(element, c)? }
+        } else if read_attribute(element, "value", c)?.is_none() {
+            input_value_default(element, c)?
+        } else {
+            forms::sanitize_input_value(element, &read_attribute(element, "value", c)?.unwrap_or_default(), c)?
+        };
+        put(element, "__orbe_input_value", js(&new_value), c)?;
     }
     if matches!(name, "checked" | "name" | "type" | "form") && val(element, "__orbe_checked", c)?.to_boolean() {
         sync_radio_group(element, c)?;
@@ -206,9 +223,11 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
         ("readOnly", 2, matches!(tag, "input" | "textarea")),
         ("multiple", 3, matches!(tag, "input" | "select")),
         ("defaultChecked", 4, tag == "input"),
+        ("noValidate", 5, tag == "form"),
+        ("formNoValidate", 6, matches!(tag, "button" | "input")),
     ] {
         if !applies { continue; }
-        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", _ => "checked" };
+        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", 4 => "checked", 5 => "novalidate", _ => "formnovalidate" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             Ok(read_attribute(&element, attribute(*code), c)?.is_some().into())
@@ -228,21 +247,59 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
     Ok(())
 }
 fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
+    let location = val(&c.global_object(), "location", c)?.as_object().ok_or_else(|| error("Location unavailable"))?;
+    let base_url = prop(&location, "href", c)?;
     for (property, attribute, applies) in [
         ("id", "id", true),
         ("className", "class", true),
         ("title", "title", true),
         ("lang", "lang", true),
         ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
+        ("defaultValue", "value", tag == "input"),
+        ("formAction", "formaction", matches!(tag, "button" | "input")),
+        ("formMethod", "formmethod", matches!(tag, "button" | "input")),
+        ("formEnctype", "formenctype", matches!(tag, "button" | "input")),
+        ("formTarget", "formtarget", matches!(tag, "button" | "input")),
         ("placeholder", "placeholder", matches!(tag, "input" | "textarea")),
+        ("type", "type", matches!(tag, "button" | "input")),
         ("htmlFor", "for", tag == "label"),
     ] {
         if !applies { continue; }
         let attribute = attribute.to_owned();
-        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, attribute, c| {
+        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, (attribute, tag, base_url): &(String, String, String), c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
-            Ok(js(&read_attribute(&element, attribute, c)?.unwrap_or_default()))
-        }, attribute.clone());
+            let mut value = read_attribute(&element, attribute, c)?;
+            if value.is_none() {
+                let form_attribute = match attribute.as_str() {
+                    "formaction" => Some("action"), "formmethod" => Some("method"),
+                    "formenctype" => Some("enctype"), "formtarget" => Some("target"), _ => None,
+                };
+                if let (Some(form_attribute), Some(form)) = (form_attribute, val(&element, "form", c)?.as_object()) {
+                    value = read_attribute(&form, form_attribute, c)?;
+                }
+            }
+            let value = if attribute == "formaction" {
+                let raw = value.unwrap_or_else(|| base_url.clone());
+                url::Url::parse(base_url).ok().and_then(|base| base.join(&raw).ok())
+                    .map(|url| url.to_string()).unwrap_or_else(|| base_url.clone())
+            } else if attribute == "formmethod" {
+                match value.unwrap_or_else(|| "get".into()).to_ascii_lowercase().as_str() {
+                    "get" => "get".into(), "post" => "post".into(), "dialog" => "dialog".into(), _ => "get".into(),
+                }
+            } else if attribute == "formenctype" {
+                match value.unwrap_or_else(|| "application/x-www-form-urlencoded".into()).to_ascii_lowercase().as_str() {
+                    "multipart/form-data" => "multipart/form-data".into(), "text/plain" => "text/plain".into(),
+                    "application/x-www-form-urlencoded" => "application/x-www-form-urlencoded".into(),
+                    _ => "application/x-www-form-urlencoded".into(),
+                }
+            } else if attribute == "type" && tag == "input" {
+                forms::input_type(&element, c)?
+            } else if attribute == "type" && tag == "button" {
+                let value = value.unwrap_or_else(|| "submit".into()).to_ascii_lowercase();
+                if matches!(value.as_str(), "submit" | "reset" | "button") { value } else { "submit".into() }
+            } else { value.unwrap_or_default() };
+            Ok(js(&value))
+        }, (attribute.clone(), tag.to_owned(), base_url.clone()));
         let setter = NativeFunction::from_copy_closure_with_captures(|this, args, attribute, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             let value = text(args.first().unwrap_or(&V::undefined()), c)?;
@@ -254,6 +311,37 @@ fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<
             .enumerable(true).configurable(true).build();
         element.define_property_or_throw(JsString::from(property), descriptor, c)?;
     }
+    Ok(())
+}
+fn input_value_default(element: &Obj, c: &mut Ctx) -> JsResult<String> {
+    match forms::input_type(element, c)?.as_str() {
+        "checkbox" | "radio" => Ok("on".into()),
+        "range" => forms::range_default_value(element, c),
+        "color" => Ok("#000000".into()),
+        _ => Ok(String::new()),
+    }
+}
+fn install_input_value(element: &Obj, initial: &str, c: &mut Ctx) -> JsResult<()> {
+    let attribute_value = read_attribute(element, "value", c)?;
+    let value = if !initial.is_empty() { initial.to_owned() }
+        else if let Some(value) = attribute_value { forms::sanitize_input_value(element, &value, c)? }
+        else { input_value_default(element, c)? };
+    put(element, "__orbe_input_value", js(&value), c)?;
+    put(element, "__orbe_value_dirty", false, c)?;
+    let getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        val(&element, "__orbe_input_value", c)
+    });
+    let setter = NativeFunction::from_copy_closure(|this, args, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        let value = text(args.first().unwrap_or(&V::undefined()), c)?;
+        put(&element, "__orbe_input_value", js(&forms::sanitize_input_value(&element, &value, c)?), c)?;
+        put(&element, "__orbe_value_dirty", true, c)?;
+        Ok(V::undefined())
+    });
+    element.define_property_or_throw(JsString::from("value"), PropertyDescriptor::builder()
+        .get(native(c, "get value", getter, false)).set(native(c, "set value", setter, false))
+        .enumerable(true).configurable(true).build(), c)?;
     Ok(())
 }
 fn install_checked_property(element: &Obj, checked: bool, c: &mut Ctx) -> JsResult<()> {
@@ -285,19 +373,41 @@ fn capture_option(value: Option<&V>, c: &mut Ctx) -> JsResult<bool> {
     }
 }
 fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
+    put(o, "__orbe_event_target", true, c)?;
+    put(o, "__orbe_event_type_count", 0, c)?;
     let f = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
-            return Ok(V::undefined());
+            return Err(error("Invalid event target"));
         };
+        if !val(&target, "__orbe_event_target", c)?.to_boolean() { return Err(error("Invalid event target")); }
         let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
-        if !matches!(name.as_str(), "click" | "input" | "change" | "submit" | "load" | "DOMContentLoaded" | "readystatechange") {
-            return Ok(V::undefined());
-        }
-        let key = format!("__orbe_{name}");
+        if name.len() > 256 { return Err(error("Event type too long")); }
+        let key = format!("__orbe_listener_{name}");
         let capture = capture_option(args.get(2), c)?;
+        let options = args.get(2).and_then(V::as_object);
+        let once = if let Some(options) = &options { val(options, "once", c)?.to_boolean() } else { false };
+        let passive = if let Some(options) = &options { val(options, "passive", c)?.to_boolean() } else { false };
+        let signal = if let Some(options) = options {
+            let value = val(&options, "signal", c)?;
+            if value.is_null_or_undefined() { None } else {
+                let signal = value.as_object().ok_or_else(|| error("Invalid AbortSignal"))?;
+                if !val(&signal, "__orbe_signal_brand", c)?.to_boolean() { return Err(error("Invalid AbortSignal")); }
+                if val(&signal, "aborted", c)?.to_boolean() { return Ok(V::undefined()); }
+                let records = val(&signal, "__orbe_abort_records", c)?.as_object()
+                    .and_then(|object| JsArray::from_object(object).ok())
+                    .ok_or_else(|| error("Invalid AbortSignal"))?;
+                if records.length(c)? >= 4096 { return Err(error("Too many abort registrations")); }
+                Some(records)
+            }
+        } else { None };
+        if val(&target, &key, c)?.is_undefined() {
+            let count = val(&target, "__orbe_event_type_count", c)?.to_u32(c)?;
+            if count >= 128 { return Err(error("Too many event types")); }
+            put(&target, "__orbe_event_type_count", count + 1, c)?;
+        }
         let list = val(&target, &key, c)?
             .as_object()
             .and_then(|o| JsArray::from_object(o).ok())
@@ -316,14 +426,6 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             }
         }
         if active.len() < 40 {
-            let once = if let Some(options) = args.get(2).and_then(V::as_object) {
-                val(&options, "once", c)?.to_boolean()
-            } else {
-                false
-            };
-            let passive = if let Some(options) = args.get(2).and_then(V::as_object) {
-                val(&options, "passive", c)?.to_boolean()
-            } else { false };
             let record = obj(c);
             put(&record, "handler", handler.clone(), c)?;
             put(&record, "once", once, c)?;
@@ -331,6 +433,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             put(&record, "capture", capture, c)?;
             put(&record, "removed", false, c)?;
             put(&record, "attribute", false, c)?;
+            if let Some(signal) = signal { signal.push(record.clone(), c)?; }
             active.push(record.into());
             put(&target, &key, JsArray::from_iter(active, c), c)?
         }
@@ -344,14 +447,15 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
     )?;
     let remove = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
-            return Ok(V::undefined());
+            return Err(error("Invalid event target"));
         };
+        if !val(&target, "__orbe_event_target", c)?.to_boolean() { return Err(error("Invalid event target")); }
         let Some(handler) = args.get(1).filter(|value| value.is_object()) else {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
         let capture = capture_option(args.get(2), c)?;
-        let key = format!("__orbe_{name}");
+        let key = format!("__orbe_listener_{name}");
         if let Some(list) = val(&target, &key, c)?.as_object() {
             let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
             for i in 0..count {
@@ -372,11 +476,11 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         native(c, "removeEventListener", remove, false),
         c,
     )?;
-    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6)] {
-        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", _ => "change" };
+    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6), ("abort", 7), ("reset", 8)] {
+        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", 6 => "change", 7 => "abort", _ => "reset" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
-            let key = format!("__orbe_{}", event_name(*code));
+            let key = format!("__orbe_listener_{}", event_name(*code));
             if let Some(list) = val(&target, &key, c)?.as_object() {
                 let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
                 for i in 0..count {
@@ -391,7 +495,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         }, code);
         let setter = NativeFunction::from_copy_closure_with_captures(move |this, args, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
-            let key = format!("__orbe_{}", event_name(*code));
+            let key = format!("__orbe_listener_{}", event_name(*code));
             let list = val(&target, &key, c)?.as_object().and_then(|o| JsArray::from_object(o).ok())
                 .map_or_else(|| JsArray::new(c), Ok)?;
             let handler = args.first().and_then(V::as_callable);
@@ -433,12 +537,24 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
 }
 fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     let e = obj(c);
+    if let Some(prototype) = val(&c.global_object(), "__orbe_event_prototype", c)?.as_object() {
+        e.set_prototype(Some(prototype));
+    }
+    put(&e, "__orbe_event_brand", true, c)?;
+    put(&e, "__orbe_dispatching", true, c)?;
+    put(&e, "__orbe_trusted", true, c)?;
+    let trusted_getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let event = this.as_object().ok_or_else(|| error("Invalid event receiver"))?;
+        val(&event, "__orbe_trusted", c)
+    });
+    e.define_property_or_throw(JsString::from("isTrusted"), PropertyDescriptor::builder()
+        .get(native(c, "get isTrusted", trusted_getter, false)).enumerable(true).configurable(false).build(), c)?;
     put(&e, "type", js(kind), c)?;
     put(&e, "target", target.clone(), c)?;
     put(&e, "currentTarget", V::null(), c)?;
     put(&e, "eventPhase", 0, c)?;
-    put(&e, "bubbles", matches!(kind, "click" | "input" | "change" | "submit" | "DOMContentLoaded"), c)?;
-    put(&e, "cancelable", matches!(kind, "click" | "submit"), c)?;
+    put(&e, "bubbles", matches!(kind, "click" | "input" | "change" | "submit" | "reset" | "DOMContentLoaded"), c)?;
+    put(&e, "cancelable", matches!(kind, "click" | "submit" | "reset"), c)?;
     put(&e, "__orbe_default_prevented", false, c)?;
     let default_getter = NativeFunction::from_copy_closure(|this, _, c| {
         let event = this.as_object().ok_or_else(|| error("Invalid event receiver"))?;
@@ -471,11 +587,19 @@ fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     put(&e, "preventDefault", native(c, "preventDefault", prevent, false), c)?;
     Ok(e)
 }
+fn finish_event(event: &Obj, c: &mut Ctx) -> JsResult<()> {
+    put(event, "currentTarget", V::null(), c)?;
+    put(event, "eventPhase", 0, c)?;
+    put(event, "__orbe_dispatching", false, c)?;
+    put(event, "__orbe_stopped", false, c)?;
+    put(event, "__orbe_immediate", false, c)?;
+    Ok(())
+}
 fn dispatch(o: &Obj, kind: &str, e: &Obj, capture: bool, phase: i32, c: &mut Ctx) -> JsResult<usize> {
     put(&e, "currentTarget", o.clone(), c)?;
     put(&e, "eventPhase", phase, c)?;
     let mut records = vec![];
-    if let Some(list) = val(o, &format!("__orbe_{kind}"), c)?.as_object() {
+    if let Some(list) = val(o, &format!("__orbe_listener_{kind}"), c)?.as_object() {
         let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
         for n in 0..count {
             if let Some(record) = list.get(n, c)?.as_object() {
@@ -528,8 +652,7 @@ fn change_ready_state(doc: &Obj, global: &Obj, state: &str, c: &mut Ctx) -> JsRe
             errors += dispatch(doc, "readystatechange", &event, false, 2, c).unwrap_or(1);
         }
     }
-    put(&event, "currentTarget", V::null(), c)?;
-    put(&event, "eventPhase", 0, c)?;
+    finish_event(&event, c)?;
     Ok(errors)
 }
 struct SimpleSelector<'a> {
@@ -910,6 +1033,7 @@ fn selectors(doc: &Obj, els: &[Obj], parents: &[Option<usize>], previous: &[Opti
 struct Dom {
     c: Ctx,
     doc: Obj,
+    timers: Obj,
     els: Vec<Obj>,
     previous: Vec<Element>,
     styles: Vec<(String, String)>,
@@ -982,8 +1106,11 @@ impl Dom {
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
+        text_encoding::install(c, &global)?;
         let search_params_api = search_params::install(c, &global)?;
         web_url::install(c, &global, search_params_api)?;
+        let timers = timers::install(c, &global)?;
+        microtasks::install(c, &global)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let token_list_factory = c.eval(Source::from_bytes(include_str!("token_list.js")))?;
         let mut els = Vec::new();
@@ -999,8 +1126,12 @@ impl Dom {
                 put(&e, name, js(s), c)?
             }
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
-            if let Some(checked) = data.checked { install_checked_property(&e, checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
+            if data.tag == "input" {
+                let checked = data.checked.unwrap_or(read_attribute(&e, "checked", c)?.is_some());
+                install_checked_property(&e, checked, c)?;
+            }
+            if data.tag == "input" { install_input_value(&e, &data.value, c)?; }
             install_form_booleans(&e, &data.tag, c)?;
             install_reflected_strings(&e, &data.tag, c)?;
             let dataset = dataset_factory.as_callable().ok_or_else(|| error("Dataset factory unavailable"))?
@@ -1044,7 +1175,8 @@ impl Dom {
         selectors(&doc, &els, &parents, &previous, &adjacent, c)?;
         element_selector_methods(&els, &parents, &previous, &adjacent, c)?;
         let tags: Vec<_> = page.elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
-        forms::install(&doc, &els, &parents, &tags, c)?;
+        forms::install(&doc, &els, &page.elements, &parents, &tags, c)?;
+        events::install(&doc, &els, &parents, c)?;
         let mut errors = 0;
         for script in page.scripts {
             if c.eval(Source::from_bytes(&script)).is_err() {
@@ -1091,8 +1223,7 @@ impl Dom {
         if !val(&ready, "__orbe_stopped", c)?.to_boolean() {
             errors += dispatch(&global, "DOMContentLoaded", &ready, false, 3, c).unwrap_or(1);
         }
-        put(&ready, "currentTarget", V::null(), c)?;
-        put(&ready, "eventPhase", 0, c)?;
+        finish_event(&ready, c)?;
         if c.run_jobs().is_err() { errors += 1; }
         errors += change_ready_state(&doc, &global, "complete", c)?;
         if c.run_jobs().is_err() { errors += 1; }
@@ -1101,8 +1232,7 @@ impl Dom {
         if !val(&load, "__orbe_immediate", c)?.to_boolean() {
             errors += dispatch(&global, "load", &load, false, 2, c).unwrap_or(1);
         }
-        put(&load, "currentTarget", V::null(), c)?;
-        put(&load, "eventPhase", 0, c)?;
+        finish_event(&load, c)?;
         if c.run_jobs().is_err() {
             errors += 1
         }
@@ -1110,6 +1240,7 @@ impl Dom {
             styles: vec![Default::default(); els.len()],
             c: context,
             doc,
+            timers,
             els,
             previous: page.elements,
             title: page.title,
@@ -1124,6 +1255,23 @@ impl Dom {
         let mut errors = 0;
         let mut default_prevented = false;
         if let Some(target) = path.first().and_then(|&id| self.els.get(id)) {
+            if kind == "submit" {
+                let form_index = path[0];
+                let no_validate = val(target, "noValidate", &mut self.c)?.to_boolean()
+                    || submitter.and_then(|index| self.els.get(index))
+                        .is_some_and(|button| val(button, "formNoValidate", &mut self.c).is_ok_and(|value| value.to_boolean()));
+                if self.previous.get(form_index).is_some_and(|element| element.tag.eq_ignore_ascii_case("form"))
+                    && !no_validate {
+                    let check = val(target, "checkValidity", &mut self.c)?;
+                    if let Some(check) = check.as_callable() {
+                        if !check.call(&target.clone().into(), &[], &mut self.c)?.to_boolean() {
+                            let mut reply = self.changes(0)?;
+                            reply.default_prevented = true;
+                            return Ok(reply);
+                        }
+                    }
+                }
+            }
             let event = make_event(kind, target, &mut self.c)?;
             if kind == "submit" {
                 let submitter = submitter.and_then(|index| self.els.get(index))
@@ -1151,8 +1299,7 @@ impl Dom {
                     if val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() { break; }
                 }
             }
-            put(&event, "currentTarget", V::null(), &mut self.c)?;
-            put(&event, "eventPhase", 0, &mut self.c)?;
+            finish_event(&event, &mut self.c)?;
             default_prevented = val(&event, "__orbe_default_prevented", &mut self.c)?.to_boolean();
             if self.c.run_jobs().is_err() {
                 errors += 1
@@ -1203,17 +1350,50 @@ impl Dom {
                 }
             }
         }
+        if !reply.default_prevented {
+            if let Some(&index) = path.first() {
+                if let Some(target) = self.els.get(index) {
+                    let tag = self.previous.get(index).map(|element| element.tag.to_ascii_lowercase()).unwrap_or_default();
+                    let kind = if tag == "input" { forms::input_type(target, &mut self.c)? }
+                        else if tag == "button" { read_attribute(target, "type", &mut self.c)?.unwrap_or_else(|| "submit".into()).to_ascii_lowercase() }
+                        else { String::new() };
+                    if matches!(tag.as_str(), "input" | "button") && kind == "reset" {
+                        if let Some(form) = val(target, "form", &mut self.c)?.as_object() {
+                            if let Some(reset) = val(&form, "reset", &mut self.c)?.as_callable() {
+                                reset.call(&V::from(form.clone()), &[], &mut self.c)?;
+                                let reset_changes = self.changes(0)?;
+                                if reset_changes.title.is_some() { reply.title = reset_changes.title; }
+                                reply.errors += reset_changes.errors;
+                                reply.patches.extend(reset_changes.patches);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if changed_target && !reply.default_prevented {
             for kind in ["input", "change"] {
                 let next = self.event(kind, path.clone())?;
                 if next.title.is_some() { reply.title = next.title; }
                 reply.errors += next.errors;
                 reply.patches.extend(next.patches);
+                reply.timer_delay_ms = next.timer_delay_ms;
             }
         }
         Ok(reply)
     }
     fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>, submitter: Option<usize>) -> JsResult<Reply> {
+        if kind == "input" {
+            for (index, _) in &values {
+                if let Some(element) = self.els.get(*index) {
+                    put(element, "__orbe_user_edited", true, &mut self.c)?;
+                }
+            }
+        }
+        self.sync_values(values, checks)?;
+        self.event_with_submitter(kind, path, submitter)
+    }
+    fn sync_values(&mut self, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<()> {
         for (index, value) in values {
             if let Some(element) = self.els.get(index) {
                 put(element, "value", js(&value), &mut self.c)?;
@@ -1226,14 +1406,35 @@ impl Dom {
                 self.previous[index].checked = Some(checked);
             }
         }
-        self.event_with_submitter(kind, path, submitter)
+        Ok(())
+    }
+    fn timer_tick(&mut self, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>) -> JsResult<Reply> {
+        self.sync_values(values, checks)?;
+        let mut errors = usize::from(timers::run_one(&self.timers, &mut self.c).is_err());
+        if self.c.run_jobs().is_err() { errors += 1; }
+        self.changes(errors)
     }
     fn changes(&mut self, errors: usize) -> JsResult<Reply> {
         let c = &mut self.c;
         let mut reply = Reply {
-            errors,
+            errors: errors.saturating_add(microtasks::take_errors(c)?),
+            timer_delay_ms: timers::next_delay(&self.timers, c)?,
             ..Default::default()
         };
+        if let Some(submission) = val(&self.doc, "__orbe_pending_submission", c)?.as_object()
+            .and_then(|object| JsArray::from_object(object).ok()) {
+            if submission.length(c)? >= 3 {
+                let form = submission.get(0, c)?.to_u32(c)? as usize;
+                let submitter = submission.get(1, c)?;
+                let canceled = submission.get(2, c)?.to_boolean();
+                reply.submission = Some(Submission {
+                    form,
+                    submitter: if submitter.is_null() || submitter.is_undefined() { None } else { Some(submitter.to_u32(c)? as usize) },
+                    canceled,
+                });
+            }
+            put(&self.doc, "__orbe_pending_submission", V::undefined(), c)?;
+        }
         let title = prop(&self.doc, "title", c)?;
         if title != self.title {
             self.title = title.chars().take(160).collect();
@@ -1448,6 +1649,11 @@ fn main() {
             Input::ChangeWithValues { path, values, checks, sequence } => {
                 if let Some(dom) = state.as_mut() {
                     dom.event_with_values("change", path, values, checks, None).map(|mut reply| { reply.sequence = sequence; reply })
+                } else { break; }
+            }
+            Input::TimerTick { values, checks, sequence } => {
+                if let Some(dom) = state.as_mut() {
+                    dom.timer_tick(values, checks).map(|mut reply| { reply.sequence = sequence; reply })
                 } else { break; }
             }
             Input::SubmitWithValues { path, values, checks, sequence, submitter } => {
@@ -1718,6 +1924,68 @@ mod tests {
         assert!(patch.attributes.contains(&("lang".into(), Some("pt-BR".into()))));
     }
     #[test]
+    fn input_value_and_default_value_track_dirty_state() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "field".into(),
+                    attributes: vec![("value".into(), "initial".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "clean".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const e = document.getElementById('field');
+                if (e.value !== 'initial' || e.defaultValue !== 'initial') throw Error('initial');
+                e.defaultValue = 'base';
+                if (e.value !== 'base' || e.defaultValue !== 'base') throw Error('default before edit');
+                e.value = 'user';
+                e.defaultValue = 'next';
+                if (e.value !== 'user' || e.defaultValue !== 'next') throw Error('dirty default write');
+                e.setAttribute('value', 'last');
+                if (e.value !== 'user' || e.defaultValue !== 'last') throw Error('dirty attribute write');
+                e.value = 7;
+                if (e.value !== '7') throw Error('DOMString value');
+                const clean = document.getElementById('clean');
+                clean.setAttribute('value', 'attribute');
+                if (clean.value !== 'attribute' || clean.defaultValue !== 'attribute') throw Error('clean attribute');
+                clean.removeAttribute('value');
+                if (clean.value !== '') throw Error('clean remove');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches[0].attributes.contains(&("value".into(), Some("last".into()))));
+    }
+    #[test]
+    fn input_value_sanitization_follows_type() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "color".into(), attributes: vec![("type".into(), "color".into()), ("value".into(), "#A0b1C2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date".into(), attributes: vec![("type".into(), "date".into()), ("value".into(), "2023-02-29".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range".into(), attributes: vec![("type".into(), "range".into()), ("min".into(), "10".into()), ("max".into(), "20".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "type-change".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const number = document.getElementById('number'), color = document.getElementById('color');
+                const date = document.getElementById('date'), range = document.getElementById('range');
+                const typeChange = document.getElementById('type-change');
+                if (color.value !== '#a0b1c2' || color.defaultValue !== '#A0b1C2') throw Error('color normalization');
+                if (date.value !== '' || date.defaultValue !== '2023-02-29') throw Error('date invalid');
+                if (range.value !== '15') throw Error('range default');
+                number.value = 'not a number';
+                if (number.value !== '') throw Error('number setter');
+                number.value = '12.5';
+                if (number.value !== '12.5') throw Error('number valid');
+                typeChange.type = 'text'; typeChange.defaultValue = 'not numeric';
+                typeChange.type = 'number';
+                if (typeChange.value !== '' || typeChange.defaultValue !== 'not numeric') throw Error('type change sanitization');
+                range.value = '99';
+                if (range.value !== '20') throw Error('range clamp');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
     fn dataset_reflects_data_attributes_and_enumerates_names() {
         let (_, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
@@ -1800,9 +2068,15 @@ mod tests {
             elements: vec![
                 Element { tag: "input".into(), id: "field".into(), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
                 Element { tag: "div".into(), id: "other".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), attributes: vec![("type".into(), "nonsense".into())], ..Default::default() },
             ],
             scripts: vec![r#"
-                const field = document.getElementById('field');
+                const field = document.getElementById('field'), send = document.getElementById('send');
+                if (field.type !== 'text' || send.type !== 'submit') throw Error('type defaults');
+                field.type = 'NUMBER'; send.type = 'reset';
+                if (field.type !== 'number' || send.type !== 'reset') throw Error('type reflection');
+                field.type = 'unknown'; send.setAttribute('type', 'unknown');
+                if (field.type !== 'text' || send.type !== 'submit') throw Error('type fallback');
                 if (!field.disabled || field.required || field.readOnly || field.multiple) throw Error('initial');
                 field.disabled = false; field.required = true; field.readOnly = true; field.multiple = true;
                 if (field.hasAttribute('disabled') || !field.matches('[required][readonly][multiple]')) throw Error('set');
@@ -1856,6 +2130,86 @@ mod tests {
         assert_eq!(reply.errors, 0);
     }
     #[test]
+    fn form_reset_restores_defaults_and_can_be_canceled() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "text".into(), parent: Some(0), value: "edited".into(), attributes: vec![("value".into(), "original".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "check".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "checkbox".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), value: "changed".into(), attributes: vec![("form".into(), "f".into()), ("value".into(), "outside".into())], ..Default::default() },
+                Element { tag: "textarea".into(), id: "area".into(), parent: Some(0), text: "default text".into(), value: "edited text".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), text = document.getElementById('text');
+                const check = document.getElementById('check'), external = document.getElementById('external');
+                const area = document.getElementById('area');
+                const events = [];
+                document.addEventListener('reset', event => {
+                    if (event.target !== form || !event.bubbles || !event.cancelable) throw Error('reset event');
+                    events.push('document');
+                });
+                form.addEventListener('reset', () => events.push('form'));
+                if (form.reset() !== undefined) throw Error('return value');
+                if (text.value !== 'original' || !check.checked || external.value !== 'outside' || area.value !== 'default text') throw Error('restore');
+                if (events.join(',') !== 'form,document') throw Error('event path');
+                text.value = 'keep'; area.value = 'keep area';
+                form.addEventListener('reset', event => event.preventDefault(), { once: true });
+                form.reset();
+                if (text.value !== 'keep' || area.value !== 'keep area') throw Error('cancel');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn reset_button_click_runs_cancellable_form_reset() {
+        let (mut dom, _) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "field".into(), parent: Some(0), value: "changed".into(), attributes: vec![("value".into(), "base".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "reset".into(), parent: Some(0), attributes: vec![("type".into(), "reset".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "cancel".into(), parent: Some(0), attributes: vec![("type".into(), "reset".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                document.getElementById('cancel').addEventListener('click', event => event.preventDefault());
+            "#.into()],
+        }).unwrap();
+        let reset = dom.click_with_values(vec![2, 0], vec![], vec![]).unwrap();
+        assert!(!reset.default_prevented);
+        assert_eq!(val(&dom.els[1], "value", &mut dom.c).unwrap().as_string().unwrap().to_std_string_escaped(), "base");
+        dom.c.eval(Source::from_bytes("document.getElementById('field').value = 'keep';")).unwrap();
+        let canceled = dom.click_with_values(vec![3, 0], vec![], vec![]).unwrap();
+        assert!(canceled.default_prevented);
+        assert_eq!(val(&dom.els[1], "value", &mut dom.c).unwrap().as_string().unwrap().to_std_string_escaped(), "keep");
+    }
+    #[test]
+    fn request_submit_validates_and_preserves_submitter() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "required".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "bypass".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into()), ("formnovalidate".into(), "".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), send = document.getElementById('send');
+                const bypass = document.getElementById('bypass'), events = [];
+                form.addEventListener('submit', event => { events.push(event.submitter ? event.submitter.id : 'none'); event.preventDefault(); });
+                form.requestSubmit(); form.requestSubmit(send);
+                if (events.length !== 0) throw Error('invalid request submitted');
+                if (form.requestSubmit(bypass) !== undefined || events.join(',') !== 'bypass') throw Error('bypass submitter');
+                form.submit();
+                if (events.join(',') !== 'bypass') throw Error('submit method event');
+                try { form.requestSubmit(document.getElementById('required')); throw Error('accepted invalid submitter'); }
+                catch (error) { if (error.message === 'accepted invalid submitter') throw error; }
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.submission.is_some_and(|submission| submission.form == 0 && submission.submitter.is_none() && !submission.canceled));
+    }
+    #[test]
     fn form_duplicate_names_expose_live_radio_node_list() {
         let (_, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
@@ -1881,6 +2235,48 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert!(reply.patches.iter().any(|p| p.index == 1 && p.checked == Some(false)));
         assert!(reply.patches.iter().any(|p| p.index == 2 && p.checked == Some(true)));
+    }
+    #[test]
+    fn form_data_builds_and_mutates_string_entries() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), parent: Some(0), value: "one".into(), attributes: vec![("name".into(), "item".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "unchecked".into(), parent: Some(0), value: "no".into(), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "flag".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "checked".into(), parent: Some(0), value: "yes".into(), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "flag".into())], checked: Some(true), ..Default::default() },
+                Element { tag: "input".into(), id: "disabled".into(), parent: Some(0), value: "skip".into(), attributes: vec![("name".into(), "disabled".into()), ("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "textarea".into(), id: "note".into(), parent: Some(0), value: "memo".into(), attributes: vec![("name".into(), "note".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), parent: Some(0), value: "go".into(), attributes: vec![("name".into(), "action".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), value: "out".into(), attributes: vec![("form".into(), "f".into()), ("name".into(), "external".into())], ..Default::default() },
+                Element { tag: "fieldset".into(), parent: Some(0), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(8), ..Default::default() },
+                Element { tag: "input".into(), id: "legend-control".into(), parent: Some(9), value: "keep".into(), attributes: vec![("name".into(), "legend".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fieldset-control".into(), parent: Some(8), value: "skip".into(), attributes: vec![("name".into(), "fieldset".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "default-checkbox".into(), parent: Some(0), checked: Some(true), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "defaultFlag".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), send = document.getElementById('send');
+                const data = new FormData(form, send);
+                if (Object.prototype.toString.call(data) !== '[object FormData]' ||
+                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go,external=out,legend=keep,defaultFlag=on' ||
+                    document.getElementById('default-checkbox').value !== 'on') throw Error('construct entries');
+                const withoutSubmitter = new FormData(form);
+                if (withoutSubmitter.has('action') || withoutSubmitter.get('disabled') !== null || withoutSubmitter.get('fieldset') !== null ||
+                    withoutSubmitter.get('external') !== 'out' || withoutSubmitter.get('legend') !== 'keep') throw Error('successful controls');
+                data.append('item', 2);
+                if (data.get('item') !== 'one' || data.getAll('item').join(',') !== 'one,2') throw Error('append and get');
+                data.set('item', 'updated');
+                if (data.getAll('item').join(',') !== 'updated') throw Error('set replaces duplicates');
+                let visited = [];
+                data.forEach((value, name, owner) => { if (owner !== data) throw Error('forEach owner'); visited.push(name + ':' + value); });
+                if (!visited.includes('item:updated')) throw Error('forEach');
+                data.delete('flag'); if (data.has('flag')) throw Error('delete');
+                document.title = 'formdata';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("formdata"));
     }
     #[test]
     fn checked_radio_updates_group_without_dirtying_other_radios() {
@@ -1913,6 +2309,175 @@ mod tests {
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn required_controls_custom_validity_and_form_checks() {
+        let (mut dom, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "text".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "check".into(), parent: Some(0), attributes: vec![("type".into(), "checkbox".into()), ("required".into(), "".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "radio-a".into(), parent: Some(0), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into()), ("required".into(), "".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "radio-b".into(), parent: Some(0), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into())], checked: Some(true), ..Default::default() },
+                Element { tag: "button".into(), id: "bypass".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into()), ("formnovalidate".into(), "".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f');
+                const text = document.getElementById('text'), check = document.getElementById('check');
+                const a = document.getElementById('radio-a'), b = document.getElementById('radio-b');
+                const savedValidity = text.validity;
+                let invalid = 0, captured = 0;
+                text.addEventListener('invalid', event => { invalid++; if (event.bubbles || event.target !== text) throw Error('invalid event'); });
+                form.addEventListener('invalid', event => { captured++; if (event.target !== text || event.eventPhase !== Event.CAPTURING_PHASE) throw Error('invalid capture'); }, true);
+                if (!text.willValidate || text.validity.valid || !text.validity.valueMissing || !text.validationMessage) throw Error('required text');
+                if (text.checkValidity() || invalid !== 1 || captured !== 1) throw Error('checkValidity event');
+                text.setCustomValidity('custom'); text.value = 'done';
+                if (text.validity.valid || !text.validity.customError || text.validationMessage !== 'custom' || savedValidity.valueMissing) throw Error('custom invalid');
+                text.setCustomValidity(''); if (!text.checkValidity()) throw Error('custom clear');
+                if (check.checkValidity() || !check.validity.valueMissing || form.checkValidity()) throw Error('required checkbox');
+                check.checked = true; if (!check.checkValidity()) throw Error('checkbox checked');
+                if (!a.validity.valid || !b.validity.valid) throw Error('radio group checked');
+                b.checked = false; if (!a.validity.valueMissing || !b.validity.valueMissing) throw Error('radio group missing');
+                b.checked = true; if (!form.reportValidity()) throw Error('form report');
+                text.value = '';
+                b.name = 'other';
+                if (!a.validity.valueMissing || b.validity.valueMissing) throw Error('radio group follows name mutation');
+                form.addEventListener('submit', () => { document.title = 'invalid form submitted'; });
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let submit = dom.event("submit", vec![0]).unwrap();
+        assert!(submit.default_prevented);
+        assert!(submit.title.is_none());
+        let bypass = dom.event_with_submitter("submit", vec![0], Some(5)).unwrap();
+        assert!(!bypass.default_prevented);
+        assert_eq!(bypass.title.as_deref(), Some("invalid form submitted"));
+    }
+    #[test]
+    fn validation_excludes_disabled_fieldsets_except_first_legend_and_readonly_text() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "fieldset".into(), id: "disabled".into(), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(0), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), parent: Some(1), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "outside".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "fieldset".into(), id: "active".into(), ..Default::default() },
+                Element { tag: "fieldset".into(), id: "nested-disabled".into(), parent: Some(4), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "legend".into(), parent: Some(5), ..Default::default() },
+                Element { tag: "input".into(), id: "nested-first".into(), parent: Some(6), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "nested-outside".into(), parent: Some(5), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-text".into(), attributes: vec![("readonly".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-checkbox".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "checkbox".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-number".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-date".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "date".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fallback-readonly".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "not-a-type".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fallback-pattern".into(), value: "abc".into(), attributes: vec![("type".into(), "not-a-type".into()), ("pattern".into(), "[0-9]+".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "submit-button".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "plain-button".into(), attributes: vec![("type".into(), "button".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "reset-button".into(), attributes: vec![("type".into(), "reset".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const first = document.getElementById('first'), outside = document.getElementById('outside');
+                const nestedFirst = document.getElementById('nested-first'), nestedOutside = document.getElementById('nested-outside');
+                if (!first.willValidate || first.validity.valid || !first.validity.valueMissing) throw Error('first legend participates');
+                if (outside.willValidate || !outside.validity.valid || !outside.checkValidity()) throw Error('disabled fieldset excludes control');
+                if (!nestedFirst.willValidate || nestedOutside.willValidate) throw Error('nested first legend exception');
+                if (document.getElementById('readonly-text').willValidate) throw Error('readonly text excluded');
+                if (!document.getElementById('readonly-checkbox').willValidate) throw Error('readonly checkbox participates');
+                if (!document.getElementById('readonly-number').willValidate || !document.getElementById('readonly-date').willValidate) throw Error('readonly does not apply to other types');
+                if (document.getElementById('fallback-readonly').willValidate || !document.getElementById('fallback-pattern').validity.patternMismatch) throw Error('invalid type falls back to text');
+                if (!document.getElementById('submit-button').willValidate || document.getElementById('plain-button').willValidate || document.getElementById('reset-button').willValidate) throw Error('only submit buttons validate');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn email_url_length_and_number_constraints_update_validity() {
+        let (mut dom, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "email".into(), parent: Some(0), value: "bad".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "emails".into(), parent: Some(0), value: "a@example.org, bad".into(), attributes: vec![("type".into(), "email".into()), ("multiple".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "url".into(), parent: Some(0), value: "not a URL".into(), attributes: vec![("type".into(), "url".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "long".into(), parent: Some(0), value: "abcde".into(), attributes: vec![("type".into(), "text".into()), ("maxlength".into(), "4".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "short".into(), parent: Some(0), value: "ab".into(), attributes: vec![("type".into(), "text".into()), ("minlength".into(), "3".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "step".into(), parent: Some(0), value: "4".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "1".into()), ("max".into(), "5".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "under".into(), parent: Some(0), value: "5".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "10".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "required-range".into(), parent: Some(0), attributes: vec![("type".into(), "range".into()), ("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "required-color".into(), parent: Some(0), attributes: vec![("type".into(), "color".into()), ("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-clamp".into(), parent: Some(0), value: "150".into(), attributes: vec![("type".into(), "range".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "range".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-default".into(), parent: Some(0), attributes: vec![("type".into(), "range".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range-midpoint".into(), parent: Some(0), attributes: vec![("type".into(), "range".into()), ("min".into(), "2".into()), ("max".into(), "8".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-step".into(), parent: Some(0), value: "2024-02-29".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into()), ("max".into(), "2024-03-02".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-under".into(), parent: Some(0), value: "2024-02-27".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-invalid".into(), parent: Some(0), value: "2023-02-29".into(), attributes: vec![("type".into(), "date".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "time-step".into(), parent: Some(0), value: "12:20".into(), attributes: vec![("type".into(), "time".into()), ("min".into(), "12:00".into()), ("max".into(), "13:00".into()), ("step".into(), "900".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "time-under".into(), parent: Some(0), value: "11:59".into(), attributes: vec![("type".into(), "time".into()), ("min".into(), "12:00".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "time-invalid".into(), parent: Some(0), value: "24:00".into(), attributes: vec![("type".into(), "time".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "month-step".into(), parent: Some(0), value: "2024-04".into(), attributes: vec![("type".into(), "month".into()), ("min".into(), "2024-01".into()), ("max".into(), "2024-06".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "month-invalid".into(), parent: Some(0), value: "2024-13".into(), attributes: vec![("type".into(), "month".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "datetime-step".into(), parent: Some(0), value: "2024-03-01T12:20".into(), attributes: vec![("type".into(), "datetime-local".into()), ("min".into(), "2024-03-01T12:00".into()), ("max".into(), "2024-03-01T13:00".into()), ("step".into(), "900".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "week-step".into(), parent: Some(0), value: "2020-W02".into(), attributes: vec![("type".into(), "week".into()), ("min".into(), "2020-W01".into()), ("max".into(), "2020-W53".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "week-53".into(), parent: Some(0), value: "2020-W53".into(), attributes: vec![("type".into(), "week".into()), ("min".into(), "2020-W01".into()), ("max".into(), "2020-W53".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "week-invalid".into(), parent: Some(0), value: "2021-W53".into(), attributes: vec![("type".into(), "week".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "pattern".into(), parent: Some(0), value: "abc".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[A-Z]{3}".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "invalid-pattern".into(), parent: Some(0), value: "anything".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "email-spaces".into(), parent: Some(0), value: " \tme@example.org\r ".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "email-ascii-blank".into(), parent: Some(0), value: " \t\r\n".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const email = document.getElementById('email'), emails = document.getElementById('emails');
+                const url = document.getElementById('url'), long = document.getElementById('long'), short = document.getElementById('short');
+                const step = document.getElementById('step'), under = document.getElementById('under'), bad = document.getElementById('bad');
+                const range = document.getElementById('required-range'), color = document.getElementById('required-color');
+                const rangeClamp = document.getElementById('range-clamp'), rangeBad = document.getElementById('range-bad');
+                const rangeDefault = document.getElementById('range-default'), rangeMidpoint = document.getElementById('range-midpoint');
+                const dateStep = document.getElementById('date-step'), dateUnder = document.getElementById('date-under');
+                const dateInvalid = document.getElementById('date-invalid');
+                const timeStep = document.getElementById('time-step'), timeUnder = document.getElementById('time-under');
+                const timeInvalid = document.getElementById('time-invalid');
+                const monthStep = document.getElementById('month-step'), monthInvalid = document.getElementById('month-invalid');
+                const datetimeStep = document.getElementById('datetime-step');
+                const weekStep = document.getElementById('week-step'), week53 = document.getElementById('week-53');
+                const weekInvalid = document.getElementById('week-invalid');
+                const emailSpaces = document.getElementById('email-spaces'), emailBlank = document.getElementById('email-ascii-blank');
+                const pattern = document.getElementById('pattern'), invalidPattern = document.getElementById('invalid-pattern');
+                if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
+                if (!emailSpaces.validity.valid || !emailBlank.validity.valid) throw Error('email whitespace sanitization');
+                emails.value = 'a@example.org, b@example.org';
+                if (emails.validity.typeMismatch) throw Error('multiple emails');
+                email.value = 'me@example.org'; url.value = 'https://example.org/path';
+                if (!email.validity.valid || !url.validity.valid) throw Error('valid types');
+                if (long.validity.tooLong || short.validity.tooShort) throw Error('script assigned length');
+                if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
+                if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing || color.value !== '#000000') throw Error('required is inapplicable to range and color');
+                if (!rangeClamp.validity.valid || !rangeBad.validity.valid) throw Error('range value sanitization');
+                if (rangeDefault.value !== '50' || rangeMidpoint.value !== '6') throw Error('range default midpoint');
+                if (!dateStep.validity.stepMismatch || !dateUnder.validity.rangeUnderflow || !dateInvalid.validity.badInput) throw Error('date constraints');
+                if (!timeStep.validity.stepMismatch || !timeUnder.validity.rangeUnderflow || !timeInvalid.validity.badInput) throw Error('time constraints');
+                if (!monthStep.validity.stepMismatch || !monthInvalid.validity.badInput || !datetimeStep.validity.stepMismatch) throw Error('month and datetime constraints');
+                if (!weekStep.validity.stepMismatch || !week53.validity.valid || !weekInvalid.validity.badInput) throw Error('week constraints');
+                if (!pattern.validity.patternMismatch || !invalidPattern.validity.valid) throw Error('pattern');
+                pattern.value = 'ABC'; if (!pattern.validity.valid) throw Error('pattern match');
+                pattern.value = 'ABC\n'; if (!pattern.validity.patternMismatch) throw Error('pattern end anchor');
+                document.title = 'constraints';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("constraints"));
+        for (index, value) in [(4, "abcde"), (5, "ab")] {
+            let input = dom.event_with_values("input", vec![index], vec![(index, value.into())], vec![], None).unwrap();
+            assert_eq!(input.errors, 0);
+        }
+        let long_validity = val(&dom.els[4], "validity", &mut dom.c).unwrap().as_object().unwrap();
+        let short_validity = val(&dom.els[5], "validity", &mut dom.c).unwrap().as_object().unwrap();
+        assert!(val(&long_validity, "tooLong", &mut dom.c).unwrap().to_boolean());
+        assert!(val(&short_validity, "tooShort", &mut dom.c).unwrap().to_boolean());
     }
     #[test]
     fn canceled_radio_click_restores_group_and_preserves_other_changes() {
@@ -2164,6 +2729,143 @@ mod tests {
             let p = d.click(vec![0]).unwrap();
             assert_eq!(p.patches[0].text.as_deref(), Some(expected))
         }
+    }
+    #[test]
+    fn synthetic_events_capture_bubble_cancel_and_reuse() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "section".into(), id: "root".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "target".into(), parent: Some(0), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const root = document.getElementById('root'), target = document.getElementById('target');
+                const order = [], detail = {answer: 42};
+                window.addEventListener('custom', e => order.push('window-capture:' + e.eventPhase), true);
+                document.addEventListener('custom', e => order.push('document-capture:' + e.eventPhase), true);
+                root.addEventListener('custom', e => order.push('root-capture:' + e.eventPhase), true);
+                target.addEventListener('custom', e => { if (e.target !== target || e.detail !== detail || e.isTrusted) throw Error('event'); order.push('target:' + e.eventPhase); e.preventDefault(); });
+                root.addEventListener('custom', e => order.push('root-bubble:' + e.eventPhase));
+                document.addEventListener('custom', e => order.push('document-bubble:' + e.eventPhase));
+                window.addEventListener('custom', e => order.push('window-bubble:' + e.eventPhase));
+                const e = new CustomEvent('custom', {bubbles: true, cancelable: true, detail});
+                if (!(e instanceof Event) || !(e instanceof CustomEvent) || Object.prototype.toString.call(e) !== '[object CustomEvent]' || e.target !== null || e.defaultPrevented || e.isTrusted) throw Error('construction');
+                if (target.dispatchEvent(e) !== false || !e.defaultPrevented || e.currentTarget !== null || e.eventPhase !== Event.NONE || e.target !== target) throw Error('dispatch');
+                if (order.join(',') !== 'window-capture:1,document-capture:1,root-capture:1,target:2,root-bubble:3,document-bubble:3,window-bubble:3') throw Error('order');
+                let count = 0, bubbled = 0; const stop = event => { count++; event.stopPropagation(); };
+                target.addEventListener('again', stop); root.addEventListener('again', () => { bubbled++; });
+                const again = new Event('again', {bubbles: true});
+                if (!target.dispatchEvent(again) || !target.dispatchEvent(again) || count !== 2 || bubbled !== 0) throw Error('reuse');
+                let nested = false; target.addEventListener('nested', event => { try { target.dispatchEvent(event); } catch (error) { nested = error instanceof DOMException && error.name === 'InvalidStateError'; } });
+                target.dispatchEvent(new Event('nested')); if (!nested) throw Error('nested');
+                let invalid = false; try { target.dispatchEvent(new Event('')); } catch (error) { invalid = error instanceof DOMException && error.name === 'InvalidStateError'; }
+                if (!invalid) throw Error('invalid event state');
+                let checked = 0; target.addEventListener('checked', () => checked++); target.dispatchEvent(new Event('checked'));
+                if (checked !== 1) throw Error('custom listener name');
+                let documentEvents = 0, windowEvents = 0;
+                document.addEventListener('document-test', () => documentEvents++);
+                window.addEventListener('window-test', () => windowEvents++);
+                if (!document.dispatchEvent(new Event('document-test')) || !window.dispatchEvent(new Event('window-test')) || documentEvents !== 1 || windowEvents !== 1) throw Error('root dispatch');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn native_event_cannot_be_redispatched_until_dispatch_completes() {
+        let (mut dom, first) = run(r#"
+            const button = document.getElementById('btn');
+            let blocked = false, replayed = 0, saved, nativePrototype = false;
+            button.addEventListener('click', e => {
+                if (!e.isTrusted) { replayed++; return; }
+                nativePrototype = e instanceof Event && Object.prototype.toString.call(e) === '[object Event]';
+                saved = e;
+                try { button.dispatchEvent(e); } catch { blocked = true; }
+            });
+        "#);
+        assert_eq!(first.errors, 0);
+        let click = dom.click(vec![0]).unwrap();
+        assert_eq!(click.errors, 0);
+        dom.c.eval(Source::from_bytes(r#"
+            if (!nativePrototype || !blocked || !saved.isTrusted || !button.dispatchEvent(saved) || saved.isTrusted || replayed !== 1) throw Error('redispatch');
+        "#)).unwrap();
+    }
+    #[test]
+    fn event_target_and_abort_signal_remove_listeners() {
+        let (_, reply) = run(r#"
+            const target = new EventTarget(), controller = new AbortController(), signal = controller.signal;
+            if (!(target instanceof EventTarget) || !(signal instanceof AbortSignal) || !(signal instanceof EventTarget) ||
+                !(document instanceof EventTarget) || !(document.getElementById('btn') instanceof EventTarget) ||
+                signal !== controller.signal || signal.aborted || signal.reason !== undefined) throw Error('initial');
+            let borrowed = 0; const listener = () => borrowed++;
+            EventTarget.prototype.addEventListener.call(target, 'borrowed', listener);
+            EventTarget.prototype.dispatchEvent.call(target, new Event('borrowed'));
+            EventTarget.prototype.removeEventListener.call(target, 'borrowed', listener);
+            target.dispatchEvent(new Event('borrowed'));
+            if (borrowed !== 1) throw Error('prototype');
+            let called = 0, after = 0, aborted = 0, trusted = false;
+            const reason = {why: 'done'};
+            signal.onabort = event => { aborted++; trusted = event.isTrusted && event.target === signal && signal.aborted; };
+            target.addEventListener('work', () => { called++; controller.abort(reason); });
+            target.addEventListener('work', () => { after++; }, {signal});
+            if (!target.dispatchEvent(new Event('work')) || called !== 1 || after !== 0 || aborted !== 1 || !trusted ||
+                !signal.aborted || signal.reason !== reason) throw Error('abort');
+            controller.abort('ignored');
+            target.addEventListener('work', () => { after++; }, {signal});
+            target.dispatchEvent(new Event('work'));
+            if (called !== 2 || after !== 0 || aborted !== 1) throw Error('repeat');
+            let caught; try { signal.throwIfAborted(); } catch (e) { caught = e; }
+            if (caught !== reason) throw Error('reason');
+            const pre = AbortSignal.abort('early');
+            if (!pre.aborted || pre.reason !== 'early') throw Error('static');
+            const defaultAbort = AbortSignal.abort();
+            if (!defaultAbort.aborted || !(defaultAbort.reason instanceof DOMException) || defaultAbort.reason.name !== 'AbortError' || defaultAbort.reason.code !== 20) throw Error('default reason');
+            let threw = false; try { new AbortSignal(); } catch { threw = true; }
+            if (!threw) throw Error('constructor');
+            threw = false; try { target.addEventListener('x', () => {}, {signal: {}}); } catch { threw = true; }
+            if (!threw) throw Error('signal type');
+            threw = false; try { EventTarget.prototype.addEventListener.call({}, 'x', () => {}); } catch { threw = true; }
+            if (!threw) throw Error('receiver');
+            const duringOptions = new AbortController(); let late = 0;
+            target.addEventListener('late', () => late++, {get capture() { duringOptions.abort(); return false; }, signal: duringOptions.signal});
+            target.dispatchEvent(new Event('late'));
+            if (late !== 0) throw Error('abort during options');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn dom_exception_exposes_legacy_codes_and_error_identity() {
+        let (_, reply) = run(r#"
+            const e = new DOMException('failed', 'AbortError');
+            if (!(e instanceof Error) || !(e instanceof DOMException) || e.name !== 'AbortError' || e.message !== 'failed' ||
+                e.code !== 20 || String(e) !== 'AbortError: failed' || Object.prototype.toString.call(e) !== '[object DOMException]' ||
+                DOMException.ABORT_ERR !== 20 || e.ABORT_ERR !== 20) throw Error('exception');
+            if (new DOMException('', 'TimeoutError').code !== 23 || new DOMException('', 'NoDataAllowedError').code !== 0 ||
+                new DOMException().name !== 'Error') throw Error('codes');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn abort_signal_any_propagates_reason_and_dependent_state() {
+        let (_, reply) = run(r#"
+            const a = new AbortController(), b = new AbortController(), reason = {kind: 'first'};
+            const combined = AbortSignal.any([a.signal, b.signal, a.signal]);
+            const nested = AbortSignal.any([combined]);
+            let order = [], calls = 0; const target = new EventTarget();
+            target.addEventListener('work', () => calls++, {signal: combined});
+            a.signal.addEventListener('abort', () => order.push('a:' + combined.aborted + ':' + nested.aborted));
+            combined.addEventListener('abort', () => order.push('combined:' + nested.aborted));
+            nested.addEventListener('abort', () => order.push('nested'));
+            a.abort(reason);
+            target.dispatchEvent(new Event('work'));
+            if (order.join(',') !== 'a:true:true,combined:true,nested' || calls !== 0 ||
+                combined.reason !== reason || nested.reason !== reason) throw Error('propagation');
+            b.abort('later'); if (combined.reason !== reason || nested.reason !== reason) throw Error('reason');
+            const pre = AbortSignal.any([AbortSignal.abort('one'), AbortSignal.abort('two')]);
+            if (!pre.aborted || pre.reason !== 'one' || AbortSignal.any([]).aborted) throw Error('initial');
+            let threw = false; try { AbortSignal.any([pre, {}]); } catch { threw = true; }
+            if (!threw) throw Error('invalid source');
+        "#);
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn event_listener_registration_and_removal() {
@@ -2505,6 +3207,157 @@ mod tests {
             "Promise.resolve(42).then(x=>document.querySelectorAll('button')[0].textContent=x)",
         );
         assert_eq!(r.patches[0].text.as_deref(), Some("42"))
+    }
+    #[test]
+    fn timers_run_callbacks_cancel_and_flush_promises() {
+        let (mut dom, first) = run(r#"
+            const cancelled = setTimeout(() => { document.title = 'wrong'; }, 5);
+            clearTimeout(cancelled);
+            setTimeout(function (value) {
+                if (this !== window || value !== 'ready' || document.readyState !== 'complete') throw Error('timer');
+                Promise.resolve().then(() => { document.title = value; });
+            }, 5, 'ready');
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        let reply = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("ready"));
+        assert_eq!(reply.timer_delay_ms, None);
+    }
+    #[test]
+    fn animation_frames_batch_cancel_and_defer_nested_requests() {
+        let (mut dom, first) = run(r#"
+            const cancelled = requestAnimationFrame(() => { document.title = 'cancelled'; });
+            cancelAnimationFrame(cancelled);
+            let timestamp;
+            requestAnimationFrame(value => {
+                timestamp = value;
+                if (this !== window || typeof value !== 'number') throw Error('frame arguments');
+                document.title = 'first';
+                requestAnimationFrame(next => {
+                    if (next < timestamp) throw Error('frame timestamp');
+                    document.title += ',next';
+                });
+            });
+            requestAnimationFrame(value => {
+                if (value !== timestamp) throw Error('shared timestamp');
+                throw Error('isolated frame exception');
+            });
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        let frame = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(frame.errors, 1);
+        assert_eq!(frame.title.as_deref(), Some("first"));
+        assert!(frame.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(25));
+        let next = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(next.errors, 0);
+        assert_eq!(next.title.as_deref(), Some("first,next"));
+        assert_eq!(next.timer_delay_ms, None);
+    }
+    #[test]
+    fn performance_now_is_monotonic_relative_to_time_origin() {
+        let (_, reply) = run(r#"
+            const first = performance.now();
+            const second = performance.now();
+            if (!Number.isFinite(first) || second < first || performance.timeOrigin < 1e12)
+                throw Error('performance clock');
+            document.title = 'performance';
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("performance"));
+    }
+    #[test]
+    fn text_encoding_handles_utf8_labels_views_and_fatal_errors() {
+        let (_, reply) = run(r#"
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode('A✓💩');
+            if (encoder.encoding !== 'utf-8' || [...bytes].join(',') !== '65,226,156,147,240,159,146,169')
+                throw Error('encode');
+            if ([...encoder.encode('\uD800')].join(',') !== '239,191,189') throw Error('surrogate');
+            const destination = new Uint8Array(4);
+            const result = encoder.encodeInto('A✓💩', destination);
+            if (result.read !== 2 || result.written !== 4 || [...destination].join(',') !== '65,226,156,147')
+                throw Error('encodeInto');
+            const defaults = new Uint8Array(9);
+            if (encoder.encodeInto(undefined, defaults).read !== 9 || new TextDecoder().decode(defaults) !== 'undefined')
+                throw Error('encodeInto conversion');
+            const decoder = new TextDecoder();
+            if (decoder.encoding !== 'utf-8' || decoder.decode(bytes) !== 'A✓💩') throw Error('decode');
+            if (new TextDecoder('windows-1252').decode(new Uint8Array([0x80])) !== '€') throw Error('label');
+            if (new TextDecoder('iso-8859-1').encoding !== 'windows-1252' ||
+                new TextDecoder('utf-16le').decode(new Uint8Array([65, 0])) !== 'A' ||
+                new TextDecoder('utf-16be').decode(new Uint8Array([0, 65])) !== 'A') throw Error('encoding labels');
+            const view = new Uint8Array([0, 65, 66]).subarray(1);
+            if (decoder.decode(view) !== 'AB') throw Error('view offset');
+            if (new TextDecoder().decode(new Uint8Array([0xef, 0xbb, 0xbf, 65])) !== 'A' ||
+                new TextDecoder('utf-8', {ignoreBOM: true}).decode(new Uint8Array([0xef, 0xbb, 0xbf, 65])) !== '\uFEFFA')
+                throw Error('BOM');
+            let threw = false;
+            try { new TextDecoder('utf-8', {fatal: true}).decode(new Uint8Array([0xff])); } catch { threw = true; }
+            if (!threw) throw Error('fatal');
+            threw = false; try { new TextDecoder().decode([65]); } catch { threw = true; }
+            if (!threw) throw Error('BufferSource');
+            threw = false; try { new TextDecoder('replacement'); } catch { threw = true; }
+            if (!threw) throw Error('replacement encoding');
+        "#);
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn queue_microtask_interleaves_with_promises_and_reports_errors() {
+        let (_, reply) = run(r#"
+            const order = ['sync'];
+            queueMicrotask(() => { order.push('first'); queueMicrotask(() => order.push('nested')); });
+            Promise.resolve().then(() => order.push('promise'));
+            queueMicrotask(() => { throw Error('microtask failure'); });
+            queueMicrotask(() => order.push('last'));
+            queueMicrotask(() => queueMicrotask(() => { document.title = order.join(','); }));
+            let threw = false; try { queueMicrotask(null); } catch { threw = true; }
+            if (!threw) throw Error('invalid callback');
+        "#);
+        assert_eq!(reply.errors, 1);
+        assert_eq!(reply.title.as_deref(), Some("sync,first,promise,last,nested"));
+    }
+    #[test]
+    fn abort_signal_timeout_dispatches_after_timer() {
+        let (mut dom, first) = run(r#"
+            const signal = AbortSignal.timeout(5);
+            if (signal.aborted) throw Error('early');
+            signal.onabort = event => { document.title = signal.reason.name + ':' + event.isTrusted; };
+            let threw = false; try { AbortSignal.timeout(-1); } catch { threw = true; }
+            if (!threw) throw Error('invalid');
+        "#);
+        assert_eq!(first.errors, 0);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        let reply = dom.timer_tick(vec![], vec![]).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("TimeoutError:true"));
+        assert_eq!(reply.timer_delay_ms, None);
+    }
+    #[test]
+    fn interval_can_clear_itself_and_timer_errors_do_not_stop_others() {
+        let (mut dom, first) = run(r#"
+            let count = 0;
+            const id = setInterval(() => { if (++count === 2) clearInterval(id); document.title = String(count); }, 4);
+            setTimeout(() => { throw Error('timer failure'); }, 4);
+        "#);
+        assert!(first.timer_delay_ms.is_some());
+        std::thread::sleep(std::time::Duration::from_millis(15));
+        let mut errors = 0;
+        for _ in 0..4 {
+            let reply = dom.timer_tick(vec![], vec![]).unwrap();
+            errors += reply.errors;
+            if reply.timer_delay_ms.is_none() { break; }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(errors, 1);
+        assert_eq!(dom.title, "2");
+        assert_eq!(timers::next_delay(&dom.timers, &mut dom.c).unwrap(), None);
     }
     #[test]
     fn wasm() {

@@ -34,6 +34,7 @@ pub enum Input {
     ClickWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
     InputWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
     ChangeWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
+    TimerTick { values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64 },
     SubmitWithValues { path: Vec<usize>, values: Vec<(usize, String)>, #[serde(default)] checks: Vec<(usize, bool)>, #[serde(default)] sequence: u64, submitter: Option<usize> },
     ModuleSource(Option<(String, String)>),
 }
@@ -60,10 +61,21 @@ pub struct Reply {
     pub sequence: u64,
     #[serde(default)]
     pub default_prevented: bool,
+    #[serde(default)]
+    pub timer_delay_ms: Option<u64>,
     pub title: Option<String>,
     pub patches: Vec<Patch>,
     pub errors: usize,
     #[serde(default)]
+    pub submission: Option<Submission>,
+    #[serde(default)]
     pub import: Option<(String, String)>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Submission {
+    pub form: usize,
+    pub submitter: Option<usize>,
+    #[serde(default)]
+    pub canceled: bool,
 }
 pub const LIMIT: u64 = 2 * 1024 * 1024;

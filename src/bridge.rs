@@ -10,7 +10,7 @@ use std::{
     process::{Child, Command, Stdio},
     sync::mpsc::{self, Receiver, SyncSender},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use url::Url;
 
@@ -79,7 +79,10 @@ pub struct Bridge {
     last_edit: std::cell::RefCell<Vec<u64>>,
     last_check_edit: std::cell::RefCell<Vec<u64>>,
     sequence: std::cell::Cell<u64>,
-    outcome: std::cell::Cell<Option<(u64, bool)>>,
+    outcome: std::cell::Cell<Option<(u64, bool, Option<(NodeId, Option<NodeId>, bool)>)>>,
+    timer_due: std::cell::Cell<Option<Instant>>,
+    timer_pending: std::cell::Cell<Option<u64>>,
+    timer_context: Context,
 }
 struct EventQueue {
     tx: SyncSender<Input>,
@@ -475,6 +478,7 @@ impl Bridge {
         };
         let (tx, events) = mpsc::sync_channel(4);
         let (updates, rx) = mpsc::channel();
+        let timer_context = ctx.clone();
         let ctx = ctx.clone();
         thread::spawn(move || {
             if let Err(e) = supervise(program, events, updates.clone(), &ctx) {
@@ -486,26 +490,26 @@ impl Bridge {
         let pending_checks = vec![None; ids.len()];
         let last_edit = vec![0; ids.len()];
         let last_check_edit = vec![0; ids.len()];
-        Ok(Self { ids, events: std::cell::RefCell::new(EventQueue { tx, pending: VecDeque::new() }), event_error: std::cell::RefCell::new(None), rx, values: std::cell::RefCell::new(values), checks: std::cell::RefCell::new(checks), pending_values: std::cell::RefCell::new(pending_values), pending_checks: std::cell::RefCell::new(pending_checks), last_edit: std::cell::RefCell::new(last_edit), last_check_edit: std::cell::RefCell::new(last_check_edit), sequence: std::cell::Cell::new(0), outcome: std::cell::Cell::new(None) })
+        Ok(Self { ids, events: std::cell::RefCell::new(EventQueue { tx, pending: VecDeque::new() }), event_error: std::cell::RefCell::new(None), rx, values: std::cell::RefCell::new(values), checks: std::cell::RefCell::new(checks), pending_values: std::cell::RefCell::new(pending_values), pending_checks: std::cell::RefCell::new(pending_checks), last_edit: std::cell::RefCell::new(last_edit), last_check_edit: std::cell::RefCell::new(last_check_edit), sequence: std::cell::Cell::new(0), outcome: std::cell::Cell::new(None), timer_due: std::cell::Cell::new(None), timer_pending: std::cell::Cell::new(None), timer_context })
     }
     pub fn click(&self, doc: &HtmlDocument, id: NodeId) -> Option<u64> {
         if disabled_for_click(doc, id) { return None; }
-        self.send_event(doc, id, 0, None)
+        self.send_event(doc, Some(id), 0, None)
     }
     pub fn input(&self, doc: &HtmlDocument, id: NodeId) {
-        let _ = self.send_event(doc, id, 1, None);
+        let _ = self.send_event(doc, Some(id), 1, None);
     }
     pub fn change(&self, doc: &HtmlDocument, id: NodeId) {
-        let _ = self.send_event(doc, id, 3, None);
+        let _ = self.send_event(doc, Some(id), 3, None);
     }
     pub fn submit(&self, doc: &HtmlDocument, form: NodeId, submitter: Option<NodeId>) -> Option<u64> {
         if !self.ids.contains(&form) { return None; }
-        self.send_event(doc, form, 2, submitter.and_then(|submitter| self.ids.iter().position(|id| *id == submitter)))
+        self.send_event(doc, Some(form), 2, submitter.and_then(|submitter| self.ids.iter().position(|id| *id == submitter)))
     }
-    pub fn take_outcome(&self) -> Option<(u64, bool)> { self.outcome.take() }
-    fn send_event(&self, doc: &HtmlDocument, id: NodeId, kind: u8, submitter: Option<usize>) -> Option<u64> {
+    pub fn take_outcome(&self) -> Option<(u64, bool, Option<(NodeId, Option<NodeId>, bool)>)> { self.outcome.take() }
+    fn send_event(&self, doc: &HtmlDocument, id: Option<NodeId>, kind: u8, submitter: Option<usize>) -> Option<u64> {
         let mut path = vec![];
-        let mut node = doc.get_node(id);
+        let mut node = id.and_then(|id| doc.get_node(id));
         while let Some(n) = node {
             if let Some(i) = self.ids.iter().position(|k| *k == n.id) {
                 path.push(i)
@@ -515,7 +519,7 @@ impl Bridge {
             }
             node = n.parent_node()
         }
-        if !path.is_empty() {
+        if !path.is_empty() || kind == 4 {
             let sequence = self.sequence.get().saturating_add(1);
             self.sequence.set(sequence);
             let mut changed = Vec::new();
@@ -548,6 +552,7 @@ impl Bridge {
                 1 => Input::InputWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
                 2 => Input::SubmitWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence, submitter },
                 3 => Input::ChangeWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
+                4 => Input::TimerTick { values: changed.clone(), checks: changed_checks.clone(), sequence },
                 _ => Input::ClickWithValues { path, values: changed.clone(), checks: changed_checks.clone(), sequence },
             };
             match self.events.borrow_mut().enqueue(event) {
@@ -615,6 +620,10 @@ impl Bridge {
         if let Err(error) = self.events.borrow_mut().flush() {
             return Some(Err(error));
         }
+        if self.timer_pending.get().is_none() && self.timer_due.get().is_some_and(|due| due <= Instant::now()) {
+            self.timer_due.set(None);
+            if let Some(sequence) = self.send_event(doc, None, 4, None) { self.timer_pending.set(Some(sequence)); }
+        }
         let applied = self.apply_pending_values(doc) | self.apply_pending_checks(doc);
         let reply = match self.rx.try_recv() {
             Ok(Ok(r)) => r,
@@ -622,7 +631,16 @@ impl Bridge {
             Err(mpsc::TryRecvError::Empty) => return applied.then_some(Ok((None, 0))),
             Err(_) => return Some(Err("Interpretador desconectado.".into())),
         };
-        self.outcome.set(Some((reply.sequence, reply.default_prevented)));
+        if self.timer_pending.get() == Some(reply.sequence) { self.timer_pending.set(None); }
+        if self.timer_pending.get().is_none() {
+            let delay = reply.timer_delay_ms.map(Duration::from_millis);
+            self.timer_due.set(delay.map(|delay| Instant::now() + delay));
+            if let Some(delay) = delay { self.timer_context.request_repaint_after(delay.max(Duration::from_millis(1))); }
+        }
+        let submission = reply.submission.and_then(|submission| {
+            self.ids.get(submission.form).copied().map(|form| (form, submission.submitter.and_then(|index| self.ids.get(index).copied()), submission.canceled))
+        });
+        self.outcome.set(Some((reply.sequence, reply.default_prevented, submission)));
         for change in reply.patches.into_iter().take(800) {
             let Some(&id) = self.ids.get(change.index) else {
                 continue;
