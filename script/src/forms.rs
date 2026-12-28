@@ -2,7 +2,7 @@ use super::*;
 
 type Tree = (Vec<Obj>, Vec<Option<usize>>, Vec<String>);
 
-fn input_type(element: &Obj, c: &mut Ctx) -> JsResult<String> {
+pub(super) fn input_type(element: &Obj, c: &mut Ctx) -> JsResult<String> {
     let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase();
     Ok(if matches!(kind.as_str(), "button" | "checkbox" | "color" | "date" | "datetime-local" | "email" | "file" | "hidden" | "image" | "month" | "number" | "password" | "radio" | "range" | "reset" | "search" | "submit" | "tel" | "text" | "time" | "url" | "week") { kind } else { "text".into() })
 }

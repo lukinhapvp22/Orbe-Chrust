@@ -246,14 +246,22 @@ fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<
         ("lang", "lang", true),
         ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
         ("placeholder", "placeholder", matches!(tag, "input" | "textarea")),
+        ("type", "type", matches!(tag, "button" | "input")),
         ("htmlFor", "for", tag == "label"),
     ] {
         if !applies { continue; }
         let attribute = attribute.to_owned();
-        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, attribute, c| {
+        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, (attribute, tag): &(String, String), c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
-            Ok(js(&read_attribute(&element, attribute, c)?.unwrap_or_default()))
-        }, attribute.clone());
+            let value = read_attribute(&element, attribute, c)?;
+            let value = if attribute == "type" && tag == "input" {
+                forms::input_type(&element, c)?
+            } else if attribute == "type" && tag == "button" {
+                let value = value.unwrap_or_else(|| "submit".into()).to_ascii_lowercase();
+                if matches!(value.as_str(), "submit" | "reset" | "button") { value } else { "submit".into() }
+            } else { value.unwrap_or_default() };
+            Ok(js(&value))
+        }, (attribute.clone(), tag.to_owned()));
         let setter = NativeFunction::from_copy_closure_with_captures(|this, args, attribute, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             let value = text(args.first().unwrap_or(&V::undefined()), c)?;
@@ -1890,9 +1898,15 @@ mod tests {
             elements: vec![
                 Element { tag: "input".into(), id: "field".into(), attributes: vec![("disabled".into(), "".into())], ..Default::default() },
                 Element { tag: "div".into(), id: "other".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), attributes: vec![("type".into(), "nonsense".into())], ..Default::default() },
             ],
             scripts: vec![r#"
-                const field = document.getElementById('field');
+                const field = document.getElementById('field'), send = document.getElementById('send');
+                if (field.type !== 'text' || send.type !== 'submit') throw Error('type defaults');
+                field.type = 'NUMBER'; send.type = 'reset';
+                if (field.type !== 'number' || send.type !== 'reset') throw Error('type reflection');
+                field.type = 'unknown'; send.setAttribute('type', 'unknown');
+                if (field.type !== 'text' || send.type !== 'submit') throw Error('type fallback');
                 if (!field.disabled || field.required || field.readOnly || field.multiple) throw Error('initial');
                 field.disabled = false; field.required = true; field.readOnly = true; field.multiple = true;
                 if (field.hasAttribute('disabled') || !field.matches('[required][readonly][multiple]')) throw Error('set');
