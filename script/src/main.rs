@@ -2119,6 +2119,8 @@ mod tests {
                 Element { tag: "input".into(), id: "week-invalid".into(), parent: Some(0), value: "2021-W53".into(), attributes: vec![("type".into(), "week".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "pattern".into(), parent: Some(0), value: "abc".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[A-Z]{3}".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "invalid-pattern".into(), parent: Some(0), value: "anything".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "email-spaces".into(), parent: Some(0), value: " \tme@example.org\r ".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "email-ascii-blank".into(), parent: Some(0), value: " \t\r\n".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const email = document.getElementById('email'), emails = document.getElementById('emails');
@@ -2134,8 +2136,10 @@ mod tests {
                 const datetimeStep = document.getElementById('datetime-step');
                 const weekStep = document.getElementById('week-step'), week53 = document.getElementById('week-53');
                 const weekInvalid = document.getElementById('week-invalid');
+                const emailSpaces = document.getElementById('email-spaces'), emailBlank = document.getElementById('email-ascii-blank');
                 const pattern = document.getElementById('pattern'), invalidPattern = document.getElementById('invalid-pattern');
                 if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
+                if (!emailSpaces.validity.valid || !emailBlank.validity.valid) throw Error('email whitespace sanitization');
                 emails.value = 'a@example.org, b@example.org';
                 if (emails.validity.typeMismatch) throw Error('multiple emails');
                 email.value = 'me@example.org'; url.value = 'https://example.org/path';

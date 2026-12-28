@@ -210,7 +210,10 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
     flags.custom_error = !prop(element, "__orbe_custom_validation_message", c)?.is_empty();
     let kind = if tag == "input" { input_type(element, c)? } else { String::new() };
     let required = read_attribute(element, "required", c)?.is_some();
-    let value = if matches!(tag, "input" | "select" | "textarea") { prop(element, "value", c)? } else { String::new() };
+    let mut value = if matches!(tag, "input" | "select" | "textarea") { prop(element, "value", c)? } else { String::new() };
+    if tag == "input" && kind == "email" {
+        value = value.trim_matches(|character| matches!(character, '\t' | '\n' | '\u{000c}' | '\r' | ' ')).to_owned();
+    }
     if tag == "input" && kind == "radio" {
         let group_value = val(element, "__orbe_radio_group", c)?;
         let group_value = if let Some(group) = group_value.as_callable() {
