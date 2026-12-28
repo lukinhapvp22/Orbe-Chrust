@@ -113,11 +113,11 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
         && matches!(name, "value" | "type")
     {
         let new_value = if name == "value" {
-            if let Some(value) = value { value.to_owned() } else { input_value_default(element, c)? }
+            if let Some(value) = value { forms::sanitize_input_value(element, value, c)? } else { input_value_default(element, c)? }
         } else if read_attribute(element, "value", c)?.is_none() {
             input_value_default(element, c)?
         } else {
-            read_attribute(element, "value", c)?.unwrap_or_default()
+            forms::sanitize_input_value(element, &read_attribute(element, "value", c)?.unwrap_or_default(), c)?
         };
         put(element, "__orbe_input_value", js(&new_value), c)?;
     }
@@ -300,7 +300,7 @@ fn input_value_default(element: &Obj, c: &mut Ctx) -> JsResult<String> {
 fn install_input_value(element: &Obj, initial: &str, c: &mut Ctx) -> JsResult<()> {
     let attribute_value = read_attribute(element, "value", c)?;
     let value = if !initial.is_empty() { initial.to_owned() }
-        else if let Some(value) = attribute_value { value }
+        else if let Some(value) = attribute_value { forms::sanitize_input_value(element, &value, c)? }
         else { input_value_default(element, c)? };
     put(element, "__orbe_input_value", js(&value), c)?;
     put(element, "__orbe_value_dirty", false, c)?;
@@ -310,7 +310,8 @@ fn install_input_value(element: &Obj, initial: &str, c: &mut Ctx) -> JsResult<()
     });
     let setter = NativeFunction::from_copy_closure(|this, args, c| {
         let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
-        put(&element, "__orbe_input_value", js(&text(args.first().unwrap_or(&V::undefined()), c)?), c)?;
+        let value = text(args.first().unwrap_or(&V::undefined()), c)?;
+        put(&element, "__orbe_input_value", js(&forms::sanitize_input_value(&element, &value, c)?), c)?;
         put(&element, "__orbe_value_dirty", true, c)?;
         Ok(V::undefined())
     });
@@ -1890,6 +1891,37 @@ mod tests {
         }).unwrap();
         assert_eq!(reply.errors, 0);
         assert!(reply.patches[0].attributes.contains(&("value".into(), Some("last".into()))));
+    }
+    #[test]
+    fn input_value_sanitization_follows_type() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "color".into(), attributes: vec![("type".into(), "color".into()), ("value".into(), "#A0b1C2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date".into(), attributes: vec![("type".into(), "date".into()), ("value".into(), "2023-02-29".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "range".into(), attributes: vec![("type".into(), "range".into()), ("min".into(), "10".into()), ("max".into(), "20".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "type-change".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const number = document.getElementById('number'), color = document.getElementById('color');
+                const date = document.getElementById('date'), range = document.getElementById('range');
+                const typeChange = document.getElementById('type-change');
+                if (color.value !== '#a0b1c2' || color.defaultValue !== '#A0b1C2') throw Error('color normalization');
+                if (date.value !== '' || date.defaultValue !== '2023-02-29') throw Error('date invalid');
+                if (range.value !== '15') throw Error('range default');
+                number.value = 'not a number';
+                if (number.value !== '') throw Error('number setter');
+                number.value = '12.5';
+                if (number.value !== '12.5') throw Error('number valid');
+                typeChange.type = 'text'; typeChange.defaultValue = 'not numeric';
+                typeChange.type = 'number';
+                if (typeChange.value !== '' || typeChange.defaultValue !== 'not numeric') throw Error('type change sanitization');
+                range.value = '99';
+                if (range.value !== '20') throw Error('range clamp');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn dataset_reflects_data_attributes_and_enumerates_names() {

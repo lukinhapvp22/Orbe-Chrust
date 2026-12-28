@@ -183,6 +183,35 @@ pub(super) fn range_default_value(element: &Obj, c: &mut Ctx) -> JsResult<String
     Ok((min + ((middle - min) / step).round() * step).clamp(min, max).to_string())
 }
 
+pub(super) fn sanitize_input_value(element: &Obj, value: &str, c: &mut Ctx) -> JsResult<String> {
+    let kind = input_type(element, c)?;
+    let clean = match kind.as_str() {
+        "color" => {
+            if value.len() == 7 && value.starts_with('#') && value[1..].bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                value.to_ascii_lowercase()
+            } else { "#000000".into() }
+        }
+        "number" => {
+            if value.is_empty() || numeric_value("number", value).is_some() { value.into() } else { String::new() }
+        }
+        "date" | "time" | "month" | "week" | "datetime-local" => {
+            if value.is_empty() || numeric_value(&kind, value).is_some() { value.into() } else { String::new() }
+        }
+        "range" => {
+            if value.is_empty() { range_default_value(element, c)? }
+            else if let Some(number) = numeric_value("number", value) {
+                let min = read_attribute(element, "min", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite()).unwrap_or(0.0);
+                let max = read_attribute(element, "max", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite()).unwrap_or(100.0).max(min);
+                number.clamp(min, max).to_string()
+            } else { range_default_value(element, c)? }
+        }
+        "email" | "url" => value.chars().filter(|character| !matches!(character, '\r' | '\n')).collect(),
+        "file" => String::new(),
+        _ => value.into(),
+    };
+    Ok(clean)
+}
+
 fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
     if value.is_empty() { return Ok((false, false, false, false)); }
     let Some(mut number) = numeric_value(kind, value) else {
