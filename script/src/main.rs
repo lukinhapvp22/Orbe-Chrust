@@ -2057,6 +2057,8 @@ mod tests {
                 Element { tag: "input".into(), id: "readonly-checkbox".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "checkbox".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "readonly-number".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "number".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "readonly-date".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "date".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fallback-readonly".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "not-a-type".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "fallback-pattern".into(), value: "abc".into(), attributes: vec![("type".into(), "not-a-type".into()), ("pattern".into(), "[0-9]+".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const first = document.getElementById('first'), outside = document.getElementById('outside');
@@ -2067,6 +2069,7 @@ mod tests {
                 if (document.getElementById('readonly-text').willValidate) throw Error('readonly text excluded');
                 if (!document.getElementById('readonly-checkbox').willValidate) throw Error('readonly checkbox participates');
                 if (!document.getElementById('readonly-number').willValidate || !document.getElementById('readonly-date').willValidate) throw Error('readonly does not apply to other types');
+                if (document.getElementById('fallback-readonly').willValidate || !document.getElementById('fallback-pattern').validity.patternMismatch) throw Error('invalid type falls back to text');
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);

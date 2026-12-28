@@ -2,6 +2,11 @@ use super::*;
 
 type Tree = (Vec<Obj>, Vec<Option<usize>>, Vec<String>);
 
+fn input_type(element: &Obj, c: &mut Ctx) -> JsResult<String> {
+    let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase();
+    Ok(if matches!(kind.as_str(), "button" | "checkbox" | "color" | "date" | "datetime-local" | "email" | "file" | "hidden" | "image" | "month" | "number" | "password" | "radio" | "range" | "reset" | "search" | "submit" | "tel" | "text" | "time" | "url" | "week") { kind } else { "text".into() })
+}
+
 fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
     if read_attribute(element, "disabled", c)?.is_some() { return Ok(false); }
     if matches!(tag, "fieldset" | "output") { return Ok(false); }
@@ -23,7 +28,7 @@ fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
         ancestor = val(&current, "parentElement", c)?.as_object();
     }
     if tag == "input" {
-        let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase();
+        let kind = input_type(element, c)?;
         if matches!(kind.as_str(), "hidden" | "button" | "reset" | "submit" | "image") { return Ok(false); }
         if read_attribute(element, "readonly", c)?.is_some()
             && matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password") {
@@ -112,7 +117,7 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
     let mut flags = Validity::default();
     if !will_validate(element, tag, c)? { return Ok(flags); }
     flags.custom_error = !prop(element, "__orbe_custom_validation_message", c)?.is_empty();
-    let kind = if tag == "input" { read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase() } else { String::new() };
+    let kind = if tag == "input" { input_type(element, c)? } else { String::new() };
     let required = read_attribute(element, "required", c)?.is_some();
     let value = if matches!(tag, "input" | "select" | "textarea") { prop(element, "value", c)? } else { String::new() };
     if tag == "input" && kind == "radio" {
