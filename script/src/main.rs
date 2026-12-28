@@ -1973,6 +1973,40 @@ mod tests {
         assert!(reply.patches.iter().any(|p| p.index == 2 && p.checked == Some(true)));
     }
     #[test]
+    fn form_data_builds_and_mutates_string_entries() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "first".into(), parent: Some(0), value: "one".into(), attributes: vec![("name".into(), "item".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "unchecked".into(), parent: Some(0), value: "no".into(), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "flag".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "checked".into(), parent: Some(0), value: "yes".into(), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "flag".into())], checked: Some(true), ..Default::default() },
+                Element { tag: "input".into(), id: "disabled".into(), parent: Some(0), value: "skip".into(), attributes: vec![("name".into(), "disabled".into()), ("disabled".into(), "".into())], ..Default::default() },
+                Element { tag: "textarea".into(), id: "note".into(), parent: Some(0), value: "memo".into(), attributes: vec![("name".into(), "note".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), parent: Some(0), value: "go".into(), attributes: vec![("name".into(), "action".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), send = document.getElementById('send');
+                const data = new FormData(form, send);
+                if (Object.prototype.toString.call(data) !== '[object FormData]' ||
+                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go') throw Error('construct entries');
+                const withoutSubmitter = new FormData(form);
+                if (withoutSubmitter.has('action') || withoutSubmitter.get('disabled') !== null) throw Error('successful controls');
+                data.append('item', 2);
+                if (data.get('item') !== 'one' || data.getAll('item').join(',') !== 'one,2') throw Error('append and get');
+                data.set('item', 'updated');
+                if (data.getAll('item').join(',') !== 'updated') throw Error('set replaces duplicates');
+                let visited = [];
+                data.forEach((value, name, owner) => { if (owner !== data) throw Error('forEach owner'); visited.push(name + ':' + value); });
+                if (!visited.includes('item:updated')) throw Error('forEach');
+                data.delete('flag'); if (data.has('flag')) throw Error('delete');
+                document.title = 'formdata';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("formdata"));
+    }
+    #[test]
     fn checked_radio_updates_group_without_dirtying_other_radios() {
         let (_, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],

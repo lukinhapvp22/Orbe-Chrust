@@ -411,6 +411,10 @@ fn radio_group_in_tree(items: &[Obj], parents: &[Option<usize>], tags: &[String]
 }
 
 pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &[Option<usize>], tags: &[String], c: &mut Ctx) -> JsResult<()> {
+    let factory = c.eval(Source::from_bytes(include_str!("form_data.js")))?;
+    let constructor = factory.as_callable().ok_or_else(|| error("FormData unavailable"))?
+        .call(&V::undefined(), &[], c)?;
+    put(&c.global_object(), "FormData", constructor, c)?;
     let get_by_tag = val(doc, "getElementsByTagName", c)?;
     let forms = get_by_tag.as_callable().ok_or_else(|| error("Collection unavailable"))?
         .call(&doc.clone().into(), &[js("form")], c)?;
