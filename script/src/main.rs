@@ -2752,6 +2752,18 @@ mod tests {
         assert_eq!(next.timer_delay_ms, None);
     }
     #[test]
+    fn performance_now_is_monotonic_relative_to_time_origin() {
+        let (_, reply) = run(r#"
+            const first = performance.now();
+            const second = performance.now();
+            if (!Number.isFinite(first) || second < first || performance.timeOrigin < 1e12)
+                throw Error('performance clock');
+            document.title = 'performance';
+        "#);
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("performance"));
+    }
+    #[test]
     fn queue_microtask_interleaves_with_promises_and_reports_errors() {
         let (_, reply) = run(r#"
             const order = ['sync'];

@@ -49,6 +49,8 @@ Scripts podem criar `Event`, `CustomEvent` e `EventTarget`, usar `dispatchEvent`
 
 `requestAnimationFrame()` e `cancelAnimationFrame()` oferecem agendamento básico em intervalos de aproximadamente 16 ms. Callbacks pendentes do mesmo quadro recebem o mesmo timestamp; chamadas feitas durante um callback são agendadas para o quadro seguinte. O ritmo não acompanha a tela nem a visibilidade da aba, e não há integração com o ciclo de pintura do renderizador.
 
+`performance.now()` usa relógio monotônico e `performance.timeOrigin` fornece uma origem em milissegundos desde Unix Epoch. Entradas de performance, observadores e a precisão configurada pelo navegador ainda não estão implementados.
+
 `queueMicrotask()` usa a fila de trabalhos do interpretador junto com promessas; erros são contabilizados, mas o tratamento completo de erros globais ainda não está implementado.
 
 `document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. Para nomes duplicados, a coleção oferece uma `RadioNodeList` básica com leitura e seleção de valor. Atribuir `checked` a um rádio também desmarca os demais rádios do grupo conhecido. A implementação não inclui elementos omitidos da representação do documento e não cobre todas as regras de grupos de rádio.

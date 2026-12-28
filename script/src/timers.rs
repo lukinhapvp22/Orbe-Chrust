@@ -1,13 +1,28 @@
 use super::*;
 use std::sync::OnceLock;
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+fn clock() -> &'static (Instant, f64) {
+    static CLOCK: OnceLock<(Instant, f64)> = OnceLock::new();
+    CLOCK.get_or_init(|| {
+        let origin = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs_f64()
+            * 1000.0;
+        (Instant::now(), origin)
+    })
+}
 
 fn now(_: &V, _: &[V], _: &mut Ctx) -> JsResult<V> {
-    static START: OnceLock<Instant> = OnceLock::new();
-    Ok(V::new(START.get_or_init(Instant::now).elapsed().as_secs_f64() * 1000.0))
+    Ok(V::new(clock().0.elapsed().as_secs_f64() * 1000.0))
 }
 
 pub(super) fn install(c: &mut Ctx, global: &Obj) -> JsResult<Obj> {
+    let performance = obj(c);
+    put(&performance, "now", native(c, "now", NativeFunction::from_fn_ptr(now), false), c)?;
+    put(&performance, "timeOrigin", clock().1, c)?;
+    put(global, "performance", performance, c)?;
     let factory = c.eval(Source::from_bytes(include_str!("timers.js")))?;
     factory.as_callable().ok_or_else(|| error("Timers unavailable"))?
         .call(&V::undefined(), &[native(c, "now", NativeFunction::from_fn_ptr(now), false), global.clone().into()], c)?
