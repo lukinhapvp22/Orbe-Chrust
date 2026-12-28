@@ -108,6 +108,19 @@ fn mutate_attribute(element: &Obj, name: &str, value: Option<&str>, c: &mut Ctx)
         && !val(element, "__orbe_checked_dirty", c)?.to_boolean() {
         put(element, "__orbe_checked", value.is_some(), c)?;
     }
+    if val(element, "__orbe_input_value", c)?.is_string()
+        && !val(element, "__orbe_value_dirty", c)?.to_boolean()
+        && matches!(name, "value" | "type")
+    {
+        let new_value = if name == "value" {
+            if let Some(value) = value { value.to_owned() } else { input_value_default(element, c)? }
+        } else if read_attribute(element, "value", c)?.is_none() {
+            input_value_default(element, c)?
+        } else {
+            read_attribute(element, "value", c)?.unwrap_or_default()
+        };
+        put(element, "__orbe_input_value", js(&new_value), c)?;
+    }
     if matches!(name, "checked" | "name" | "type" | "form") && val(element, "__orbe_checked", c)?.to_boolean() {
         sync_radio_group(element, c)?;
     }
@@ -245,6 +258,7 @@ fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<
         ("title", "title", true),
         ("lang", "lang", true),
         ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
+        ("defaultValue", "value", tag == "input"),
         ("placeholder", "placeholder", matches!(tag, "input" | "textarea")),
         ("type", "type", matches!(tag, "button" | "input")),
         ("htmlFor", "for", tag == "label"),
@@ -273,6 +287,36 @@ fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<
             .enumerable(true).configurable(true).build();
         element.define_property_or_throw(JsString::from(property), descriptor, c)?;
     }
+    Ok(())
+}
+fn input_value_default(element: &Obj, c: &mut Ctx) -> JsResult<String> {
+    match forms::input_type(element, c)?.as_str() {
+        "checkbox" | "radio" => Ok("on".into()),
+        "range" => forms::range_default_value(element, c),
+        "color" => Ok("#000000".into()),
+        _ => Ok(String::new()),
+    }
+}
+fn install_input_value(element: &Obj, initial: &str, c: &mut Ctx) -> JsResult<()> {
+    let attribute_value = read_attribute(element, "value", c)?;
+    let value = if !initial.is_empty() { initial.to_owned() }
+        else if let Some(value) = attribute_value { value }
+        else { input_value_default(element, c)? };
+    put(element, "__orbe_input_value", js(&value), c)?;
+    put(element, "__orbe_value_dirty", false, c)?;
+    let getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        val(&element, "__orbe_input_value", c)
+    });
+    let setter = NativeFunction::from_copy_closure(|this, args, c| {
+        let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
+        put(&element, "__orbe_input_value", js(&text(args.first().unwrap_or(&V::undefined()), c)?), c)?;
+        put(&element, "__orbe_value_dirty", true, c)?;
+        Ok(V::undefined())
+    });
+    element.define_property_or_throw(JsString::from("value"), PropertyDescriptor::builder()
+        .get(native(c, "get value", getter, false)).set(native(c, "set value", setter, false))
+        .enumerable(true).configurable(true).build(), c)?;
     Ok(())
 }
 fn install_checked_property(element: &Obj, checked: bool, c: &mut Ctx) -> JsResult<()> {
@@ -1059,6 +1103,7 @@ impl Dom {
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
             if let Some(checked) = data.checked { install_checked_property(&e, checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
+            if data.tag == "input" { install_input_value(&e, &data.value, c)?; }
             install_form_booleans(&e, &data.tag, c)?;
             install_reflected_strings(&e, &data.tag, c)?;
             let dataset = dataset_factory.as_callable().ok_or_else(|| error("Dataset factory unavailable"))?
@@ -1814,6 +1859,37 @@ mod tests {
         assert!(patch.attributes.contains(&("placeholder".into(), None)));
         assert!(patch.attributes.contains(&("title".into(), Some("42".into()))));
         assert!(patch.attributes.contains(&("lang".into(), Some("pt-BR".into()))));
+    }
+    #[test]
+    fn input_value_and_default_value_track_dirty_state() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "input".into(), id: "field".into(),
+                    attributes: vec![("value".into(), "initial".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "clean".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const e = document.getElementById('field');
+                if (e.value !== 'initial' || e.defaultValue !== 'initial') throw Error('initial');
+                e.defaultValue = 'base';
+                if (e.value !== 'base' || e.defaultValue !== 'base') throw Error('default before edit');
+                e.value = 'user';
+                e.defaultValue = 'next';
+                if (e.value !== 'user' || e.defaultValue !== 'next') throw Error('dirty default write');
+                e.setAttribute('value', 'last');
+                if (e.value !== 'user' || e.defaultValue !== 'last') throw Error('dirty attribute write');
+                e.value = 7;
+                if (e.value !== '7') throw Error('DOMString value');
+                const clean = document.getElementById('clean');
+                clean.setAttribute('value', 'attribute');
+                if (clean.value !== 'attribute' || clean.defaultValue !== 'attribute') throw Error('clean attribute');
+                clean.removeAttribute('value');
+                if (clean.value !== '') throw Error('clean remove');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert!(reply.patches[0].attributes.contains(&("value".into(), Some("last".into()))));
     }
     #[test]
     fn dataset_reflects_data_attributes_and_enumerates_names() {

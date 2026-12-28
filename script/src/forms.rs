@@ -171,7 +171,7 @@ fn numeric_value(kind: &str, value: &str) -> Option<f64> {
     else { value.parse::<f64>().ok().filter(|number| number.is_finite()) }
 }
 
-fn range_default_value(element: &Obj, c: &mut Ctx) -> JsResult<String> {
+pub(super) fn range_default_value(element: &Obj, c: &mut Ctx) -> JsResult<String> {
     let min = read_attribute(element, "min", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite()).unwrap_or(0.0);
     let max = read_attribute(element, "max", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite()).unwrap_or(100.0).max(min);
     let middle = min + (max - min) / 2.0;
@@ -479,25 +479,6 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
         put(&items[index], "__orbe_first_legend", first_legend.map_or_else(V::null, V::from), c)?;
     }
     for (index, element) in items.iter().enumerate() {
-        if tags[index] == "input"
-            && read_attribute(element, "type", c)?.is_some_and(|kind| matches!(kind.to_ascii_lowercase().as_str(), "checkbox" | "radio"))
-            && read_attribute(element, "value", c)?.is_none()
-            && elements[index].value.is_empty() {
-            put(element, "value", js("on"), c)?;
-        }
-        if tags[index] == "input"
-            && read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("range"))
-            && read_attribute(element, "value", c)?.is_none()
-            && elements[index].value.is_empty() {
-            let default_value = range_default_value(element, c)?;
-            put(element, "value", js(&default_value), c)?;
-        }
-        if tags[index] == "input"
-            && read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("color"))
-            && read_attribute(element, "value", c)?.is_none()
-            && elements[index].value.is_empty() {
-            put(element, "value", js("#000000"), c)?;
-        }
         if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
             put(element, "__orbe_radio_select", select_radio.clone(), c)?;
             if read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {
