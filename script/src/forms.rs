@@ -492,6 +492,12 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
             let default_value = range_default_value(element, c)?;
             put(element, "value", js(&default_value), c)?;
         }
+        if tags[index] == "input"
+            && read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("color"))
+            && read_attribute(element, "value", c)?.is_none()
+            && elements[index].value.is_empty() {
+            put(element, "value", js("#000000"), c)?;
+        }
         if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
             put(element, "__orbe_radio_select", select_radio.clone(), c)?;
             if read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {

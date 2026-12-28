@@ -2205,7 +2205,7 @@ mod tests {
                 if (!email.validity.valid || !url.validity.valid) throw Error('valid types');
                 if (long.validity.tooLong || short.validity.tooShort) throw Error('script assigned length');
                 if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
-                if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing) throw Error('required is inapplicable to range and color');
+                if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing || color.value !== '#000000') throw Error('required is inapplicable to range and color');
                 if (!rangeClamp.validity.valid || !rangeBad.validity.valid) throw Error('range value sanitization');
                 if (rangeDefault.value !== '50' || rangeMidpoint.value !== '6') throw Error('range default midpoint');
                 if (!dateStep.validity.stepMismatch || !dateUnder.validity.rangeUnderflow || !dateInvalid.validity.badInput) throw Error('date constraints');
