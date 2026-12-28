@@ -10,6 +10,10 @@ fn input_type(element: &Obj, c: &mut Ctx) -> JsResult<String> {
 fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
     if read_attribute(element, "disabled", c)?.is_some() { return Ok(false); }
     if matches!(tag, "fieldset" | "output") { return Ok(false); }
+    if tag == "button" {
+        let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "submit".into()).to_ascii_lowercase();
+        if matches!(kind.as_str(), "button" | "reset") { return Ok(false); }
+    }
     let mut ancestor = val(element, "parentElement", c)?.as_object();
     while let Some(current) = ancestor {
         let name = prop(&current, "tagName", c)?.to_ascii_lowercase();
