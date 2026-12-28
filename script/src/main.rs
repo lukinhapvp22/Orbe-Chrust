@@ -2053,11 +2053,14 @@ mod tests {
                 Element { tag: "input".into(), id: "step".into(), parent: Some(0), value: "4".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "1".into()), ("max".into(), "5".into()), ("step".into(), "2".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "under".into(), parent: Some(0), value: "5".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "10".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "pattern".into(), parent: Some(0), value: "abc".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[A-Z]{3}".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "invalid-pattern".into(), parent: Some(0), value: "anything".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const email = document.getElementById('email'), emails = document.getElementById('emails');
                 const url = document.getElementById('url'), long = document.getElementById('long'), short = document.getElementById('short');
                 const step = document.getElementById('step'), under = document.getElementById('under'), bad = document.getElementById('bad');
+                const pattern = document.getElementById('pattern'), invalidPattern = document.getElementById('invalid-pattern');
                 if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
                 emails.value = 'a@example.org, b@example.org';
                 if (emails.validity.typeMismatch) throw Error('multiple emails');
@@ -2065,6 +2068,9 @@ mod tests {
                 if (!email.validity.valid || !url.validity.valid) throw Error('valid types');
                 if (!long.validity.tooLong || !short.validity.tooShort) throw Error('text length');
                 if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
+                if (!pattern.validity.patternMismatch || !invalidPattern.validity.valid) throw Error('pattern');
+                pattern.value = 'ABC'; if (!pattern.validity.valid) throw Error('pattern match');
+                pattern.value = 'ABC\n'; if (!pattern.validity.patternMismatch) throw Error('pattern end anchor');
                 document.title = 'constraints';
             "#.into()],
         }).unwrap();

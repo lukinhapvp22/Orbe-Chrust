@@ -56,6 +56,15 @@ fn valid_value(value: &str, multiple: bool) -> bool {
     else { email_valid(value) }
 }
 
+fn pattern_mismatch(pattern: &str, value: &str, c: &mut Ctx) -> bool {
+    if pattern.len() > 1024 || value.len() > 65536 { return false; }
+    let source = format!("^(?:{pattern})(?![\\s\\S])");
+    let Ok(regex) = boa_engine::object::builtins::JsRegExp::new(js(&source), js("u"), c) else {
+        return false;
+    };
+    !regex.test(js(value), c).unwrap_or(false)
+}
+
 fn numeric_flags(element: &Obj, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
     if value.is_empty() { return Ok((false, false, false, false)); }
     let Some(number) = value.parse::<f64>().ok().filter(|number| number.is_finite()) else {
@@ -107,6 +116,11 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
             flags.type_mismatch = !valid_value(&value, read_attribute(element, "multiple", c)?.is_some());
         } else if tag == "input" && kind == "url" {
             flags.type_mismatch = url::Url::parse(&value).is_err();
+        }
+        if tag == "input" && matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password") {
+            if let Some(pattern) = read_attribute(element, "pattern", c)? {
+                flags.pattern_mismatch = pattern_mismatch(&pattern, &value, c);
+            }
         }
         if matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password") || tag == "textarea" {
             let length = value.encode_utf16().count();
@@ -199,6 +213,7 @@ fn install_validation(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
         if flags.custom_error { return val(element, "__orbe_custom_validation_message", c); }
         let message = if flags.value_missing { "Please fill out this field." }
             else if flags.type_mismatch { "Please enter a valid value." }
+            else if flags.pattern_mismatch { "Please match the requested format." }
             else if flags.too_short { "Please lengthen this text." }
             else if flags.too_long { "Please shorten this text." }
             else if flags.range_underflow { "Value is below the allowed minimum." }
