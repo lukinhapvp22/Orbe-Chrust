@@ -204,15 +204,22 @@ fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ct
     Ok(())
 }
 fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
+    let submit_control = if tag == "button" {
+        read_attribute(element, "type", c)?.unwrap_or_else(|| "submit".into()).eq_ignore_ascii_case("submit")
+    } else if tag == "input" {
+        read_attribute(element, "type", c)?.is_some_and(|kind| matches!(kind.to_ascii_lowercase().as_str(), "submit" | "image"))
+    } else { false };
     for (property, code, applies) in [
         ("disabled", 0_u8, matches!(tag, "button" | "fieldset" | "input" | "optgroup" | "option" | "select" | "textarea")),
         ("required", 1, matches!(tag, "input" | "select" | "textarea")),
         ("readOnly", 2, matches!(tag, "input" | "textarea")),
         ("multiple", 3, matches!(tag, "input" | "select")),
         ("defaultChecked", 4, tag == "input"),
+        ("noValidate", 5, tag == "form"),
+        ("formNoValidate", 6, submit_control),
     ] {
         if !applies { continue; }
-        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", _ => "checked" };
+        let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", 4 => "checked", 5 => "novalidate", _ => "formnovalidate" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             Ok(read_attribute(&element, attribute(*code), c)?.is_some().into())
@@ -1087,7 +1094,7 @@ impl Dom {
         selectors(&doc, &els, &parents, &previous, &adjacent, c)?;
         element_selector_methods(&els, &parents, &previous, &adjacent, c)?;
         let tags: Vec<_> = page.elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
-        forms::install(&doc, &els, &parents, &tags, c)?;
+        forms::install(&doc, &els, &page.elements, &parents, &tags, c)?;
         events::install(&doc, &els, &parents, c)?;
         let mut errors = 0;
         for script in page.scripts {
@@ -1167,6 +1174,23 @@ impl Dom {
         let mut errors = 0;
         let mut default_prevented = false;
         if let Some(target) = path.first().and_then(|&id| self.els.get(id)) {
+            if kind == "submit" {
+                let form_index = path[0];
+                let no_validate = val(target, "noValidate", &mut self.c)?.to_boolean()
+                    || submitter.and_then(|index| self.els.get(index))
+                        .is_some_and(|button| val(button, "formNoValidate", &mut self.c).is_ok_and(|value| value.to_boolean()));
+                if self.previous.get(form_index).is_some_and(|element| element.tag.eq_ignore_ascii_case("form"))
+                    && !no_validate {
+                    let check = val(target, "checkValidity", &mut self.c)?;
+                    if let Some(check) = check.as_callable() {
+                        if !check.call(&target.clone().into(), &[], &mut self.c)?.to_boolean() {
+                            let mut reply = self.changes(0)?;
+                            reply.default_prevented = true;
+                            return Ok(reply);
+                        }
+                    }
+                }
+            }
             let event = make_event(kind, target, &mut self.c)?;
             if kind == "submit" {
                 let submitter = submitter.and_then(|index| self.els.get(index))
@@ -1972,6 +1996,48 @@ mod tests {
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn required_controls_custom_validity_and_form_checks() {
+        let (mut dom, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "text".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "check".into(), parent: Some(0), attributes: vec![("type".into(), "checkbox".into()), ("required".into(), "".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "radio-a".into(), parent: Some(0), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into()), ("required".into(), "".into())], checked: Some(false), ..Default::default() },
+                Element { tag: "input".into(), id: "radio-b".into(), parent: Some(0), attributes: vec![("type".into(), "radio".into()), ("name".into(), "choice".into())], checked: Some(true), ..Default::default() },
+                Element { tag: "button".into(), id: "bypass".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into()), ("formnovalidate".into(), "".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f');
+                const text = document.getElementById('text'), check = document.getElementById('check');
+                const a = document.getElementById('radio-a'), b = document.getElementById('radio-b');
+                const savedValidity = text.validity;
+                let invalid = 0, captured = 0;
+                text.addEventListener('invalid', event => { invalid++; if (event.bubbles || event.target !== text) throw Error('invalid event'); });
+                form.addEventListener('invalid', event => { captured++; if (event.target !== text || event.eventPhase !== Event.CAPTURING_PHASE) throw Error('invalid capture'); }, true);
+                if (!text.willValidate || text.validity.valid || !text.validity.valueMissing || !text.validationMessage) throw Error('required text');
+                if (text.checkValidity() || invalid !== 1 || captured !== 1) throw Error('checkValidity event');
+                text.setCustomValidity('custom'); text.value = 'done';
+                if (text.validity.valid || !text.validity.customError || text.validationMessage !== 'custom' || savedValidity.valueMissing) throw Error('custom invalid');
+                text.setCustomValidity(''); if (!text.checkValidity()) throw Error('custom clear');
+                if (check.checkValidity() || !check.validity.valueMissing || form.checkValidity()) throw Error('required checkbox');
+                check.checked = true; if (!check.checkValidity()) throw Error('checkbox checked');
+                if (!a.validity.valid || !b.validity.valid) throw Error('radio group checked');
+                b.checked = false; if (!a.validity.valueMissing || !b.validity.valueMissing) throw Error('radio group missing');
+                b.checked = true; if (!form.reportValidity()) throw Error('form report');
+                text.value = '';
+                form.addEventListener('submit', () => { document.title = 'invalid form submitted'; });
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let submit = dom.event("submit", vec![0]).unwrap();
+        assert!(submit.default_prevented);
+        assert!(submit.title.is_none());
+        let bypass = dom.event_with_submitter("submit", vec![0], Some(5)).unwrap();
+        assert!(!bypass.default_prevented);
+        assert_eq!(bypass.title.as_deref(), Some("invalid form submitted"));
     }
     #[test]
     fn canceled_radio_click_restores_group_and_preserves_other_changes() {

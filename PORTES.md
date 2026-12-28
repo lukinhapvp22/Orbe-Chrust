@@ -57,6 +57,10 @@ Scripts podem criar `Event`, `CustomEvent` e `EventTarget`, usar `dispatchEvent`
 
 `document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. Para nomes duplicados, a coleção oferece uma `RadioNodeList` básica com leitura e seleção de valor. Atribuir `checked` a um rádio também desmarca os demais rádios do grupo conhecido. A implementação não inclui elementos omitidos da representação do documento e não cobre todas as regras de grupos de rádio.
 
+Os controles `input`, `select`, `textarea` e `button` expõem `willValidate`, `validity`, `validationMessage`, `setCustomValidity()`, `checkValidity()` e `reportValidity()`. Há validação básica de `required` para campos, caixas de seleção e grupos de rádio, além de erros personalizados e eventos `invalid`. Padrões, limites numéricos e de comprimento, tipos como email e URL, controles desabilitados por fieldset ancestral e a interface visual de `reportValidity()` ainda não estão completos.
+
+A submissão interceptada pelo worker bloqueia formulários inválidos antes do evento `submit`; `noValidate` e `formNoValidate` ignoram essa validação. `requestSubmit()` e `submit()` ainda não estão expostos como métodos completos.
+
 ## Identificação dos arquivos de referência
 
 Os arquivos foram obtidos do espelho chromium/chromium, branch main. Os hashes SHA-256 identificam as cópias usadas para o porte mesmo quando a branch mudar.
