@@ -2109,6 +2109,9 @@ mod tests {
                 Element { tag: "input".into(), id: "time-step".into(), parent: Some(0), value: "12:20".into(), attributes: vec![("type".into(), "time".into()), ("min".into(), "12:00".into()), ("max".into(), "13:00".into()), ("step".into(), "900".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "time-under".into(), parent: Some(0), value: "11:59".into(), attributes: vec![("type".into(), "time".into()), ("min".into(), "12:00".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "time-invalid".into(), parent: Some(0), value: "24:00".into(), attributes: vec![("type".into(), "time".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "month-step".into(), parent: Some(0), value: "2024-04".into(), attributes: vec![("type".into(), "month".into()), ("min".into(), "2024-01".into()), ("max".into(), "2024-06".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "month-invalid".into(), parent: Some(0), value: "2024-13".into(), attributes: vec![("type".into(), "month".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "datetime-step".into(), parent: Some(0), value: "2024-03-01T12:20".into(), attributes: vec![("type".into(), "datetime-local".into()), ("min".into(), "2024-03-01T12:00".into()), ("max".into(), "2024-03-01T13:00".into()), ("step".into(), "900".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "pattern".into(), parent: Some(0), value: "abc".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[A-Z]{3}".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "invalid-pattern".into(), parent: Some(0), value: "anything".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[".into())], ..Default::default() },
             ],
@@ -2121,6 +2124,8 @@ mod tests {
                 const dateInvalid = document.getElementById('date-invalid');
                 const timeStep = document.getElementById('time-step'), timeUnder = document.getElementById('time-under');
                 const timeInvalid = document.getElementById('time-invalid');
+                const monthStep = document.getElementById('month-step'), monthInvalid = document.getElementById('month-invalid');
+                const datetimeStep = document.getElementById('datetime-step');
                 const pattern = document.getElementById('pattern'), invalidPattern = document.getElementById('invalid-pattern');
                 if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
                 emails.value = 'a@example.org, b@example.org';
@@ -2132,6 +2137,7 @@ mod tests {
                 if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing) throw Error('required is inapplicable to range and color');
                 if (!dateStep.validity.stepMismatch || !dateUnder.validity.rangeUnderflow || !dateInvalid.validity.badInput) throw Error('date constraints');
                 if (!timeStep.validity.stepMismatch || !timeUnder.validity.rangeUnderflow || !timeInvalid.validity.badInput) throw Error('time constraints');
+                if (!monthStep.validity.stepMismatch || !monthInvalid.validity.badInput || !datetimeStep.validity.stepMismatch) throw Error('month and datetime constraints');
                 if (!pattern.validity.patternMismatch || !invalidPattern.validity.valid) throw Error('pattern');
                 pattern.value = 'ABC'; if (!pattern.validity.valid) throw Error('pattern match');
                 pattern.value = 'ABC\n'; if (!pattern.validity.patternMismatch) throw Error('pattern end anchor');

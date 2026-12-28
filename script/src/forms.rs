@@ -136,9 +136,23 @@ fn time_number(value: &str) -> Option<f64> {
     Some((f64::from(hour * 3600 + minute * 60) + second_value) * 1000.0)
 }
 
+fn month_number(value: &str) -> Option<f64> {
+    let (year, month) = value.split_once('-')?;
+    if year.len() < 4 || !year.bytes().all(|byte| byte.is_ascii_digit()) || month.len() != 2 || !month.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+    let year = year.parse::<i64>().ok()?;
+    let month = month.parse::<i64>().ok()?;
+    if year < 1 || !(1..=12).contains(&month) { return None; }
+    Some(((year - 1970) * 12 + month - 1) as f64)
+}
+
 fn numeric_value(kind: &str, value: &str) -> Option<f64> {
     if kind == "date" { date_number(value) }
     else if kind == "time" { time_number(value) }
+    else if kind == "month" { month_number(value) }
+    else if kind == "datetime-local" {
+        let (date, time) = value.split_once('T')?;
+        Some(date_number(date)? * 86_400_000.0 + time_number(time)?)
+    }
     else { value.parse::<f64>().ok().filter(|number| number.is_finite()) }
 }
 
@@ -151,11 +165,12 @@ fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResul
     let max = read_attribute(element, "max", c)?.and_then(|value| numeric_value(kind, &value));
     let underflow = min.is_some_and(|min| number < min);
     let overflow = max.is_some_and(|max| number > max);
-    let default_step = if kind == "time" { 60_000.0 } else { 1.0 };
+    let time_step = matches!(kind, "time" | "datetime-local");
+    let default_step = if time_step { 60_000.0 } else { 1.0 };
     let step = match read_attribute(element, "step", c)? {
         Some(step) if step.eq_ignore_ascii_case("any") => return Ok((underflow, overflow, false, false)),
         Some(step) => step.parse::<f64>().ok().filter(|step| step.is_finite() && *step > 0.0)
-            .map(|step| if kind == "time" { step * 1000.0 } else { step }).unwrap_or(default_step),
+            .map(|step| if time_step { step * 1000.0 } else { step }).unwrap_or(default_step),
         None => default_step,
     };
     let base = if let Some(min) = min { min } else {
@@ -213,7 +228,7 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
                 flags.too_long = max.is_some_and(|max| length > max);
             }
         }
-        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date" | "time") {
+        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date" | "time" | "month" | "datetime-local") {
             let (underflow, overflow, step, bad_input) = numeric_flags(element, &kind, &value, c)?;
             flags.range_underflow = underflow;
             flags.range_overflow = overflow;
