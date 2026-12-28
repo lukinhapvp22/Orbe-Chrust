@@ -451,6 +451,69 @@ fn radio_group_in_tree(items: &[Obj], parents: &[Option<usize>], tags: &[String]
     Ok(group)
 }
 
+fn reset_form(doc: &Obj, form_index: usize, items: &[Obj], parents: &[Option<usize>], tags: &[String], c: &mut Ctx) -> JsResult<()> {
+    let form = items.get(form_index).ok_or_else(|| error("Invalid form receiver"))?;
+    let event = make_event("reset", form, c)?;
+    let mut ancestors = Vec::new();
+    let mut parent = parents.get(form_index).copied().flatten();
+    while let Some(index) = parent {
+        if index >= items.len() || ancestors.len() >= 32 { break; }
+        ancestors.push(items[index].clone());
+        parent = parents[index];
+    }
+    let global = c.global_object();
+    for target in [global.clone(), doc.clone()] {
+        dispatch(&target, "reset", &event, true, 1, c)?;
+        if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        for ancestor in ancestors.iter().rev() {
+            dispatch(ancestor, "reset", &event, true, 1, c)?;
+            if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+        }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        dispatch(form, "reset", &event, true, 2, c)?;
+        if !val(&event, "__orbe_immediate", c)?.to_boolean() { dispatch(form, "reset", &event, false, 2, c)?; }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        for ancestor in &ancestors {
+            dispatch(ancestor, "reset", &event, false, 3, c)?;
+            if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+        }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        dispatch(doc, "reset", &event, false, 3, c)?;
+        dispatch(&global, "reset", &event, false, 3, c)?;
+    }
+    let canceled = val(&event, "__orbe_default_prevented", c)?.to_boolean();
+    finish_event(&event, c)?;
+    if canceled { return Ok(()); }
+    for (index, element) in items.iter().enumerate() {
+        if owner(items, parents, tags, index, c)? != Some(form_index) { continue; }
+        if tags[index] == "input" {
+            let default_value = if let Some(value) = read_attribute(element, "value", c)? {
+                sanitize_input_value(element, &value, c)?
+            } else { match input_type(element, c)?.as_str() {
+                "checkbox" | "radio" => "on".into(),
+                "range" => range_default_value(element, c)?,
+                "color" => "#000000".into(),
+                _ => String::new(),
+            }};
+            put(element, "__orbe_input_value", js(&default_value), c)?;
+            put(element, "__orbe_value_dirty", false, c)?;
+            put(element, "__orbe_user_edited", false, c)?;
+            put(element, "__orbe_checked", read_attribute(element, "checked", c)?.is_some(), c)?;
+            put(element, "__orbe_checked_dirty", false, c)?;
+            if val(element, "__orbe_checked", c)?.to_boolean() { sync_radio_group(element, c)?; }
+        } else if tags[index] == "textarea" {
+            put(element, "value", js(&prop(element, "textContent", c)?), c)?;
+            put(element, "__orbe_user_edited", false, c)?;
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &[Option<usize>], tags: &[String], c: &mut Ctx) -> JsResult<()> {
     let factory = c.eval(Source::from_bytes(include_str!("form_data.js")))?;
     let constructor = factory.as_callable().ok_or_else(|| error("FormData unavailable"))?
@@ -556,6 +619,13 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
         let validate = native(c, "checkValidity", validate, false);
         put(element, "checkValidity", validate.clone(), c)?;
         put(element, "reportValidity", validate, c)?;
+        let reset = NativeFunction::from_copy_closure_with_captures(|this, _, (doc, items, parents, tags, index): &(Obj, Vec<Obj>, Vec<Option<usize>>, Vec<String>, usize), c| {
+            let form = this.as_object().ok_or_else(|| error("Invalid form receiver"))?;
+            if !V::from(form).strict_equals(&V::from(items[*index].clone())) { return Err(error("Invalid form receiver")); }
+            reset_form(doc, *index, items, parents, tags, c)?;
+            Ok(V::undefined())
+        }, (doc.clone(), items.to_vec(), parents.to_vec(), tags.to_vec(), index));
+        put(element, "reset", native(c, "reset", reset, false), c)?;
     }
     Ok(())
 }

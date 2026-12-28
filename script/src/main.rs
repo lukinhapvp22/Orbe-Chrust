@@ -452,8 +452,8 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         native(c, "removeEventListener", remove, false),
         c,
     )?;
-    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6), ("abort", 7)] {
-        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", 6 => "change", _ => "abort" };
+    for (kind, code) in [("click", 0_u8), ("input", 1), ("load", 2), ("DOMContentLoaded", 3), ("readystatechange", 4), ("submit", 5), ("change", 6), ("abort", 7), ("reset", 8)] {
+        let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", 6 => "change", 7 => "abort", _ => "reset" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
             let key = format!("__orbe_listener_{}", event_name(*code));
@@ -529,8 +529,8 @@ fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     put(&e, "target", target.clone(), c)?;
     put(&e, "currentTarget", V::null(), c)?;
     put(&e, "eventPhase", 0, c)?;
-    put(&e, "bubbles", matches!(kind, "click" | "input" | "change" | "submit" | "DOMContentLoaded"), c)?;
-    put(&e, "cancelable", matches!(kind, "click" | "submit"), c)?;
+    put(&e, "bubbles", matches!(kind, "click" | "input" | "change" | "submit" | "reset" | "DOMContentLoaded"), c)?;
+    put(&e, "cancelable", matches!(kind, "click" | "submit" | "reset"), c)?;
     put(&e, "__orbe_default_prevented", false, c)?;
     let default_getter = NativeFunction::from_copy_closure(|this, _, c| {
         let event = this.as_object().ok_or_else(|| error("Invalid event receiver"))?;
@@ -1102,8 +1102,11 @@ impl Dom {
                 put(&e, name, js(s), c)?
             }
             put(&e, "tagName", js(&data.tag.to_ascii_uppercase()), c)?;
-            if let Some(checked) = data.checked { install_checked_property(&e, checked, c)?; }
             install_attributes(&e, &data.attributes, c)?;
+            if data.tag == "input" {
+                let checked = data.checked.unwrap_or(read_attribute(&e, "checked", c)?.is_some());
+                install_checked_property(&e, checked, c)?;
+            }
             if data.tag == "input" { install_input_value(&e, &data.value, c)?; }
             install_form_booleans(&e, &data.tag, c)?;
             install_reflected_strings(&e, &data.tag, c)?;
@@ -2063,6 +2066,38 @@ mod tests {
                     [...elements].map(e => e.id).join(',') !== 'first,invalid,group,button' || other.elements[0] !== external) throw Error('live ownership');
                 f.id = 'renamed';
                 if (forms.renamed !== f || forms.outer !== undefined || invalid.form !== f) throw Error('form id');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn form_reset_restores_defaults_and_can_be_canceled() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "text".into(), parent: Some(0), value: "edited".into(), attributes: vec![("value".into(), "original".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "check".into(), parent: Some(0), checked: Some(false), attributes: vec![("type".into(), "checkbox".into()), ("checked".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "external".into(), value: "changed".into(), attributes: vec![("form".into(), "f".into()), ("value".into(), "outside".into())], ..Default::default() },
+                Element { tag: "textarea".into(), id: "area".into(), parent: Some(0), text: "default text".into(), value: "edited text".into(), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), text = document.getElementById('text');
+                const check = document.getElementById('check'), external = document.getElementById('external');
+                const area = document.getElementById('area');
+                const events = [];
+                document.addEventListener('reset', event => {
+                    if (event.target !== form || !event.bubbles || !event.cancelable) throw Error('reset event');
+                    events.push('document');
+                });
+                form.addEventListener('reset', () => events.push('form'));
+                if (form.reset() !== undefined) throw Error('return value');
+                if (text.value !== 'original' || !check.checked || external.value !== 'outside' || area.value !== 'default text') throw Error('restore');
+                if (events.join(',') !== 'form,document') throw Error('event path');
+                text.value = 'keep'; area.value = 'keep area';
+                form.addEventListener('reset', event => event.preventDefault(), { once: true });
+                form.reset();
+                if (text.value !== 'keep' || area.value !== 'keep area') throw Error('cancel');
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);
