@@ -467,6 +467,12 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
         put(&items[index], "__orbe_first_legend", first_legend.map_or_else(V::null, V::from), c)?;
     }
     for (index, element) in items.iter().enumerate() {
+        if tags[index] == "input"
+            && read_attribute(element, "type", c)?.is_some_and(|kind| matches!(kind.to_ascii_lowercase().as_str(), "checkbox" | "radio"))
+            && read_attribute(element, "value", c)?.is_none()
+            && elements[index].value.is_empty() {
+            put(element, "value", js("on"), c)?;
+        }
         if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
             put(element, "__orbe_radio_select", select_radio.clone(), c)?;
             if read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {

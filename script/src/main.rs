@@ -1989,12 +1989,14 @@ mod tests {
                 Element { tag: "legend".into(), parent: Some(8), ..Default::default() },
                 Element { tag: "input".into(), id: "legend-control".into(), parent: Some(9), value: "keep".into(), attributes: vec![("name".into(), "legend".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "fieldset-control".into(), parent: Some(8), value: "skip".into(), attributes: vec![("name".into(), "fieldset".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "default-checkbox".into(), parent: Some(0), checked: Some(true), attributes: vec![("type".into(), "checkbox".into()), ("name".into(), "defaultFlag".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const form = document.getElementById('f'), send = document.getElementById('send');
                 const data = new FormData(form, send);
                 if (Object.prototype.toString.call(data) !== '[object FormData]' ||
-                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go,external=out,legend=keep') throw Error('construct entries');
+                    [...data].map(pair => pair.join('=')).join(',') !== 'item=one,flag=yes,note=memo,action=go,external=out,legend=keep,defaultFlag=on' ||
+                    document.getElementById('default-checkbox').value !== 'on') throw Error('construct entries');
                 const withoutSubmitter = new FormData(form);
                 if (withoutSubmitter.has('action') || withoutSubmitter.get('disabled') !== null || withoutSubmitter.get('fieldset') !== null ||
                     withoutSubmitter.get('external') !== 'out' || withoutSubmitter.get('legend') !== 'keep') throw Error('successful controls');
