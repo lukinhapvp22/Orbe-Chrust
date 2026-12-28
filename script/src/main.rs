@@ -1281,6 +1281,13 @@ impl Dom {
         Ok(reply)
     }
     fn event_with_values(&mut self, kind: &str, path: Vec<usize>, values: Vec<(usize, String)>, checks: Vec<(usize, bool)>, submitter: Option<usize>) -> JsResult<Reply> {
+        if kind == "input" {
+            for (index, _) in &values {
+                if let Some(element) = self.els.get(*index) {
+                    put(element, "__orbe_user_edited", true, &mut self.c)?;
+                }
+            }
+        }
         self.sync_values(values, checks)?;
         self.event_with_submitter(kind, path, submitter)
     }
@@ -2080,7 +2087,7 @@ mod tests {
     }
     #[test]
     fn email_url_length_and_number_constraints_update_validity() {
-        let (_, reply) = Dom::start(PageData {
+        let (mut dom, reply) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
             elements: vec![
                 Element { tag: "form".into(), id: "f".into(), ..Default::default() },
@@ -2108,7 +2115,7 @@ mod tests {
                 if (emails.validity.typeMismatch) throw Error('multiple emails');
                 email.value = 'me@example.org'; url.value = 'https://example.org/path';
                 if (!email.validity.valid || !url.validity.valid) throw Error('valid types');
-                if (!long.validity.tooLong || !short.validity.tooShort) throw Error('text length');
+                if (long.validity.tooLong || short.validity.tooShort) throw Error('script assigned length');
                 if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
                 if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing) throw Error('required is inapplicable to range and color');
                 if (!pattern.validity.patternMismatch || !invalidPattern.validity.valid) throw Error('pattern');
@@ -2119,6 +2126,14 @@ mod tests {
         }).unwrap();
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("constraints"));
+        for (index, value) in [(4, "abcde"), (5, "ab")] {
+            let input = dom.event_with_values("input", vec![index], vec![(index, value.into())], vec![], None).unwrap();
+            assert_eq!(input.errors, 0);
+        }
+        let long_validity = val(&dom.els[4], "validity", &mut dom.c).unwrap().as_object().unwrap();
+        let short_validity = val(&dom.els[5], "validity", &mut dom.c).unwrap().as_object().unwrap();
+        assert!(val(&long_validity, "tooLong", &mut dom.c).unwrap().to_boolean());
+        assert!(val(&short_validity, "tooShort", &mut dom.c).unwrap().to_boolean());
     }
     #[test]
     fn canceled_radio_click_restores_group_and_preserves_other_changes() {

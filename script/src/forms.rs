@@ -155,8 +155,10 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
             let length = value.encode_utf16().count();
             let min = read_attribute(element, "minlength", c)?.and_then(|value| value.parse::<usize>().ok());
             let max = read_attribute(element, "maxlength", c)?.and_then(|value| value.parse::<usize>().ok());
-            flags.too_short = min.is_some_and(|min| length < min);
-            flags.too_long = max.is_some_and(|max| length > max);
+            if val(element, "__orbe_user_edited", c)?.to_boolean() {
+                flags.too_short = min.is_some_and(|min| length < min);
+                flags.too_long = max.is_some_and(|max| length > max);
+            }
         }
         if tag == "input" && matches!(kind.as_str(), "number" | "range") {
             let (underflow, overflow, step, bad_input) = numeric_flags(element, &value, c)?;
@@ -227,6 +229,7 @@ fn check_validity(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
 
 fn install_validation(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
     put(element, "__orbe_custom_validation_message", js(""), c)?;
+    put(element, "__orbe_user_edited", false, c)?;
     let capture = (element.clone(), tag.to_owned());
     let getter = NativeFunction::from_copy_closure_with_captures(|_, _, (element, tag): &(Obj, String), c| {
         Ok(will_validate(element, tag, c)?.into())
