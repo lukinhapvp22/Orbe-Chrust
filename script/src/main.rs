@@ -2055,6 +2055,8 @@ mod tests {
                 Element { tag: "input".into(), id: "nested-outside".into(), parent: Some(5), attributes: vec![("required".into(), "".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "readonly-text".into(), attributes: vec![("readonly".into(), "".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "readonly-checkbox".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "checkbox".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-number".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "number".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "readonly-date".into(), attributes: vec![("readonly".into(), "".into()), ("type".into(), "date".into())], ..Default::default() },
             ],
             scripts: vec![r#"
                 const first = document.getElementById('first'), outside = document.getElementById('outside');
@@ -2064,6 +2066,7 @@ mod tests {
                 if (!nestedFirst.willValidate || nestedOutside.willValidate) throw Error('nested first legend exception');
                 if (document.getElementById('readonly-text').willValidate) throw Error('readonly text excluded');
                 if (!document.getElementById('readonly-checkbox').willValidate) throw Error('readonly checkbox participates');
+                if (!document.getElementById('readonly-number').willValidate || !document.getElementById('readonly-date').willValidate) throw Error('readonly does not apply to other types');
             "#.into()],
         }).unwrap();
         assert_eq!(reply.errors, 0);

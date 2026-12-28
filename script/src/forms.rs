@@ -26,7 +26,7 @@ fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
         let kind = read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase();
         if matches!(kind.as_str(), "hidden" | "button" | "reset" | "submit" | "image") { return Ok(false); }
         if read_attribute(element, "readonly", c)?.is_some()
-            && matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password" | "date" | "month" | "week" | "time" | "datetime-local" | "number") {
+            && matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password") {
             return Ok(false);
         }
     }
