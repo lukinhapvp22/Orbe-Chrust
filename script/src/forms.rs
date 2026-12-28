@@ -137,7 +137,7 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
         flags.value_missing = group_required && !group_checked;
     } else if required && tag == "input" && kind == "checkbox" {
         flags.value_missing = !val(element, "__orbe_checked", c)?.to_boolean();
-    } else if required {
+    } else if required && !(tag == "input" && matches!(kind.as_str(), "color" | "range")) {
         flags.value_missing = value.is_empty();
     }
     if !value.is_empty() {
