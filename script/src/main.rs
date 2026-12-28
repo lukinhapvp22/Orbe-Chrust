@@ -217,11 +217,6 @@ fn install_attributes(element: &Obj, attributes: &[(String, String)], c: &mut Ct
     Ok(())
 }
 fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
-    let submit_control = if tag == "button" {
-        read_attribute(element, "type", c)?.unwrap_or_else(|| "submit".into()).eq_ignore_ascii_case("submit")
-    } else if tag == "input" {
-        read_attribute(element, "type", c)?.is_some_and(|kind| matches!(kind.to_ascii_lowercase().as_str(), "submit" | "image"))
-    } else { false };
     for (property, code, applies) in [
         ("disabled", 0_u8, matches!(tag, "button" | "fieldset" | "input" | "optgroup" | "option" | "select" | "textarea")),
         ("required", 1, matches!(tag, "input" | "select" | "textarea")),
@@ -229,7 +224,7 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
         ("multiple", 3, matches!(tag, "input" | "select")),
         ("defaultChecked", 4, tag == "input"),
         ("noValidate", 5, tag == "form"),
-        ("formNoValidate", 6, submit_control),
+        ("formNoValidate", 6, matches!(tag, "button" | "input")),
     ] {
         if !applies { continue; }
         let attribute = |code| match code { 0 => "disabled", 1 => "required", 2 => "readonly", 3 => "multiple", 4 => "checked", 5 => "novalidate", _ => "formnovalidate" };
@@ -252,6 +247,8 @@ fn install_form_booleans(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> 
     Ok(())
 }
 fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
+    let location = val(&c.global_object(), "location", c)?.as_object().ok_or_else(|| error("Location unavailable"))?;
+    let base_url = prop(&location, "href", c)?;
     for (property, attribute, applies) in [
         ("id", "id", true),
         ("className", "class", true),
@@ -259,23 +256,50 @@ fn install_reflected_strings(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<
         ("lang", "lang", true),
         ("name", "name", matches!(tag, "button" | "form" | "input" | "select" | "textarea")),
         ("defaultValue", "value", tag == "input"),
+        ("formAction", "formaction", matches!(tag, "button" | "input")),
+        ("formMethod", "formmethod", matches!(tag, "button" | "input")),
+        ("formEnctype", "formenctype", matches!(tag, "button" | "input")),
+        ("formTarget", "formtarget", matches!(tag, "button" | "input")),
         ("placeholder", "placeholder", matches!(tag, "input" | "textarea")),
         ("type", "type", matches!(tag, "button" | "input")),
         ("htmlFor", "for", tag == "label"),
     ] {
         if !applies { continue; }
         let attribute = attribute.to_owned();
-        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, (attribute, tag): &(String, String), c| {
+        let getter = NativeFunction::from_copy_closure_with_captures(|this, _, (attribute, tag, base_url): &(String, String, String), c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
-            let value = read_attribute(&element, attribute, c)?;
-            let value = if attribute == "type" && tag == "input" {
+            let mut value = read_attribute(&element, attribute, c)?;
+            if value.is_none() {
+                let form_attribute = match attribute.as_str() {
+                    "formaction" => Some("action"), "formmethod" => Some("method"),
+                    "formenctype" => Some("enctype"), "formtarget" => Some("target"), _ => None,
+                };
+                if let (Some(form_attribute), Some(form)) = (form_attribute, val(&element, "form", c)?.as_object()) {
+                    value = read_attribute(&form, form_attribute, c)?;
+                }
+            }
+            let value = if attribute == "formaction" {
+                let raw = value.unwrap_or_else(|| base_url.clone());
+                url::Url::parse(base_url).ok().and_then(|base| base.join(&raw).ok())
+                    .map(|url| url.to_string()).unwrap_or_else(|| base_url.clone())
+            } else if attribute == "formmethod" {
+                match value.unwrap_or_else(|| "get".into()).to_ascii_lowercase().as_str() {
+                    "get" => "get".into(), "post" => "post".into(), "dialog" => "dialog".into(), _ => "get".into(),
+                }
+            } else if attribute == "formenctype" {
+                match value.unwrap_or_else(|| "application/x-www-form-urlencoded".into()).to_ascii_lowercase().as_str() {
+                    "multipart/form-data" => "multipart/form-data".into(), "text/plain" => "text/plain".into(),
+                    "application/x-www-form-urlencoded" => "application/x-www-form-urlencoded".into(),
+                    _ => "application/x-www-form-urlencoded".into(),
+                }
+            } else if attribute == "type" && tag == "input" {
                 forms::input_type(&element, c)?
             } else if attribute == "type" && tag == "button" {
                 let value = value.unwrap_or_else(|| "submit".into()).to_ascii_lowercase();
                 if matches!(value.as_str(), "submit" | "reset" | "button") { value } else { "submit".into() }
             } else { value.unwrap_or_default() };
             Ok(js(&value))
-        }, (attribute.clone(), tag.to_owned()));
+        }, (attribute.clone(), tag.to_owned(), base_url.clone()));
         let setter = NativeFunction::from_copy_closure_with_captures(|this, args, attribute, c| {
             let element = this.as_object().ok_or_else(|| error("Invalid element receiver"))?;
             let value = text(args.first().unwrap_or(&V::undefined()), c)?;

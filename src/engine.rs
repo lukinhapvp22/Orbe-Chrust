@@ -33,9 +33,15 @@ enum PendingAction {
     SubmitClick { form: blitz_traits::NodeId, submitter: blitz_traits::NodeId },
     SubmitEvent { form: blitz_traits::NodeId, submitter: Option<blitz_traits::NodeId> },
 }
-struct Navigator(Sender<Follow>);
+struct Navigator {
+    send: Sender<Follow>,
+    target_override: Arc<std::sync::Mutex<Option<NavigationTarget>>>,
+}
 impl NavigationProvider for Navigator {
-    fn navigate_to(&self, options: NavigationOptions) {
+    fn navigate_to(&self, mut options: NavigationOptions) {
+        if let Ok(mut target) = self.target_override.lock() {
+            if let Some(target) = target.take() { options.target = target; }
+        }
         let cmd = if options.method.as_str() == "GET" {
             Follow::Url(
                 options.url.to_string(),
@@ -44,7 +50,7 @@ impl NavigationProvider for Navigator {
         } else {
             Follow::Blocked
         };
-        let _ = self.0.send(cmd);
+        let _ = self.send.send(cmd);
     }
 }
 pub struct View {
@@ -64,6 +70,7 @@ pub struct View {
     drag: bool,
     prev: Option<Pos2>,
     send: Sender<Follow>,
+    navigation_target: Arc<std::sync::Mutex<Option<NavigationTarget>>>,
     base: Url,
 }
 impl Drop for View {
@@ -74,6 +81,16 @@ impl Drop for View {
     }
 }
 impl View {
+    fn submit_form(&mut self, form: blitz_traits::NodeId, submitter: blitz_traits::NodeId) {
+        let target = self.doc.get_node(submitter).and_then(|node| node.attr("formtarget".into()))
+            .or_else(|| self.doc.get_node(form).and_then(|node| node.attr("target".into())))
+            .unwrap_or_default();
+        if let Ok(mut override_target) = self.navigation_target.lock() {
+            *override_target = Some(NavigationTarget::from_attr(target));
+        }
+        self.doc.submit_form(form, submitter);
+        if let Ok(mut override_target) = self.navigation_target.lock() { *override_target = None; }
+    }
     #[cfg(test)]
     pub fn new(ctx: &Context, network: &Network, url: &str, text: &str) -> Self {
         Self::from_page(ctx, network, url, text, Default::default())
@@ -89,6 +106,7 @@ impl View {
         let dirty = Arc::new(AtomicBool::new(true));
         let abort = AbortController::default();
         let (send, rx) = mpsc::channel();
+        let navigation_target = Arc::new(std::sync::Mutex::new(None));
         let resources = Resources {
             policy,
             network: network.clone(),
@@ -100,7 +118,7 @@ impl View {
             base_url: Some(url.into()),
             abort_signal: Some(abort.signal.clone()),
             net_provider: Some(Arc::new(resources)),
-            navigation_provider: Some(Arc::new(Navigator(send.clone()))),
+            navigation_provider: Some(Arc::new(Navigator { send: send.clone(), target_override: navigation_target.clone() })),
             ..Default::default()
         };
         let doc = HtmlDocument::from_html(text, config);
@@ -122,6 +140,7 @@ impl View {
             drag: false,
             prev: None,
             send,
+            navigation_target,
             base,
         }
     }
@@ -171,25 +190,25 @@ impl View {
                         }
                         PendingAction::SubmitClick { form, submitter } => {
                             if let Some((submitted_form, submitted_by, canceled)) = submission {
-                                if !canceled { self.doc.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
+                                if !canceled { self.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
                             } else if let Some(next) = script.submit(&self.doc, form, Some(submitter)) {
                                 self.pending_navigation.insert(next, PendingAction::SubmitEvent { form, submitter: Some(submitter) });
                             } else {
-                                self.doc.submit_form(form, submitter);
+                                self.submit_form(form, submitter);
                             }
                         }
                         PendingAction::SubmitEvent { form, submitter } => {
                             if let Some((submitted_form, submitted_by, canceled)) = submission {
-                                if !canceled { self.doc.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
+                                if !canceled { self.submit_form(submitted_form, submitted_by.unwrap_or(submitted_form)); }
                             } else {
-                                self.doc.submit_form(form, submitter.unwrap_or(form));
+                                self.submit_form(form, submitter.unwrap_or(form));
                             }
                         }
                     }
                 }
             } else if !prevented {
                 if let Some((form, submitter, canceled)) = submission {
-                    if !canceled { self.doc.submit_form(form, submitter.unwrap_or(form)); }
+                    if !canceled { self.submit_form(form, submitter.unwrap_or(form)); }
                 }
             }
         }
@@ -1415,6 +1434,31 @@ mod ipc_tests {
         }
         assert_eq!(title.as_deref(), Some("submitted"));
         assert!(matches!(followed, Some(Follow::Url(ref url, false)) if url == "https://example.org/request-submit?q=hello&source=script"));
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn submitter_properties_override_form_action_and_method() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<form id=form action=/ignored method=post><input name=q value=hello><button id=send type=submit name=source value=script></button></form>
+            <script>
+                const form = document.getElementById('form'), button = document.getElementById('send');
+                if (button.formAction !== 'https://example.org/ignored' || button.formMethod !== 'post' || button.formEnctype !== 'application/x-www-form-urlencoded') throw Error('submitter defaults');
+                button.formAction = '/from-button'; button.formMethod = 'get'; button.formEnctype = 'text/plain'; button.formTarget = '_blank';
+                if (button.formAction !== 'https://example.org/from-button' || button.formMethod !== 'get' || button.formEnctype !== 'text/plain' || button.formTarget !== '_blank') throw Error('submitter reflection');
+                form.requestSubmit(button);
+            </script>"#;
+        let mut view = View::new(&ctx, &net, "https://example.org/", html);
+        view.scripts_allowed = true;
+        view.toggle_script(&ctx, &net).unwrap();
+        let mut followed = None;
+        for _ in 0..300 {
+            view.poll_script();
+            if let Some(next) = frame_outcome(&ctx, &mut view, vec![]) { followed = Some(next); }
+            if followed.is_some() { break; }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(matches!(followed, Some(Follow::Url(ref url, true)) if url == "https://example.org/from-button?q=hello&source=script"));
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
