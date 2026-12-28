@@ -94,13 +94,38 @@ fn pattern_mismatch(pattern: &str, value: &str, c: &mut Ctx) -> bool {
     !regex.test(js(value), c).unwrap_or(false)
 }
 
-fn numeric_flags(element: &Obj, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
+fn date_number(value: &str) -> Option<f64> {
+    let (year, rest) = value.split_once('-')?;
+    let (month, day) = rest.split_once('-')?;
+    if year.len() < 4 || !year.bytes().all(|byte| byte.is_ascii_digit()) || month.len() != 2 || day.len() != 2 { return None; }
+    let year = year.parse::<i64>().ok()?;
+    let month = month.parse::<i64>().ok()?;
+    let day = day.parse::<i64>().ok()?;
+    if year < 1 || !(1..=12).contains(&month) { return None; }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let month_days = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if day < 1 || day > month_days[(month - 1) as usize] { return None; }
+    let adjusted_year = year - i64::from(month <= 2);
+    let era = adjusted_year.div_euclid(400);
+    let year_of_era = adjusted_year - era * 400;
+    let adjusted_month = month + if month > 2 { -3 } else { 9 };
+    let day_of_year = (153 * adjusted_month + 2) / 5 + day - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    Some((era * 146_097 + day_of_era - 719_468) as f64)
+}
+
+fn numeric_value(kind: &str, value: &str) -> Option<f64> {
+    if kind == "date" { date_number(value) }
+    else { value.parse::<f64>().ok().filter(|number| number.is_finite()) }
+}
+
+fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
     if value.is_empty() { return Ok((false, false, false, false)); }
-    let Some(number) = value.parse::<f64>().ok().filter(|number| number.is_finite()) else {
+    let Some(number) = numeric_value(kind, value) else {
         return Ok((false, false, false, true));
     };
-    let min = read_attribute(element, "min", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite());
-    let max = read_attribute(element, "max", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite());
+    let min = read_attribute(element, "min", c)?.and_then(|value| numeric_value(kind, &value));
+    let max = read_attribute(element, "max", c)?.and_then(|value| numeric_value(kind, &value));
     let underflow = min.is_some_and(|min| number < min);
     let overflow = max.is_some_and(|max| number > max);
     let step = match read_attribute(element, "step", c)? {
@@ -109,8 +134,7 @@ fn numeric_flags(element: &Obj, value: &str, c: &mut Ctx) -> JsResult<(bool, boo
         None => 1.0,
     };
     let base = if let Some(min) = min { min } else {
-        read_attribute(element, "value", c)?.and_then(|value| value.parse::<f64>().ok())
-            .filter(|value| value.is_finite()).unwrap_or(0.0)
+        read_attribute(element, "value", c)?.and_then(|value| numeric_value(kind, &value)).unwrap_or(0.0)
     };
     let quotient = (number - base) / step;
     let mismatch = (quotient - quotient.round()).abs() > 1e-9 * quotient.abs().max(1.0);
@@ -164,8 +188,8 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
                 flags.too_long = max.is_some_and(|max| length > max);
             }
         }
-        if tag == "input" && matches!(kind.as_str(), "number" | "range") {
-            let (underflow, overflow, step, bad_input) = numeric_flags(element, &value, c)?;
+        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date") {
+            let (underflow, overflow, step, bad_input) = numeric_flags(element, &kind, &value, c)?;
             flags.range_underflow = underflow;
             flags.range_overflow = overflow;
             flags.step_mismatch = step;

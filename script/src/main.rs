@@ -2103,6 +2103,9 @@ mod tests {
                 Element { tag: "input".into(), id: "bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "required-range".into(), parent: Some(0), attributes: vec![("type".into(), "range".into()), ("required".into(), "".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "required-color".into(), parent: Some(0), attributes: vec![("type".into(), "color".into()), ("required".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-step".into(), parent: Some(0), value: "2024-02-29".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into()), ("max".into(), "2024-03-02".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-under".into(), parent: Some(0), value: "2024-02-27".into(), attributes: vec![("type".into(), "date".into()), ("min".into(), "2024-02-28".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "date-invalid".into(), parent: Some(0), value: "2023-02-29".into(), attributes: vec![("type".into(), "date".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "pattern".into(), parent: Some(0), value: "abc".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[A-Z]{3}".into())], ..Default::default() },
                 Element { tag: "input".into(), id: "invalid-pattern".into(), parent: Some(0), value: "anything".into(), attributes: vec![("type".into(), "text".into()), ("pattern".into(), "[".into())], ..Default::default() },
             ],
@@ -2111,6 +2114,8 @@ mod tests {
                 const url = document.getElementById('url'), long = document.getElementById('long'), short = document.getElementById('short');
                 const step = document.getElementById('step'), under = document.getElementById('under'), bad = document.getElementById('bad');
                 const range = document.getElementById('required-range'), color = document.getElementById('required-color');
+                const dateStep = document.getElementById('date-step'), dateUnder = document.getElementById('date-under');
+                const dateInvalid = document.getElementById('date-invalid');
                 const pattern = document.getElementById('pattern'), invalidPattern = document.getElementById('invalid-pattern');
                 if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
                 emails.value = 'a@example.org, b@example.org';
@@ -2120,6 +2125,7 @@ mod tests {
                 if (long.validity.tooLong || short.validity.tooShort) throw Error('script assigned length');
                 if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
                 if (!range.willValidate || range.validity.valueMissing || !color.willValidate || color.validity.valueMissing) throw Error('required is inapplicable to range and color');
+                if (!dateStep.validity.stepMismatch || !dateUnder.validity.rangeUnderflow || !dateInvalid.validity.badInput) throw Error('date constraints');
                 if (!pattern.validity.patternMismatch || !invalidPattern.validity.valid) throw Error('pattern');
                 pattern.value = 'ABC'; if (!pattern.validity.valid) throw Error('pattern match');
                 pattern.value = 'ABC\n'; if (!pattern.validity.patternMismatch) throw Error('pattern end anchor');
