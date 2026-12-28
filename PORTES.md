@@ -51,6 +51,8 @@ Scripts podem criar `Event`, `CustomEvent` e `EventTarget`, usar `dispatchEvent`
 
 `performance.now()` usa relógio monotônico e `performance.timeOrigin` fornece uma origem em milissegundos desde Unix Epoch. Entradas de performance, observadores e a precisão configurada pelo navegador ainda não estão implementados.
 
+`TextEncoder` e `TextDecoder` suportam UTF-8, `encodeInto`, decodificação com rótulos de `encoding_rs`, fatalidade, visualizações de bytes e tratamento básico de BOM. A conversão de todos os tipos de `BufferSource` e detalhes de todos os rótulos e estados ainda precisam de cobertura maior; o worker limita as operações a 2 MiB.
+
 `queueMicrotask()` usa a fila de trabalhos do interpretador junto com promessas; erros são contabilizados, mas o tratamento completo de erros globais ainda não está implementado.
 
 `document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. Para nomes duplicados, a coleção oferece uma `RadioNodeList` básica com leitura e seleção de valor. Atribuir `checked` a um rádio também desmarca os demais rádios do grupo conhecido. A implementação não inclui elementos omitidos da representação do documento e não cobre todas as regras de grupos de rádio.

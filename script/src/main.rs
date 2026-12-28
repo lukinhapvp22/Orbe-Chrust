@@ -9,6 +9,7 @@ mod forms;
 mod events;
 mod timers;
 mod microtasks;
+mod text_encoding;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -1021,6 +1022,7 @@ impl Dom {
         attach(&doc, c)?;
         attach(&global, c)?;
         wasm::install(c, &global)?;
+        text_encoding::install(c, &global)?;
         let search_params_api = search_params::install(c, &global)?;
         web_url::install(c, &global, search_params_api)?;
         let timers = timers::install(c, &global)?;
@@ -2762,6 +2764,39 @@ mod tests {
         "#);
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("performance"));
+    }
+    #[test]
+    fn text_encoding_handles_utf8_labels_views_and_fatal_errors() {
+        let (_, reply) = run(r#"
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode('A✓💩');
+            if (encoder.encoding !== 'utf-8' || [...bytes].join(',') !== '65,226,156,147,240,159,146,169')
+                throw Error('encode');
+            if ([...encoder.encode('\uD800')].join(',') !== '239,191,189') throw Error('surrogate');
+            const destination = new Uint8Array(4);
+            const result = encoder.encodeInto('A✓💩', destination);
+            if (result.read !== 2 || result.written !== 4 || [...destination].join(',') !== '65,226,156,147')
+                throw Error('encodeInto');
+            const defaults = new Uint8Array(9);
+            if (encoder.encodeInto(undefined, defaults).read !== 9 || new TextDecoder().decode(defaults) !== 'undefined')
+                throw Error('encodeInto conversion');
+            const decoder = new TextDecoder();
+            if (decoder.encoding !== 'utf-8' || decoder.decode(bytes) !== 'A✓💩') throw Error('decode');
+            if (new TextDecoder('windows-1252').decode(new Uint8Array([0x80])) !== '€') throw Error('label');
+            const view = new Uint8Array([0, 65, 66]).subarray(1);
+            if (decoder.decode(view) !== 'AB') throw Error('view offset');
+            if (new TextDecoder().decode(new Uint8Array([0xef, 0xbb, 0xbf, 65])) !== 'A' ||
+                new TextDecoder('utf-8', {ignoreBOM: true}).decode(new Uint8Array([0xef, 0xbb, 0xbf, 65])) !== '\uFEFFA')
+                throw Error('BOM');
+            let threw = false;
+            try { new TextDecoder('utf-8', {fatal: true}).decode(new Uint8Array([0xff])); } catch { threw = true; }
+            if (!threw) throw Error('fatal');
+            threw = false; try { new TextDecoder().decode([65]); } catch { threw = true; }
+            if (!threw) throw Error('BufferSource');
+            threw = false; try { new TextDecoder('replacement'); } catch { threw = true; }
+            if (!threw) throw Error('replacement encoding');
+        "#);
+        assert_eq!(reply.errors, 0);
     }
     #[test]
     fn queue_microtask_interleaves_with_promises_and_reports_errors() {
