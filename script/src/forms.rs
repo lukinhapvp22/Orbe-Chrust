@@ -14,28 +14,116 @@ fn will_validate(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
     Ok(matches!(tag, "button" | "input" | "select" | "textarea"))
 }
 
-fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool)> {
-    if !will_validate(element, tag, c)? { return Ok((false, false, false)); }
-    let custom = !prop(element, "__orbe_custom_validation_message", c)?.is_empty();
-    let required = read_attribute(element, "required", c)?.is_some();
+#[derive(Default)]
+struct Validity {
+    value_missing: bool,
+    type_mismatch: bool,
+    pattern_mismatch: bool,
+    too_long: bool,
+    too_short: bool,
+    range_underflow: bool,
+    range_overflow: bool,
+    step_mismatch: bool,
+    bad_input: bool,
+    custom_error: bool,
+}
+impl Validity {
+    fn valid(&self) -> bool {
+        !(self.value_missing || self.type_mismatch || self.pattern_mismatch || self.too_long
+            || self.too_short || self.range_underflow || self.range_overflow || self.step_mismatch
+            || self.bad_input || self.custom_error)
+    }
+}
+
+fn email_valid(value: &str) -> bool {
+    let Some((local, domain)) = value.split_once('@') else { return false };
+    if local.is_empty() || local.len() > 64 || domain.is_empty() || domain.len() > 255
+        || local.starts_with('.') || local.ends_with('.') || local.contains("..") {
+        return false;
+    }
+    if !local.bytes().all(|byte| byte.is_ascii_alphanumeric() || b".!#$%&'*+-/=?^_`{|}~".contains(&byte)) {
+        return false;
+    }
+    domain.split('.').all(|label| {
+        !label.is_empty() && label.len() <= 63 && label.as_bytes()[0].is_ascii_alphanumeric()
+            && label.as_bytes()[label.len() - 1].is_ascii_alphanumeric()
+            && label.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    })
+}
+
+fn valid_value(value: &str, multiple: bool) -> bool {
+    if multiple { value.split(',').all(|address| email_valid(address.trim_matches(|ch: char| ch.is_ascii_whitespace()))) }
+    else { email_valid(value) }
+}
+
+fn numeric_flags(element: &Obj, value: &str, c: &mut Ctx) -> JsResult<(bool, bool, bool, bool)> {
+    if value.is_empty() { return Ok((false, false, false, false)); }
+    let Some(number) = value.parse::<f64>().ok().filter(|number| number.is_finite()) else {
+        return Ok((false, false, false, true));
+    };
+    let min = read_attribute(element, "min", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite());
+    let max = read_attribute(element, "max", c)?.and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite());
+    let underflow = min.is_some_and(|min| number < min);
+    let overflow = max.is_some_and(|max| number > max);
+    let step = match read_attribute(element, "step", c)? {
+        Some(step) if step.eq_ignore_ascii_case("any") => return Ok((underflow, overflow, false, false)),
+        Some(step) => step.parse::<f64>().ok().filter(|step| step.is_finite() && *step > 0.0).unwrap_or(1.0),
+        None => 1.0,
+    };
+    let base = if let Some(min) = min { min } else {
+        read_attribute(element, "value", c)?.and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| value.is_finite()).unwrap_or(0.0)
+    };
+    let quotient = (number - base) / step;
+    let mismatch = (quotient - quotient.round()).abs() > 1e-9 * quotient.abs().max(1.0);
+    Ok((underflow, overflow, mismatch, false))
+}
+
+fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity> {
+    let mut flags = Validity::default();
+    if !will_validate(element, tag, c)? { return Ok(flags); }
+    flags.custom_error = !prop(element, "__orbe_custom_validation_message", c)?.is_empty();
     let kind = if tag == "input" { read_attribute(element, "type", c)?.unwrap_or_else(|| "text".into()).to_ascii_lowercase() } else { String::new() };
-    let value_missing = if tag == "input" && kind == "radio" {
-            let group = val(element, "__orbe_radio_group", c)?.as_object().ok_or_else(|| error("Invalid radio group"))?;
-            let length = val(&group, "length", c)?.to_length(c)?.min(256);
-            let mut group_required = false;
-            let mut group_checked = false;
-            for member in 0..length {
-                let radio = group.get(member as u32, c)?.as_object().ok_or_else(|| error("Invalid radio group"))?;
-                group_required |= read_attribute(&radio, "required", c)?.is_some();
-                group_checked |= val(&radio, "__orbe_checked", c)?.to_boolean();
-            }
-            group_required && !group_checked
-    } else if !required { false } else if tag == "input" && kind == "checkbox" {
-        !val(element, "__orbe_checked", c)?.to_boolean()
-    } else if matches!(tag, "input" | "select" | "textarea") {
-        prop(element, "value", c)?.is_empty()
-    } else { prop(element, "value", c)?.is_empty() };
-    Ok((value_missing, custom, value_missing || custom))
+    let required = read_attribute(element, "required", c)?.is_some();
+    let value = if matches!(tag, "input" | "select" | "textarea") { prop(element, "value", c)? } else { String::new() };
+    if tag == "input" && kind == "radio" {
+        let group = val(element, "__orbe_radio_group", c)?.as_object().ok_or_else(|| error("Invalid radio group"))?;
+        let length = val(&group, "length", c)?.to_length(c)?.min(256);
+        let mut group_required = false;
+        let mut group_checked = false;
+        for member in 0..length {
+            let radio = group.get(member as u32, c)?.as_object().ok_or_else(|| error("Invalid radio group"))?;
+            group_required |= read_attribute(&radio, "required", c)?.is_some();
+            group_checked |= val(&radio, "__orbe_checked", c)?.to_boolean();
+        }
+        flags.value_missing = group_required && !group_checked;
+    } else if required && tag == "input" && kind == "checkbox" {
+        flags.value_missing = !val(element, "__orbe_checked", c)?.to_boolean();
+    } else if required {
+        flags.value_missing = value.is_empty();
+    }
+    if !value.is_empty() {
+        if tag == "input" && kind == "email" {
+            flags.type_mismatch = !valid_value(&value, read_attribute(element, "multiple", c)?.is_some());
+        } else if tag == "input" && kind == "url" {
+            flags.type_mismatch = url::Url::parse(&value).is_err();
+        }
+        if matches!(kind.as_str(), "text" | "search" | "url" | "tel" | "email" | "password") || tag == "textarea" {
+            let length = value.encode_utf16().count();
+            let min = read_attribute(element, "minlength", c)?.and_then(|value| value.parse::<usize>().ok());
+            let max = read_attribute(element, "maxlength", c)?.and_then(|value| value.parse::<usize>().ok());
+            flags.too_short = min.is_some_and(|min| length < min);
+            flags.too_long = max.is_some_and(|max| length > max);
+        }
+        if tag == "input" && matches!(kind.as_str(), "number" | "range") {
+            let (underflow, overflow, step, bad_input) = numeric_flags(element, &value, c)?;
+            flags.range_underflow = underflow;
+            flags.range_overflow = overflow;
+            flags.step_mismatch = step;
+            flags.bad_input = bad_input;
+        }
+    }
+    Ok(flags)
 }
 
 fn validity_object(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<V> {
@@ -43,11 +131,19 @@ fn validity_object(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<V> {
     for name in ["valueMissing", "typeMismatch", "patternMismatch", "tooLong", "tooShort", "rangeUnderflow", "rangeOverflow", "stepMismatch", "badInput", "customError", "valid"] {
         let capture = (element.clone(), tag.to_owned(), name.to_owned());
         let getter = NativeFunction::from_copy_closure_with_captures(|_, _, (element, tag, name): &(Obj, String, String), c| {
-            let (missing, custom, invalid) = validation_flags(element, tag, c)?;
+            let flags = validation_flags(element, tag, c)?;
             Ok(match name.as_str() {
-                "valueMissing" => missing,
-                "customError" => custom,
-                "valid" => !invalid,
+                "valueMissing" => flags.value_missing,
+                "typeMismatch" => flags.type_mismatch,
+                "patternMismatch" => flags.pattern_mismatch,
+                "tooLong" => flags.too_long,
+                "tooShort" => flags.too_short,
+                "rangeUnderflow" => flags.range_underflow,
+                "rangeOverflow" => flags.range_overflow,
+                "stepMismatch" => flags.step_mismatch,
+                "badInput" => flags.bad_input,
+                "customError" => flags.custom_error,
+                "valid" => flags.valid(),
                 _ => false,
             }.into())
         }, capture);
@@ -58,7 +154,7 @@ fn validity_object(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<V> {
 }
 
 fn check_validity(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<bool> {
-    if !validation_flags(element, tag, c)?.2 { return Ok(true); }
+    if validation_flags(element, tag, c)?.valid() { return Ok(true); }
     let event = make_event("invalid", element, c)?;
     put(&event, "cancelable", true, c)?;
     let global = c.global_object();
@@ -98,10 +194,18 @@ fn install_validation(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<()> {
     element.define_property_or_throw(JsString::from("validity"), PropertyDescriptor::builder()
         .get(native(c, "get validity", getter, false)).enumerable(true).configurable(true).build(), c)?;
     let getter = NativeFunction::from_copy_closure_with_captures(|_, _, (element, tag): &(Obj, String), c| {
-        let (missing, custom, invalid) = validation_flags(element, tag, c)?;
-        if !invalid { return Ok(js("")); }
-        if custom { return val(element, "__orbe_custom_validation_message", c); }
-        Ok(js(if missing { "Please fill out this field." } else { "Invalid value." }))
+        let flags = validation_flags(element, tag, c)?;
+        if flags.valid() { return Ok(js("")); }
+        if flags.custom_error { return val(element, "__orbe_custom_validation_message", c); }
+        let message = if flags.value_missing { "Please fill out this field." }
+            else if flags.type_mismatch { "Please enter a valid value." }
+            else if flags.too_short { "Please lengthen this text." }
+            else if flags.too_long { "Please shorten this text." }
+            else if flags.range_underflow { "Value is below the allowed minimum." }
+            else if flags.range_overflow { "Value is above the allowed maximum." }
+            else if flags.step_mismatch { "Please enter a valid step value." }
+            else { "Invalid value." };
+        Ok(js(message))
     }, capture.clone());
     element.define_property_or_throw(JsString::from("validationMessage"), PropertyDescriptor::builder()
         .get(native(c, "get validationMessage", getter, false)).enumerable(true).configurable(true).build(), c)?;

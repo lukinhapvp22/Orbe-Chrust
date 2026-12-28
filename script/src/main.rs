@@ -2040,6 +2040,38 @@ mod tests {
         assert_eq!(bypass.title.as_deref(), Some("invalid form submitted"));
     }
     #[test]
+    fn email_url_length_and_number_constraints_update_validity() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "email".into(), parent: Some(0), value: "bad".into(), attributes: vec![("type".into(), "email".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "emails".into(), parent: Some(0), value: "a@example.org, bad".into(), attributes: vec![("type".into(), "email".into()), ("multiple".into(), "".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "url".into(), parent: Some(0), value: "not a URL".into(), attributes: vec![("type".into(), "url".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "long".into(), parent: Some(0), value: "abcde".into(), attributes: vec![("type".into(), "text".into()), ("maxlength".into(), "4".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "short".into(), parent: Some(0), value: "ab".into(), attributes: vec![("type".into(), "text".into()), ("minlength".into(), "3".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "step".into(), parent: Some(0), value: "4".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "1".into()), ("max".into(), "5".into()), ("step".into(), "2".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "under".into(), parent: Some(0), value: "5".into(), attributes: vec![("type".into(), "number".into()), ("min".into(), "10".into())], ..Default::default() },
+                Element { tag: "input".into(), id: "bad".into(), parent: Some(0), value: "not-number".into(), attributes: vec![("type".into(), "number".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const email = document.getElementById('email'), emails = document.getElementById('emails');
+                const url = document.getElementById('url'), long = document.getElementById('long'), short = document.getElementById('short');
+                const step = document.getElementById('step'), under = document.getElementById('under'), bad = document.getElementById('bad');
+                if (!email.validity.typeMismatch || !emails.validity.typeMismatch || !url.validity.typeMismatch) throw Error('type mismatch');
+                emails.value = 'a@example.org, b@example.org';
+                if (emails.validity.typeMismatch) throw Error('multiple emails');
+                email.value = 'me@example.org'; url.value = 'https://example.org/path';
+                if (!email.validity.valid || !url.validity.valid) throw Error('valid types');
+                if (!long.validity.tooLong || !short.validity.tooShort) throw Error('text length');
+                if (!step.validity.stepMismatch || !under.validity.rangeUnderflow || !bad.validity.badInput) throw Error('numeric');
+                document.title = 'constraints';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        assert_eq!(reply.title.as_deref(), Some("constraints"));
+    }
+    #[test]
     fn canceled_radio_click_restores_group_and_preserves_other_changes() {
         let (mut dom, _) = Dom::start(PageData {
             title: "T".into(), url: "https://example.org/".into(), modules: vec![],
