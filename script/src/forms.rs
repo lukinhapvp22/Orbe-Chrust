@@ -114,8 +114,31 @@ fn date_number(value: &str) -> Option<f64> {
     Some((era * 146_097 + day_of_era - 719_468) as f64)
 }
 
+fn time_number(value: &str) -> Option<f64> {
+    let (hour, remainder) = value.split_once(':')?;
+    if hour.len() != 2 || !hour.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+    let hour = hour.parse::<u32>().ok()?;
+    let (minute, seconds) = if let Some((minute, seconds)) = remainder.split_once(':') { (minute, Some(seconds)) } else { (remainder, None) };
+    if minute.len() != 2 || !minute.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+    let minute = minute.parse::<u32>().ok()?;
+    let mut second_value = 0.0;
+    if let Some(seconds) = seconds {
+        let (whole, fraction) = if let Some((whole, fraction)) = seconds.split_once('.') { (whole, Some(fraction)) } else { (seconds, None) };
+        if whole.len() != 2 || !whole.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+        let whole = whole.parse::<u32>().ok()?;
+        if let Some(fraction) = fraction {
+            if fraction.is_empty() || !fraction.bytes().all(|byte| byte.is_ascii_digit()) { return None; }
+            second_value = format!("{whole}.{fraction}").parse::<f64>().ok()?;
+        } else { second_value = f64::from(whole); }
+        if second_value >= 60.0 { return None; }
+    }
+    if hour > 23 || minute > 59 { return None; }
+    Some((f64::from(hour * 3600 + minute * 60) + second_value) * 1000.0)
+}
+
 fn numeric_value(kind: &str, value: &str) -> Option<f64> {
     if kind == "date" { date_number(value) }
+    else if kind == "time" { time_number(value) }
     else { value.parse::<f64>().ok().filter(|number| number.is_finite()) }
 }
 
@@ -128,10 +151,12 @@ fn numeric_flags(element: &Obj, kind: &str, value: &str, c: &mut Ctx) -> JsResul
     let max = read_attribute(element, "max", c)?.and_then(|value| numeric_value(kind, &value));
     let underflow = min.is_some_and(|min| number < min);
     let overflow = max.is_some_and(|max| number > max);
+    let default_step = if kind == "time" { 60_000.0 } else { 1.0 };
     let step = match read_attribute(element, "step", c)? {
         Some(step) if step.eq_ignore_ascii_case("any") => return Ok((underflow, overflow, false, false)),
-        Some(step) => step.parse::<f64>().ok().filter(|step| step.is_finite() && *step > 0.0).unwrap_or(1.0),
-        None => 1.0,
+        Some(step) => step.parse::<f64>().ok().filter(|step| step.is_finite() && *step > 0.0)
+            .map(|step| if kind == "time" { step * 1000.0 } else { step }).unwrap_or(default_step),
+        None => default_step,
     };
     let base = if let Some(min) = min { min } else {
         read_attribute(element, "value", c)?.and_then(|value| numeric_value(kind, &value)).unwrap_or(0.0)
@@ -188,7 +213,7 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
                 flags.too_long = max.is_some_and(|max| length > max);
             }
         }
-        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date") {
+        if tag == "input" && matches!(kind.as_str(), "number" | "range" | "date" | "time") {
             let (underflow, overflow, step, bad_input) = numeric_flags(element, &kind, &value, c)?;
             flags.range_underflow = underflow;
             flags.range_overflow = overflow;
