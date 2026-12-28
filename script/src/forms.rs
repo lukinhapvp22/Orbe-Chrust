@@ -125,7 +125,11 @@ fn validation_flags(element: &Obj, tag: &str, c: &mut Ctx) -> JsResult<Validity>
     let required = read_attribute(element, "required", c)?.is_some();
     let value = if matches!(tag, "input" | "select" | "textarea") { prop(element, "value", c)? } else { String::new() };
     if tag == "input" && kind == "radio" {
-        let group = val(element, "__orbe_radio_group", c)?.as_object().ok_or_else(|| error("Invalid radio group"))?;
+        let group_value = val(element, "__orbe_radio_group", c)?;
+        let group_value = if let Some(group) = group_value.as_callable() {
+            group.call(&V::from(element.clone()), &[], c)?
+        } else { group_value };
+        let group = group_value.as_object().ok_or_else(|| error("Invalid radio group"))?;
         let length = val(&group, "length", c)?.to_length(c)?.min(256);
         let mut group_required = false;
         let mut group_checked = false;
@@ -292,20 +296,24 @@ fn owner(items: &[Obj], parents: &[Option<usize>], tags: &[String], index: usize
 }
 
 pub(super) fn radio_group(items: &[Obj], elements: &[Element], index: usize, c: &mut Ctx) -> JsResult<Vec<usize>> {
-    if index >= items.len() || elements[index].tag != "input"
+    let parents: Vec<_> = elements.iter().enumerate().map(|(i, element)| element.parent.filter(|parent| *parent < i)).collect();
+    let tags: Vec<_> = elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
+    radio_group_in_tree(items, &parents, &tags, index, c)
+}
+
+fn radio_group_in_tree(items: &[Obj], parents: &[Option<usize>], tags: &[String], index: usize, c: &mut Ctx) -> JsResult<Vec<usize>> {
+    if index >= items.len() || tags[index] != "input"
         || !read_attribute(&items[index], "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {
         return Ok(Vec::new());
     }
     let Some(name) = read_attribute(&items[index], "name", c)?.filter(|name| !name.is_empty()) else { return Ok(vec![index]); };
-    let parents: Vec<_> = elements.iter().enumerate().map(|(i, element)| element.parent.filter(|parent| *parent < i)).collect();
-    let tags: Vec<_> = elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
-    let form = owner(items, &parents, &tags, index, c)?;
+    let form = owner(items, parents, tags, index, c)?;
     let mut group = Vec::new();
     for (other, element) in items.iter().enumerate() {
         if tags[other] == "input"
             && read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio"))
             && read_attribute(element, "name", c)?.is_some_and(|other_name| other_name == name)
-            && owner(items, &parents, &tags, other, c)? == form {
+            && owner(items, parents, tags, other, c)? == form {
             group.push(other);
         }
     }
@@ -368,9 +376,11 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
         if tags[index] == "input" && !val(element, "__orbe_checked", c)?.is_undefined() {
             put(element, "__orbe_radio_select", select_radio.clone(), c)?;
             if read_attribute(element, "type", c)?.is_some_and(|kind| kind.eq_ignore_ascii_case("radio")) {
-                let group = radio_group(items, elements, index, c)?;
-                let group = JsArray::from_iter(group.into_iter().map(|member| V::from(items[member].clone())), c);
-                put(element, "__orbe_radio_group", group, c)?;
+                let group = NativeFunction::from_copy_closure_with_captures(|_, _, ((items, parents, tags), index): &(Tree, usize), c| {
+                    let members = radio_group_in_tree(items, parents, tags, *index, c)?;
+                    Ok(JsArray::from_iter(members.into_iter().map(|member| V::from(items[member].clone())), c).into())
+                }, ((items.to_vec(), parents.to_vec(), tags.to_vec()), index));
+                put(element, "__orbe_radio_group", native(c, "get radio group", group, false), c)?;
             }
         }
         if matches!(tags[index].as_str(), "button" | "fieldset" | "input" | "output" | "select" | "textarea") {

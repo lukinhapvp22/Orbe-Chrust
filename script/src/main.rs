@@ -2035,6 +2035,8 @@ mod tests {
                 b.checked = false; if (!a.validity.valueMissing || !b.validity.valueMissing) throw Error('radio group missing');
                 b.checked = true; if (!form.reportValidity()) throw Error('form report');
                 text.value = '';
+                b.name = 'other';
+                if (!a.validity.valueMissing || b.validity.valueMissing) throw Error('radio group follows name mutation');
                 form.addEventListener('submit', () => { document.title = 'invalid form submitted'; });
             "#.into()],
         }).unwrap();
