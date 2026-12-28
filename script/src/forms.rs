@@ -514,6 +514,57 @@ fn reset_form(doc: &Obj, form_index: usize, items: &[Obj], parents: &[Option<usi
     Ok(())
 }
 
+pub(super) fn submit_form(doc: &Obj, form_index: usize, items: &[Obj], parents: &[Option<usize>], submitter: Option<Obj>, validate: bool, dispatch_event: bool, c: &mut Ctx) -> JsResult<()> {
+    let form = items.get(form_index).ok_or_else(|| error("Invalid form receiver"))?;
+    if validate {
+        let bypass = read_attribute(form, "novalidate", c)?.is_some()
+            || if let Some(button) = &submitter { read_attribute(button, "formnovalidate", c)?.is_some() } else { false };
+        if !bypass {
+            let check = val(form, "checkValidity", c)?;
+            if let Some(check) = check.as_callable() {
+                if !check.call(&V::from(form.clone()), &[], c)?.to_boolean() { return Ok(()); }
+            }
+        }
+    }
+    if !dispatch_event { return Ok(()); }
+    let event = make_event("submit", form, c)?;
+    put(&event, "submitter", submitter.map_or_else(V::null, V::from), c)?;
+    let mut ancestors = Vec::new();
+    let mut parent = parents.get(form_index).copied().flatten();
+    while let Some(index) = parent {
+        if index >= items.len() || ancestors.len() >= 32 { break; }
+        ancestors.push(items[index].clone());
+        parent = parents[index];
+    }
+    let global = c.global_object();
+    for target in [global.clone(), doc.clone()] {
+        dispatch(&target, "submit", &event, true, 1, c)?;
+        if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        for ancestor in ancestors.iter().rev() {
+            dispatch(ancestor, "submit", &event, true, 1, c)?;
+            if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+        }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        dispatch(form, "submit", &event, true, 2, c)?;
+        if !val(&event, "__orbe_immediate", c)?.to_boolean() { dispatch(form, "submit", &event, false, 2, c)?; }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        for ancestor in &ancestors {
+            dispatch(ancestor, "submit", &event, false, 3, c)?;
+            if val(&event, "__orbe_stopped", c)?.to_boolean() { break; }
+        }
+    }
+    if !val(&event, "__orbe_stopped", c)?.to_boolean() {
+        dispatch(doc, "submit", &event, false, 3, c)?;
+        dispatch(&global, "submit", &event, false, 3, c)?;
+    }
+    finish_event(&event, c)?;
+    Ok(())
+}
+
 pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &[Option<usize>], tags: &[String], c: &mut Ctx) -> JsResult<()> {
     let factory = c.eval(Source::from_bytes(include_str!("form_data.js")))?;
     let constructor = factory.as_callable().ok_or_else(|| error("FormData unavailable"))?
@@ -626,6 +677,31 @@ pub(super) fn install(doc: &Obj, items: &[Obj], elements: &[Element], parents: &
             Ok(V::undefined())
         }, (doc.clone(), items.to_vec(), parents.to_vec(), tags.to_vec(), index));
         put(element, "reset", native(c, "reset", reset, false), c)?;
+        let request_submit = NativeFunction::from_copy_closure_with_captures(|this, args, (doc, items, parents, tags, index): &(Obj, Vec<Obj>, Vec<Option<usize>>, Vec<String>, usize), c| {
+            let form = this.as_object().ok_or_else(|| error("Invalid form receiver"))?;
+            if !V::from(form).strict_equals(&V::from(items[*index].clone())) { return Err(error("Invalid form receiver")); }
+            let submitter = if let Some(argument) = args.first().filter(|argument| !argument.is_undefined()) {
+                let button = argument.as_object().ok_or_else(|| error("Invalid submitter"))?;
+                let Some(button_index) = items.iter().position(|item| V::from(item.clone()).strict_equals(argument)) else { return Err(error("Invalid submitter")); };
+                let is_submit = if tags[button_index] == "button" {
+                    read_attribute(&button, "type", c)?.unwrap_or_else(|| "submit".into()).eq_ignore_ascii_case("submit")
+                } else if tags[button_index] == "input" {
+                    matches!(input_type(&button, c)?.as_str(), "submit" | "image")
+                } else { false };
+                if !is_submit || owner(&items, parents, tags, button_index, c)? != Some(*index) { return Err(error("Invalid submitter")); }
+                Some(button)
+            } else { None };
+            submit_form(doc, *index, items, parents, submitter, true, true, c)?;
+            Ok(V::undefined())
+        }, (doc.clone(), items.to_vec(), parents.to_vec(), tags.to_vec(), index));
+        put(element, "requestSubmit", native(c, "requestSubmit", request_submit, false), c)?;
+        let submit = NativeFunction::from_copy_closure_with_captures(|this, _, (doc, items, parents, _tags, index): &(Obj, Vec<Obj>, Vec<Option<usize>>, Vec<String>, usize), c| {
+            let form = this.as_object().ok_or_else(|| error("Invalid form receiver"))?;
+            if !V::from(form).strict_equals(&V::from(items[*index].clone())) { return Err(error("Invalid form receiver")); }
+            submit_form(doc, *index, items, parents, None, false, false, c)?;
+            Ok(V::undefined())
+        }, (doc.clone(), items.to_vec(), parents.to_vec(), tags.to_vec(), index));
+        put(element, "submit", native(c, "submit", submit, false), c)?;
     }
     Ok(())
 }

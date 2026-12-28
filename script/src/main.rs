@@ -1343,6 +1343,17 @@ impl Dom {
                                 reply.patches.extend(reset_changes.patches);
                             }
                         }
+                    } else if (tag == "button" && kind == "submit") || (tag == "input" && matches!(kind.as_str(), "submit" | "image")) {
+                        if let Some(form) = val(target, "form", &mut self.c)?.as_object() {
+                            if let Some(form_index) = self.els.iter().position(|item| V::from(item.clone()).strict_equals(&V::from(form.clone()))) {
+                                let parents: Vec<_> = self.previous.iter().map(|element| element.parent).collect();
+                                forms::submit_form(&self.doc, form_index, &self.els, &parents, Some(target.clone()), true, true, &mut self.c)?;
+                                let submit_changes = self.changes(0)?;
+                                if submit_changes.title.is_some() { reply.title = submit_changes.title; }
+                                reply.errors += submit_changes.errors;
+                                reply.patches.extend(submit_changes.patches);
+                            }
+                        }
                     }
                 }
             }
@@ -2144,6 +2155,35 @@ mod tests {
         let canceled = dom.click_with_values(vec![3, 0], vec![], vec![]).unwrap();
         assert!(canceled.default_prevented);
         assert_eq!(val(&dom.els[1], "value", &mut dom.c).unwrap().as_string().unwrap().to_std_string_escaped(), "keep");
+    }
+    #[test]
+    fn request_submit_validates_and_preserves_submitter() {
+        let (mut dom, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "form".into(), id: "f".into(), ..Default::default() },
+                Element { tag: "input".into(), id: "required".into(), parent: Some(0), attributes: vec![("required".into(), "".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "send".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into())], ..Default::default() },
+                Element { tag: "button".into(), id: "bypass".into(), parent: Some(0), attributes: vec![("type".into(), "submit".into()), ("formnovalidate".into(), "".into())], ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const form = document.getElementById('f'), send = document.getElementById('send');
+                const bypass = document.getElementById('bypass'), events = [];
+                form.addEventListener('submit', event => { events.push(event.submitter ? event.submitter.id : 'none'); event.preventDefault(); });
+                form.requestSubmit(); form.requestSubmit(send);
+                if (events.length !== 0) throw Error('invalid request submitted');
+                if (form.requestSubmit(bypass) !== undefined || events.join(',') !== 'bypass') throw Error('bypass submitter');
+                form.submit();
+                if (events.join(',') !== 'bypass') throw Error('submit method event');
+                try { form.requestSubmit(document.getElementById('required')); throw Error('accepted invalid submitter'); }
+                catch (error) { if (error.message === 'accepted invalid submitter') throw error; }
+                document.getElementById('required').value = 'valid';
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+        let click = dom.click_with_values(vec![2, 0], vec![], vec![]).unwrap();
+        assert_eq!(click.errors, 0);
+        dom.c.eval(Source::from_bytes("if (events.join(',') !== 'bypass,send') throw Error('button submitter');")).unwrap();
     }
     #[test]
     fn form_duplicate_names_expose_live_radio_node_list() {
