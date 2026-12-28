@@ -47,6 +47,8 @@ O carregador reconhece os tipos MIME JavaScript legados e ignora scripts clássi
 
 Scripts podem criar `Event`, `CustomEvent` e `EventTarget`, usar `dispatchEvent` nos alvos disponíveis e remover ouvintes pelo sinal de um `AbortController`. Há suporte básico a captura, propagação e cancelamento, além de `DOMException`, `AbortSignal.any()` e `AbortSignal.timeout()`. `setTimeout`, `setInterval` e seus canceladores aceitam callbacks. Há limites de quantidade e atraso mínimo; callbacks em forma de texto não são aceitos. A representação da árvore e as ações padrão para eventos sintéticos continuam parciais.
 
+`queueMicrotask()` usa a fila de trabalhos do interpretador junto com promessas; erros são contabilizados, mas o tratamento completo de erros globais ainda não está implementado.
+
 `document.forms`, `form.elements`, `form.length` e a propriedade `form` dos controles suportados acompanham associações por ancestralidade e pelo atributo `form` dentro da árvore disponível. Para nomes duplicados, a coleção oferece uma `RadioNodeList` básica com leitura e seleção de valor. Atribuir `checked` a um rádio também desmarca os demais rádios do grupo conhecido. A implementação não inclui elementos omitidos da representação do documento e não cobre todas as regras de grupos de rádio.
 
 ## Identificação dos arquivos de referência

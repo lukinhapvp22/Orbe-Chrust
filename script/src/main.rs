@@ -8,6 +8,7 @@ mod web_url;
 mod forms;
 mod events;
 mod timers;
+mod microtasks;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -1023,6 +1024,7 @@ impl Dom {
         let search_params_api = search_params::install(c, &global)?;
         web_url::install(c, &global, search_params_api)?;
         let timers = timers::install(c, &global)?;
+        microtasks::install(c, &global)?;
         let dataset_factory = c.eval(Source::from_bytes(include_str!("dataset.js")))?;
         let token_list_factory = c.eval(Source::from_bytes(include_str!("token_list.js")))?;
         let mut els = Vec::new();
@@ -1280,7 +1282,7 @@ impl Dom {
     fn changes(&mut self, errors: usize) -> JsResult<Reply> {
         let c = &mut self.c;
         let mut reply = Reply {
-            errors,
+            errors: errors.saturating_add(microtasks::take_errors(c)?),
             timer_delay_ms: timers::next_delay(&self.timers, c)?,
             ..Default::default()
         };
@@ -2715,6 +2717,21 @@ mod tests {
         assert_eq!(reply.errors, 0);
         assert_eq!(reply.title.as_deref(), Some("ready"));
         assert_eq!(reply.timer_delay_ms, None);
+    }
+    #[test]
+    fn queue_microtask_interleaves_with_promises_and_reports_errors() {
+        let (_, reply) = run(r#"
+            const order = ['sync'];
+            queueMicrotask(() => { order.push('first'); queueMicrotask(() => order.push('nested')); });
+            Promise.resolve().then(() => order.push('promise'));
+            queueMicrotask(() => { throw Error('microtask failure'); });
+            queueMicrotask(() => order.push('last'));
+            queueMicrotask(() => queueMicrotask(() => { document.title = order.join(','); }));
+            let threw = false; try { queueMicrotask(null); } catch { threw = true; }
+            if (!threw) throw Error('invalid callback');
+        "#);
+        assert_eq!(reply.errors, 1);
+        assert_eq!(reply.title.as_deref(), Some("sync,first,promise,last,nested"));
     }
     #[test]
     fn abort_signal_timeout_dispatches_after_timer() {

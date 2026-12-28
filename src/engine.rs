@@ -696,19 +696,22 @@ mod ipc_tests {
             const id = setInterval(() => {
                 if (++count === 2) {
                     clearTimeout(id);
-                    Promise.resolve().then(() => document.getElementById('counter').textContent = 'done:' + count + ':' +
-                        (signal.aborted && signal.reason instanceof DOMException && signal.reason.code === DOMException.TIMEOUT_ERR ? signal.reason.name : 'pending'));
+                    const order = [];
+                    queueMicrotask(() => order.push('microtask'));
+                    Promise.resolve().then(() => order.push('promise'));
+                    queueMicrotask(() => document.getElementById('counter').textContent = 'done:' + count + ':' +
+                        (signal.aborted && signal.reason instanceof DOMException && signal.reason.code === DOMException.TIMEOUT_ERR ? signal.reason.name : 'pending') + ':' + order.join(','));
                 }
             }, 15);
             </script>"#;
         let mut v = View::new(&ctx, &net, "https://example.org/", html);
         v.scripts_allowed = true;
         v.toggle_script(&ctx, &net).unwrap();
-        wait(&mut v, "done:2:TimeoutError");
+        wait(&mut v, "done:2:TimeoutError:microtask,promise");
         std::thread::sleep(Duration::from_millis(50));
         for _ in 0..10 { v.poll_script(); std::thread::sleep(Duration::from_millis(5)); }
         let counter = v.doc.query_selector("#counter").unwrap().unwrap();
-        assert_eq!(v.doc.get_node(counter).unwrap().text_content(), "done:2:TimeoutError");
+        assert_eq!(v.doc.get_node(counter).unwrap().text_content(), "done:2:TimeoutError:microtask,promise");
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
