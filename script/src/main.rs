@@ -6,6 +6,7 @@ mod wasm;
 mod search_params;
 mod web_url;
 mod forms;
+mod events;
 use boa_engine::{
     builtins::promise::PromiseState,
     module::{Module, ModuleLoader, ModuleRequest, Referrer},
@@ -285,6 +286,7 @@ fn capture_option(value: Option<&V>, c: &mut Ctx) -> JsResult<bool> {
     }
 }
 fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
+    put(o, "__orbe_event_type_count", 0, c)?;
     let f = NativeFunction::from_copy_closure(|this, args, c| {
         let Some(target) = this.as_object() else {
             return Ok(V::undefined());
@@ -293,10 +295,13 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
             return Ok(V::undefined());
         };
         let name = text(&args[0], c)?;
-        if !matches!(name.as_str(), "click" | "input" | "change" | "submit" | "load" | "DOMContentLoaded" | "readystatechange") {
-            return Ok(V::undefined());
+        if name.len() > 256 { return Err(error("Event type too long")); }
+        let key = format!("__orbe_listener_{name}");
+        if val(&target, &key, c)?.is_undefined() {
+            let count = val(&target, "__orbe_event_type_count", c)?.to_u32(c)?;
+            if count >= 128 { return Err(error("Too many event types")); }
+            put(&target, "__orbe_event_type_count", count + 1, c)?;
         }
-        let key = format!("__orbe_{name}");
         let capture = capture_option(args.get(2), c)?;
         let list = val(&target, &key, c)?
             .as_object()
@@ -351,7 +356,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         };
         let name = text(&args[0], c)?;
         let capture = capture_option(args.get(2), c)?;
-        let key = format!("__orbe_{name}");
+        let key = format!("__orbe_listener_{name}");
         if let Some(list) = val(&target, &key, c)?.as_object() {
             let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
             for i in 0..count {
@@ -376,7 +381,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         let event_name = |code| match code { 0 => "click", 1 => "input", 2 => "load", 3 => "DOMContentLoaded", 4 => "readystatechange", 5 => "submit", _ => "change" };
         let getter = NativeFunction::from_copy_closure_with_captures(move |this, _, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
-            let key = format!("__orbe_{}", event_name(*code));
+            let key = format!("__orbe_listener_{}", event_name(*code));
             if let Some(list) = val(&target, &key, c)?.as_object() {
                 let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
                 for i in 0..count {
@@ -391,7 +396,7 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
         }, code);
         let setter = NativeFunction::from_copy_closure_with_captures(move |this, args, code, c| {
             let target = this.as_object().ok_or_else(|| error("Invalid event target"))?;
-            let key = format!("__orbe_{}", event_name(*code));
+            let key = format!("__orbe_listener_{}", event_name(*code));
             let list = val(&target, &key, c)?.as_object().and_then(|o| JsArray::from_object(o).ok())
                 .map_or_else(|| JsArray::new(c), Ok)?;
             let handler = args.first().and_then(V::as_callable);
@@ -433,6 +438,18 @@ fn attach(o: &Obj, c: &mut Ctx) -> JsResult<()> {
 }
 fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     let e = obj(c);
+    if let Some(prototype) = val(&c.global_object(), "__orbe_event_prototype", c)?.as_object() {
+        e.set_prototype(Some(prototype));
+    }
+    put(&e, "__orbe_event_brand", true, c)?;
+    put(&e, "__orbe_dispatching", true, c)?;
+    put(&e, "__orbe_trusted", true, c)?;
+    let trusted_getter = NativeFunction::from_copy_closure(|this, _, c| {
+        let event = this.as_object().ok_or_else(|| error("Invalid event receiver"))?;
+        val(&event, "__orbe_trusted", c)
+    });
+    e.define_property_or_throw(JsString::from("isTrusted"), PropertyDescriptor::builder()
+        .get(native(c, "get isTrusted", trusted_getter, false)).enumerable(true).configurable(false).build(), c)?;
     put(&e, "type", js(kind), c)?;
     put(&e, "target", target.clone(), c)?;
     put(&e, "currentTarget", V::null(), c)?;
@@ -471,11 +488,19 @@ fn make_event(kind: &str, target: &Obj, c: &mut Ctx) -> JsResult<Obj> {
     put(&e, "preventDefault", native(c, "preventDefault", prevent, false), c)?;
     Ok(e)
 }
+fn finish_event(event: &Obj, c: &mut Ctx) -> JsResult<()> {
+    put(event, "currentTarget", V::null(), c)?;
+    put(event, "eventPhase", 0, c)?;
+    put(event, "__orbe_dispatching", false, c)?;
+    put(event, "__orbe_stopped", false, c)?;
+    put(event, "__orbe_immediate", false, c)?;
+    Ok(())
+}
 fn dispatch(o: &Obj, kind: &str, e: &Obj, capture: bool, phase: i32, c: &mut Ctx) -> JsResult<usize> {
     put(&e, "currentTarget", o.clone(), c)?;
     put(&e, "eventPhase", phase, c)?;
     let mut records = vec![];
-    if let Some(list) = val(o, &format!("__orbe_{kind}"), c)?.as_object() {
+    if let Some(list) = val(o, &format!("__orbe_listener_{kind}"), c)?.as_object() {
         let count = val(&list, "length", c)?.to_length(c)?.min(40) as u32;
         for n in 0..count {
             if let Some(record) = list.get(n, c)?.as_object() {
@@ -528,8 +553,7 @@ fn change_ready_state(doc: &Obj, global: &Obj, state: &str, c: &mut Ctx) -> JsRe
             errors += dispatch(doc, "readystatechange", &event, false, 2, c).unwrap_or(1);
         }
     }
-    put(&event, "currentTarget", V::null(), c)?;
-    put(&event, "eventPhase", 0, c)?;
+    finish_event(&event, c)?;
     Ok(errors)
 }
 struct SimpleSelector<'a> {
@@ -1045,6 +1069,7 @@ impl Dom {
         element_selector_methods(&els, &parents, &previous, &adjacent, c)?;
         let tags: Vec<_> = page.elements.iter().map(|element| element.tag.to_ascii_lowercase()).collect();
         forms::install(&doc, &els, &parents, &tags, c)?;
+        events::install(&doc, &els, &parents, c)?;
         let mut errors = 0;
         for script in page.scripts {
             if c.eval(Source::from_bytes(&script)).is_err() {
@@ -1091,8 +1116,7 @@ impl Dom {
         if !val(&ready, "__orbe_stopped", c)?.to_boolean() {
             errors += dispatch(&global, "DOMContentLoaded", &ready, false, 3, c).unwrap_or(1);
         }
-        put(&ready, "currentTarget", V::null(), c)?;
-        put(&ready, "eventPhase", 0, c)?;
+        finish_event(&ready, c)?;
         if c.run_jobs().is_err() { errors += 1; }
         errors += change_ready_state(&doc, &global, "complete", c)?;
         if c.run_jobs().is_err() { errors += 1; }
@@ -1101,8 +1125,7 @@ impl Dom {
         if !val(&load, "__orbe_immediate", c)?.to_boolean() {
             errors += dispatch(&global, "load", &load, false, 2, c).unwrap_or(1);
         }
-        put(&load, "currentTarget", V::null(), c)?;
-        put(&load, "eventPhase", 0, c)?;
+        finish_event(&load, c)?;
         if c.run_jobs().is_err() {
             errors += 1
         }
@@ -1151,8 +1174,7 @@ impl Dom {
                     if val(&event, "__orbe_stopped", &mut self.c)?.to_boolean() { break; }
                 }
             }
-            put(&event, "currentTarget", V::null(), &mut self.c)?;
-            put(&event, "eventPhase", 0, &mut self.c)?;
+            finish_event(&event, &mut self.c)?;
             default_prevented = val(&event, "__orbe_default_prevented", &mut self.c)?.to_boolean();
             if self.c.run_jobs().is_err() {
                 errors += 1
@@ -2164,6 +2186,63 @@ mod tests {
             let p = d.click(vec![0]).unwrap();
             assert_eq!(p.patches[0].text.as_deref(), Some(expected))
         }
+    }
+    #[test]
+    fn synthetic_events_capture_bubble_cancel_and_reuse() {
+        let (_, reply) = Dom::start(PageData {
+            title: "T".into(), url: "https://example.org/".into(), modules: vec![],
+            elements: vec![
+                Element { tag: "section".into(), id: "root".into(), ..Default::default() },
+                Element { tag: "button".into(), id: "target".into(), parent: Some(0), ..Default::default() },
+            ],
+            scripts: vec![r#"
+                const root = document.getElementById('root'), target = document.getElementById('target');
+                const order = [], detail = {answer: 42};
+                window.addEventListener('custom', e => order.push('window-capture:' + e.eventPhase), true);
+                document.addEventListener('custom', e => order.push('document-capture:' + e.eventPhase), true);
+                root.addEventListener('custom', e => order.push('root-capture:' + e.eventPhase), true);
+                target.addEventListener('custom', e => { if (e.target !== target || e.detail !== detail || e.isTrusted) throw Error('event'); order.push('target:' + e.eventPhase); e.preventDefault(); });
+                root.addEventListener('custom', e => order.push('root-bubble:' + e.eventPhase));
+                document.addEventListener('custom', e => order.push('document-bubble:' + e.eventPhase));
+                window.addEventListener('custom', e => order.push('window-bubble:' + e.eventPhase));
+                const e = new CustomEvent('custom', {bubbles: true, cancelable: true, detail});
+                if (!(e instanceof Event) || !(e instanceof CustomEvent) || Object.prototype.toString.call(e) !== '[object CustomEvent]' || e.target !== null || e.defaultPrevented || e.isTrusted) throw Error('construction');
+                if (target.dispatchEvent(e) !== false || !e.defaultPrevented || e.currentTarget !== null || e.eventPhase !== Event.NONE || e.target !== target) throw Error('dispatch');
+                if (order.join(',') !== 'window-capture:1,document-capture:1,root-capture:1,target:2,root-bubble:3,document-bubble:3,window-bubble:3') throw Error('order');
+                let count = 0, bubbled = 0; const stop = event => { count++; event.stopPropagation(); };
+                target.addEventListener('again', stop); root.addEventListener('again', () => { bubbled++; });
+                const again = new Event('again', {bubbles: true});
+                if (!target.dispatchEvent(again) || !target.dispatchEvent(again) || count !== 2 || bubbled !== 0) throw Error('reuse');
+                let nested = false; target.addEventListener('nested', event => { try { target.dispatchEvent(event); } catch { nested = true; } });
+                target.dispatchEvent(new Event('nested')); if (!nested) throw Error('nested');
+                let checked = 0; target.addEventListener('checked', () => checked++); target.dispatchEvent(new Event('checked'));
+                if (checked !== 1) throw Error('custom listener name');
+                let documentEvents = 0, windowEvents = 0;
+                document.addEventListener('document-test', () => documentEvents++);
+                window.addEventListener('window-test', () => windowEvents++);
+                if (!document.dispatchEvent(new Event('document-test')) || !window.dispatchEvent(new Event('window-test')) || documentEvents !== 1 || windowEvents !== 1) throw Error('root dispatch');
+            "#.into()],
+        }).unwrap();
+        assert_eq!(reply.errors, 0);
+    }
+    #[test]
+    fn native_event_cannot_be_redispatched_until_dispatch_completes() {
+        let (mut dom, first) = run(r#"
+            const button = document.getElementById('btn');
+            let blocked = false, replayed = 0, saved, nativePrototype = false;
+            button.addEventListener('click', e => {
+                if (!e.isTrusted) { replayed++; return; }
+                nativePrototype = e instanceof Event && Object.prototype.toString.call(e) === '[object Event]';
+                saved = e;
+                try { button.dispatchEvent(e); } catch { blocked = true; }
+            });
+        "#);
+        assert_eq!(first.errors, 0);
+        let click = dom.click(vec![0]).unwrap();
+        assert_eq!(click.errors, 0);
+        dom.c.eval(Source::from_bytes(r#"
+            if (!nativePrototype || !blocked || !saved.isTrusted || !button.dispatchEvent(saved) || saved.isTrusted || replayed !== 1) throw Error('redispatch');
+        "#)).unwrap();
     }
     #[test]
     fn event_listener_registration_and_removal() {

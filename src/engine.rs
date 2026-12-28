@@ -685,6 +685,33 @@ mod ipc_tests {
     }
     #[test]
     #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
+    fn page_dispatches_custom_event_during_real_click() {
+        let ctx = Context::default();
+        let net = Network::new();
+        let html = r#"<style>body{margin:0}button{display:block;width:100px;height:35px}</style>
+            <button id=trigger>Update</button><div id=counter>waiting</div><script>
+            const button = document.getElementById('trigger');
+            document.addEventListener('cart-update', e => {
+                document.getElementById('counter').textContent = e.target.id + ':' + e.detail.count + ':' + e.isTrusted;
+            });
+            button.addEventListener('click', () => button.dispatchEvent(new CustomEvent('cart-update', {bubbles:true, detail:{count:3}})));
+            </script>"#;
+        let mut v = View::new(&ctx, &net, "https://example.org/", html);
+        v.scripts_allowed = true;
+        v.toggle_script(&ctx, &net).unwrap();
+        frame(&ctx, &mut v, vec![]);
+        let id = v.doc.query_selector("#trigger").unwrap().unwrap();
+        let r = v.doc.get_client_bounding_rect(id).unwrap();
+        let pos = pos2((r.x + r.width * 0.5) as f32, (r.y + r.height * 0.5) as f32);
+        for pressed in [true, false] {
+            frame(&ctx, &mut v, vec![Event::PointerMoved(pos), Event::PointerButton {
+                pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+            }]);
+        }
+        wait(&mut v, "trigger:3:false");
+    }
+    #[test]
+    #[ignore = "requires the compiled orbe-chrust-script in ORBE_TEST_WORKER"]
     fn canceled_radio_click_restores_rendered_group() {
         let ctx = Context::default();
         let net = Network::new();
